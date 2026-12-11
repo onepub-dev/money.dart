@@ -1,3 +1,6 @@
+# 6.3.2
+- Fix negative amounts throwing a RangeError when formatting with repeated currency code or symbol prefixes.
+
 # 6.3.1
 - Harden monetary parsing to reject malformed or incomplete input. Compatibility: malformed values previously accepted now fail parsing.
 - Bound decimal precision to 0–1000 digits across currencies, money, and exchange rates. Compatibility: decimal precision greater than 1000 is now rejected.
