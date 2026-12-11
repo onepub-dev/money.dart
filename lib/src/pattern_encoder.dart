@@ -282,7 +282,7 @@ There must be '#' or '0' after the group separator $patternGroupSeparator""");
 
           /// C -  Currency code
           case cRune:
-            if (digitPatternSeen) {
+            if (digitPatternSeen && flush) {
               final flushed = _flushExtraDigits(
                 remaining: digits.substring(digitsIndex),
                 groupSeparatorSeen: groupSeparatorSeen,
@@ -326,7 +326,7 @@ The "C" character may only appear in a pattern consequitively three times''');
 
           /// S - currency symbol
           case sRune:
-            if (digitPatternSeen) {
+            if (digitPatternSeen && flush) {
               // print(formatted);
               final flushed = _flushExtraDigits(
                   remaining: digits.substring(digitsIndex),
@@ -344,7 +344,7 @@ The "C" character may only appear in a pattern consequitively three times''');
             isoCodeIndex =
                 _resetIsoCodeindex(directionReversed, totalCurrencyCount);
           case minusRune:
-            if (digitPatternSeen) {
+            if (digitPatternSeen && flush) {
               final flushed = _flushExtraDigits(
                   remaining: digits.substring(digitsIndex),
                   groupSeparatorSeen: groupSeparatorSeen,
@@ -361,7 +361,7 @@ The "C" character may only appear in a pattern consequitively three times''');
             isoCodeIndex =
                 _resetIsoCodeindex(directionReversed, totalCurrencyCount);
           case plusRune:
-            if (digitPatternSeen) {
+            if (digitPatternSeen && flush) {
               final flushed = _flushExtraDigits(
                   remaining: digits.substring(digitsIndex),
                   groupSeparatorSeen: groupSeparatorSeen,
@@ -381,7 +381,7 @@ The "C" character may only appear in a pattern consequitively three times''');
           /// Any un-recognised characters are just output
           /// verbatium
           default:
-            if (digitPatternSeen) {
+            if (digitPatternSeen && flush) {
               final flushedPart = _flushExtraDigits(
                   remaining: digits.substring(digitsIndex),
                   groupSeparatorSeen: groupSeparatorSeen,

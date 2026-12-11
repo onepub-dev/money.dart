@@ -215,6 +215,23 @@ void main() {
       expect(long1000d90.format('CCC S#,###.00'), equals(r'LONG $1,000.90'));
     });
 
+    test('Negative with repeated currency/symbol prefix', () {
+      // A negative amount formatted with a multi-character currency code
+      // placeholder (or symbol) used as a prefix used to throw a RangeError
+      // because the implicit negative sign was flushed once per prefix
+      // character, advancing the digit index past the end of the digits.
+      expect((-usd10d25).format('CCC#'), equals('USD-10'));
+      expect((-usd10d25).format('CC#'), equals('US-10'));
+      expect((-usd10d25).format('CCC#,##0.00'), equals('USD-10.25'));
+      expect((-usd10d25).format('SS#'), equals(r'$$-10'));
+      // The implicit sign must appear exactly once even with several
+      // leading literal / currency characters.
+      expect((-usd10d25).format('CCC #,##0'), equals('USD -10'));
+      // Positive amounts and single-character prefixes are unchanged.
+      expect(usd10d25.format('CCC#'), equals('USD10'));
+      expect((-usd10d25).format('C#'), equals('U-10'));
+    });
+
     test('USD combos', () {
       expect(usd10d25.format('SCCC 000,000.##'), equals(r'$USD 000,010.25'));
       expect(usd10d25.format('CCC S##.##'), equals(r'USD $10.25'));
