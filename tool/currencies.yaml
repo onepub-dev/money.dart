@@ -598,6 +598,17 @@
   unit: "Tether"
   name: "Tether"
 
+- code: XNO
+  decimalDigits: 30
+  iso: false
+  symbol: "Ӿ"
+  pattern: "S#,##0.000000"
+  groupSeparator: ","
+  decimalSeparator: "."
+  country: "Digital"
+  unit: "Nano"
+  name: "Nano"
+
 - code: XRP
   decimalDigits: 6
   iso: false

@@ -1207,6 +1207,15 @@ class CommonCurrencies {
       unit: 'SDR (Special Drawing Right)',
       name: 'SDR (Special Drawing Right)');
 
+  /// Nano
+  final xno = Currency.create('XNO', 30,
+      symbol: 'Ӿ',
+      pattern: 'S#,##0.000000',
+      isIso: false,
+      country: 'Digital',
+      unit: 'Nano',
+      name: 'Nano');
+
   /// CFA Franc BCEAO
   final xof = Currency.create('XOF', 0,
       symbol: 'CFA',
@@ -1464,6 +1473,7 @@ class CommonCurrencies {
         xcd,
         xcg,
         xdr,
+        xno,
         xof,
         xpd,
         xpf,
