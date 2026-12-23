@@ -45,8 +45,12 @@ class MoneyParseException implements MoneyException {
       required String compressedValue,
       required int monetaryIndex,
       required String monetaryValue}) {
+    final found = monetaryIndex < compressedValue.length
+        ? 'contained an unexpected character '
+            "'${compressedValue[monetaryIndex]}'"
+        : 'ended unexpectedly';
     final message = '''
-$monetaryValue contained an unexpected character '${compressedValue[monetaryIndex]}' at pos $monetaryIndex
+$monetaryValue $found at pos $monetaryIndex
         when a match for pattern character ${compressedPattern[patternIndex]} at pos $patternIndex was expected.''';
     return MoneyParseException(message);
   }

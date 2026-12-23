@@ -378,4 +378,21 @@ void main() {
       expect(formatted, '1 234 567/89€');
     });
   });
+
+  group("patterns with '-'", () {
+    test('parse positive amounts, which are formatted without a sign', () {
+      for (final pattern in ['-S0.00', 'S-0.00', '0.00-']) {
+        for (final minorUnits in [198, -198, 0]) {
+          final money = Money.fromIntWithCurrency(minorUnits, usd);
+          expect(usd.parse(money.format(pattern), pattern: pattern), money,
+              reason: '$pattern $minorUnits');
+        }
+      }
+    });
+
+    test('a missing sign at the end throws MoneyParseException', () {
+      expect(() => usd.parse('1.98', pattern: '0.00+'),
+          throwsA(isA<MoneyParseException>()));
+    });
+  });
 }

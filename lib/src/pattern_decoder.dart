@@ -171,17 +171,11 @@ class PatternDecoder implements MoneyDecoder<String> {
           break;
 
         case '-':
+          // Only negative amounts are formatted with a '-', so it is optional.
           if (!seenSign && valueQueue.isNotEmpty && valueQueue.peek() == '-') {
             valueQueue.takeOne();
             isNegative = true;
             seenSign = true;
-          } else {
-            throw MoneyParseException.fromValue(
-                compressedPattern: compressedPattern,
-                patternIndex: i,
-                compressedValue: compressedMonetaryValue,
-                monetaryIndex: valueQueue.index,
-                monetaryValue: monetaryValue);
           }
 
         case '+':
