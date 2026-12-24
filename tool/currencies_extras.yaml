@@ -139,6 +139,18 @@
   unit: "Tether"
   name: "Tether"
 
+- code: XNO
+  decimalDigits: 30
+  pattern: "S#,##0.000000"
+  symbol: "Ӿ"
+  groupSeparator: ","
+  decimalSeparator: "."
+  iso: false
+  deprecated: false
+  country: "Digital"
+  unit: "Nano"
+  name: "Nano"
+
 - code: XRP
   decimalDigits: 6
   pattern: "S#,##0.000000"

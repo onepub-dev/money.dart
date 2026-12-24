@@ -15,7 +15,7 @@ final amount = Money.fromIntWithCurrency(2500, usd);
 print(amount); // $25.00
 ```
 
-**Total currencies:** 191
+**Total currencies:** 192
 
 Run:
 
@@ -203,6 +203,7 @@ dart tool/update_currencies.dart
 | XCD | xcd | Yes | East Caribbean Dollar | East Caribbean | Dollar | $ | S#,##0.00 | , | . | 2 |
 | XCG | xcg | Yes | Caribbean Guilder | Multiple | Caribbean Guilder | $ | S#,##0.00 | , | . | 2 |
 | XDR | xdr | Yes | SDR (Special Drawing Right) | INTERNATIONAL MONETARY FUND (IMF) | SDR (Special Drawing Right) | $ | S#,##0.00 | , | . | 0 |
+| XNO | xno | No | Nano | Digital | Nano | Ӿ | S#,##0.000000 | , | . | 30 |
 | XOF | xof | Yes | CFA Franc BCEAO | West African States | Franc | CFA | S#,##0 |   | , | 0 |
 | XPD | xpd | Yes | Palladium | ZZ09_Palladium | Palladium | $ | S#,##0.00 | , | . | 0 |
 | XPF | xpf | Yes | CFP Franc | French Polynesia, New Caledonia, Wallis and Futuna | Franc | F | S#,##0 | , | . | 0 |

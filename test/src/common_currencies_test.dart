@@ -28,6 +28,19 @@ void main() {
       expect(value, equals(Money.fromInt(450, isoCode: 'GHS')));
     });
 
+    test('Nano (XNO) is registered', () {
+      final xno = Currencies().find('XNO')!;
+      expect(xno, equals(CommonCurrencies().xno));
+      expect(xno.decimalDigits, equals(30));
+      expect(xno.symbol, equals('Ӿ'));
+      expect(xno.isIso, isFalse);
+
+      expect(
+          Money.parse('1.5', isoCode: 'XNO').toString(), equals('Ӿ1.500000'));
+      expect(Currencies().parse('ӾXNO2.25'),
+          equals(Money.parse('2.25', isoCode: 'XNO')));
+    });
+
     test('Test Default Formats', () {
       expect(Currencies().find('AUD')!.parse(r'$1234.56').toString(),
           equals(r'$1,234.56'));

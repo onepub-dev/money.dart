@@ -168,6 +168,14 @@ void main() {
           equals(Money.fromInt(100000000, isoCode: 'BTC')));
     });
 
+    test('High Precision Crypto - 1 XNO', () {
+      // 1 XNO is 10^30 raw, the smallest unit on the Nano ledger.
+      expect(Money.parse('1', isoCode: 'XNO'),
+          equals(Money.fromBigInt(BigInt.from(10).pow(30), isoCode: 'XNO')));
+      expect(Money.parse('0.000001', isoCode: 'XNO'),
+          equals(Money.fromBigInt(BigInt.from(10).pow(24), isoCode: 'XNO')));
+    });
+
     test('Negative Number Parsing -10.25 USD', () {
       expect(Money.parse('-10.25', isoCode: 'USD'),
           equals(Money.fromInt(-1025, isoCode: 'USD')));
