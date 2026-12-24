@@ -40,14 +40,13 @@ class PatternDecoder implements MoneyDecoder<String> {
     }
 
     final preferNegative = monetaryValue.contains('-');
-    final ordered = preferNegative
-        ? [patterns[1], patterns[0]]
-        : [patterns[0], patterns[1]];
+    final ordered = preferNegative ? [1, 0] : [0, 1];
 
     MoneyParseException? lastError;
     for (final candidate in ordered) {
       try {
-        return _decodeWithPattern(monetaryValue, candidate);
+        return _decodeWithPattern(monetaryValue, patterns[candidate],
+            requireNegative: candidate == 1);
       } on MoneyParseException catch (e) {
         lastError = e;
       }
@@ -56,7 +55,8 @@ class PatternDecoder implements MoneyDecoder<String> {
     throw lastError!;
   }
 
-  MoneyData _decodeWithPattern(String monetaryValue, String localPattern) {
+  MoneyData _decodeWithPattern(String monetaryValue, String localPattern,
+      {bool requireNegative = false}) {
     var majorUnits = BigInt.zero;
 
     var minorUnits = BigInt.zero;
@@ -80,8 +80,11 @@ class PatternDecoder implements MoneyDecoder<String> {
 
     var valueForQueue = compressedMonetaryValue;
 
-    final hasExplicitSign =
-        localPattern.contains('-') || localPattern.contains('+');
+    final signs = RegExp('[+-]').allMatches(localPattern);
+    if (signs.length > 1) {
+      throw MoneyParseException('A pattern may contain only one sign.');
+    }
+    final hasExplicitSign = signs.isNotEmpty;
     if (!hasExplicitSign &&
         valueForQueue.isNotEmpty &&
         !(compressedPattern.startsWith('S') &&
@@ -170,18 +173,20 @@ class PatternDecoder implements MoneyDecoder<String> {
         case ' ':
           break;
 
+        case '\u200E' || '\u200F' || '\u061C':
+
+          /// Invisible text direction marks, such as in the patterns of
+          /// SAR and AED. They are optional in the value.
+          if (valueQueue.startsWith(compressedPattern[i])) {
+            valueQueue.takeOne();
+          }
+
         case '-':
+          // Only negative amounts are formatted with a '-', so it is optional.
           if (!seenSign && valueQueue.isNotEmpty && valueQueue.peek() == '-') {
             valueQueue.takeOne();
             isNegative = true;
             seenSign = true;
-          } else {
-            throw MoneyParseException.fromValue(
-                compressedPattern: compressedPattern,
-                patternIndex: i,
-                compressedValue: compressedMonetaryValue,
-                monetaryIndex: valueQueue.index,
-                monetaryValue: monetaryValue);
           }
 
         case '+':
@@ -209,6 +214,7 @@ class PatternDecoder implements MoneyDecoder<String> {
     }
 
     if (valueQueue.isNotEmpty ||
+        (requireNegative && !isNegative) ||
         valueQueue.digitsTaken == 0 ||
         (codeIndex != 0 &&
             codeIndex != 'C'.allMatches(compressedPattern).length)) {

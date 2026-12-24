@@ -281,7 +281,7 @@
   deprecated: true
   symbol: "лв"
   pattern: "S#,##0.00"
-  groupSeparator: ","
+  groupSeparator: " "
   decimalSeparator: ","
   country: "Bulgaria"
   unit: "Lev"
@@ -303,7 +303,7 @@
   decimalDigits: 4
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00;S-#,##0.00"
+  pattern: "S#,##0.0000;S-#,##0.0000"
   groupSeparator: "."
   decimalSeparator: ","
   country: "CHILE"
@@ -769,7 +769,7 @@
   iso: true
   symbol: "₾"
   pattern: "S#,##0.00"
-  groupSeparator: ","
+  groupSeparator: " "
   decimalSeparator: ","
   country: "Georgia"
   unit: "Lari"
@@ -1044,8 +1044,8 @@
   iso: true
   symbol: "ل.ل"
   pattern: "‏#,##0.00 S;‏-#,##0.00 S"
-  groupSeparator: "."
-  decimalSeparator: ","
+  groupSeparator: ","
+  decimalSeparator: "."
   country: "Lebanon"
   unit: "Pound"
   name: "Lebanese Pound"
@@ -1165,8 +1165,8 @@
   iso: true
   symbol: "UM"
   pattern: "‏#,##0.00 S;‏-#,##0.00 S"
-  groupSeparator: "."
-  decimalSeparator: ","
+  groupSeparator: ","
+  decimalSeparator: "."
   country: "Mauritania"
   unit: "Ouguiya"
   name: "Ouguiya"
@@ -1220,7 +1220,7 @@
   iso: true
   symbol: "د.م."
   pattern: "‏#,##0.00 S;‏-#,##0.00 S"
-  groupSeparator: ","
+  groupSeparator: " "
   decimalSeparator: ","
   country: "Morocco"
   unit: "Dirham"
@@ -1408,7 +1408,7 @@
   symbol: "₲"
   pattern: "S#,##0"
   groupSeparator: "."
-  decimalSeparator: "."
+  decimalSeparator: ","
   country: "Paraguay"
   unit: "Guarani"
   name: "Guarani"
@@ -1693,7 +1693,7 @@
   iso: true
   symbol: "kr"
   pattern: "S#,##0.00"
-  groupSeparator: ","
+  groupSeparator: " "
   decimalSeparator: ","
   country: "Sweden"
   unit: "Krona"
@@ -1847,7 +1847,7 @@
   decimalDigits: 4
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00"
+  pattern: "S #,##0.0000"
   groupSeparator: "."
   decimalSeparator: ","
   country: "URUGUAY"
@@ -1959,7 +1959,7 @@
   symbol: "₫"
   pattern: "S#,##0"
   groupSeparator: "."
-  decimalSeparator: "."
+  decimalSeparator: ","
   country: "Vietnam"
   unit: "Dong"
   name: "Dong"

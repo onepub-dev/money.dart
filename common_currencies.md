@@ -40,7 +40,7 @@ dart tool/update_currencies.dart
 | BBD | bbd | Yes | Barbados Dollar | Barbados | Dollar | $ | S#,##0.00 | , | . | 2 |
 | BCH | bch | No | Bitcoin Cash | Digital | Bitcoin Cash | ₿ | S#,##0.00000000 | , | . | 8 |
 | BDT | bdt | Yes | Taka | Bangladesh | Taka | ৳ | S#,##0.00 | , | . | 2 |
-| BGN | bgn | No | Bulgarian Lev | Bulgaria | Lev | лв | S#,##0.00 | , | , | 2 |
+| BGN | bgn | No | Bulgarian Lev | Bulgaria | Lev | лв | S#,##0.00 |   | , | 2 |
 | BHD | bhd | Yes | Bahraini Dinar | Bahrain | Dinar | .د.ب | #,##0.000S | , | . | 3 |
 | BIF | bif | Yes | Burundi Franc | Burundi | Franc | FBu | S#,##0 | , | . | 0 |
 | BMD | bmd | Yes | Bermudian Dollar | Bermuda | Dollar | $ | S#,##0.00 | , | . | 2 |
@@ -60,7 +60,7 @@ dart tool/update_currencies.dart
 | CHE | che | Yes | WIR Euro | SWITZERLAND | WIR Euro | $ | S #,##0.00;S-#,##0.00 | ' | . | 2 |
 | CHF | chf | Yes | Swiss Franc | Switzerland | Franc | fr | S #,##0.00;S-#,##0.00 | ' | . | 2 |
 | CHW | chw | Yes | WIR Franc | SWITZERLAND | WIR Franc | $ | S #,##0.00;S-#,##0.00 | ' | . | 2 |
-| CLF | clf | Yes | Unidad de Fomento | CHILE | Unidad de Fomento | $ | S#,##0.00;S-#,##0.00 | . | , | 4 |
+| CLF | clf | Yes | Unidad de Fomento | CHILE | Unidad de Fomento | $ | S#,##0.0000;S-#,##0.0000 | . | , | 4 |
 | CLP | clp | Yes | Chilean Peso | Chile | Peso | $ | S#,##0 | , | . | 0 |
 | CNY | cny | Yes | Yuan Renminbi | China | Renminbi | ¥ | S#,##0.00 | , | . | 2 |
 | COP | cop | Yes | Colombian Peso | Colombia | Peso | $ | #,##0.00S | . | , | 2 |
@@ -82,7 +82,7 @@ dart tool/update_currencies.dart
 | FJD | fjd | Yes | Fiji Dollar | Fiji | Dollar | $ | S#,##0.00 | , | . | 2 |
 | FKP | fkp | Yes | Falkland Islands Pound | Falkland Islands | Pound | £ | S#,##0.00 | , | . | 2 |
 | GBP | gbp | Yes | Pound Sterling | Britan | Pound Sterling | £ | S#,##0.00 | , | . | 2 |
-| GEL | gel | Yes | Lari | Georgia | Lari | ₾ | S#,##0.00 | , | , | 2 |
+| GEL | gel | Yes | Lari | Georgia | Lari | ₾ | S#,##0.00 |   | , | 2 |
 | GHS | ghs | Yes | Ghana Cedi | Ghana | Cedi | ₵ | S#,##0.00 | , | . | 2 |
 | GIP | gip | Yes | Gibraltar Pound | Gibraltar | Pound | £ | S#,##0.00 | , | . | 2 |
 | GMD | gmd | Yes | Dalasi | Gambia | Dalasi | D | S#,##0.00 | , | . | 2 |
@@ -112,20 +112,20 @@ dart tool/update_currencies.dart
 | KYD | kyd | Yes | Cayman Islands Dollar | Cayman Islands | Dollar | $ | S#,##0.00 | , | . | 2 |
 | KZT | kzt | Yes | Tenge | Kazakhstan | Tenge | ₸ | #,##0.00 S |   | , | 2 |
 | LAK | lak | Yes | Lao Kip | Laos | Kip | ₭ | S#,##0.00 | , | . | 2 |
-| LBP | lbp | Yes | Lebanese Pound | Lebanon | Pound | ل.ل | ‏#,##0.00 S;‏-#,##0.00 S | . | , | 2 |
+| LBP | lbp | Yes | Lebanese Pound | Lebanon | Pound | ل.ل | ‏#,##0.00 S;‏-#,##0.00 S | , | . | 2 |
 | LKR | lkr | Yes | Sri Lanka Rupee | Sri Lanka | Rupee | Rs | S#,##0.00 | , | . | 2 |
 | LRD | lrd | Yes | Liberian Dollar | Liberia | Dollar | $ | S#,##0.00 | , | . | 2 |
 | LSL | lsl | Yes | Loti | Lesotho | Loti | L | S#,##0.00 | , | . | 2 |
 | LTC | ltc | No | Litecoin | Digital | Litecoin | $ | S#,##0.00 | , | . | 8 |
 | LYD | lyd | Yes | Libyan Dinar | Libya | Dinar | ل.د | #,##0.000S | . | , | 3 |
-| MAD | mad | Yes | Moroccan Dirham | Morocco | Dirham | د.م. | ‏#,##0.00 S;‏-#,##0.00 S | , | , | 2 |
+| MAD | mad | Yes | Moroccan Dirham | Morocco | Dirham | د.م. | ‏#,##0.00 S;‏-#,##0.00 S |   | , | 2 |
 | MDL | mdl | Yes | Moldovan Leu | Moldova | Leu | L | #,##0.00 S | . | , | 2 |
 | MGA | mga | Yes | Malagasy Ariary | Madagascar | Ariary | Ar | S#,##0.00 | , | . | 2 |
 | MKD | mkd | Yes | Denar | North Macedonia | Denar | ден | S#,##0.00 | . | , | 2 |
 | MMK | mmk | Yes | Kyat | Myanmar (Burma) | Kyat | K | S#,##0.00 | , | . | 2 |
 | MNT | mnt | Yes | Tugrik | Mongolia | Tugrik | ₮ | S#,##0.00 | , | . | 2 |
 | MOP | mop | Yes | Pataca | Macao | Pataca | $ | S#,##0.00 | , | . | 2 |
-| MRU | mru | Yes | Ouguiya | Mauritania | Ouguiya | UM | ‏#,##0.00 S;‏-#,##0.00 S | . | , | 2 |
+| MRU | mru | Yes | Ouguiya | Mauritania | Ouguiya | UM | ‏#,##0.00 S;‏-#,##0.00 S | , | . | 2 |
 | MUR | mur | Yes | Mauritius Rupee | Mauritius | Rupee | ₨ | #,##0.00 S |   | , | 2 |
 | MVR | mvr | Yes | Rufiyaa | Maldives | Rufiyaa | ރ. | S#,##0.00 | , | . | 2 |
 | MWK | mwk | Yes | Malawi Kwacha | Malawi | Kwacha | MK | S#,##0.00 | , | . | 2 |
@@ -146,7 +146,7 @@ dart tool/update_currencies.dart
 | PHP | php | Yes | Philippine Peso | Philippines | Peso | ₱ | S#,##0.00 | , | . | 2 |
 | PKR | pkr | Yes | Pakistan Rupee | Pakistan | Rupee | ₨ | S#,##0.00 | , | . | 2 |
 | PLN | pln | Yes | Zloty | Polish | Zloty | zł | #,##0.00S | . | , | 2 |
-| PYG | pyg | Yes | Guarani | Paraguay | Guarani | ₲ | S#,##0 | . | . | 0 |
+| PYG | pyg | Yes | Guarani | Paraguay | Guarani | ₲ | S#,##0 | . | , | 0 |
 | QAR | qar | Yes | Qatari Rial | Qatar | Riyal | ر.ق | ‏#,##0.00 S;‏-#,##0.00 S | , | . | 2 |
 | RON | ron | Yes | Romanian Leu | Romania | Leu | lei | S#,##0.00 | . | , | 2 |
 | RSD | rsd | Yes | Serbian Dinar | Serbia | Dinar | дин | S#,##0.00 | . | , | 2 |
@@ -156,7 +156,7 @@ dart tool/update_currencies.dart
 | SBD | sbd | Yes | Solomon Islands Dollar | Solomon Islands | Dollar | $ | S#,##0.00 | , | . | 2 |
 | SCR | scr | Yes | Seychelles Rupee | Seychelles | Rupee | ₨ | #,##0.00 S |   | , | 2 |
 | SDG | sdg | Yes | Sudanese Pound | Sudan | Pound | £ | ‏#,##0.00 S;‏-#,##0.00 S | , | . | 2 |
-| SEK | sek | Yes | Swedish Krona | Sweden | Krona | kr | S#,##0.00 | , | , | 2 |
+| SEK | sek | Yes | Swedish Krona | Sweden | Krona | kr | S#,##0.00 |   | , | 2 |
 | SGD | sgd | Yes | Singapore Dollar | Singapore | Dollar | $ | S#,##0.00 | , | . | 2 |
 | SHP | shp | Yes | Saint Helena Pound | Saint Helena | Pound | £ | S#,##0.00 | , | . | 2 |
 | SLE | sle | Yes | Leone | Sierra Leone | Leone | Le | S#,##0.00 | , | . | 2 |
@@ -185,11 +185,11 @@ dart tool/update_currencies.dart
 | USN | usn | Yes | US Dollar (Next day) | UNITED STATES OF AMERICA (THE) | US Dollar (Next day) | $ | S#,##0.00 | , | . | 2 |
 | UYI | uyi | Yes | Uruguay Peso en Unidades Indexadas (UI) | URUGUAY | Uruguay Peso en Unidades Indexadas (UI) | $ | S #,##0.00 | . | , | 0 |
 | UYU | uyu | Yes | Peso Uruguayo | Uruguay | Peso | $ | S #,##0.00 | . | , | 2 |
-| UYW | uyw | Yes | Unidad Previsional | URUGUAY | Unidad Previsional | $ | S #,##0.00 | . | , | 4 |
+| UYW | uyw | Yes | Unidad Previsional | URUGUAY | Unidad Previsional | $ | S #,##0.0000 | . | , | 4 |
 | UZS | uzs | Yes | Uzbekistan Sum | Uzbekistan | Som | soʻm | S#,##0.00 | , | . | 2 |
 | VED | ved | Yes | Bolívar Soberano | VENEZUELA (BOLIVARIAN REPUBLIC OF) | Bolívar Soberano | $ | S#,##0.00;S-#,##0.00 | . | , | 2 |
 | VES | ves | Yes | Bolívar Soberano | Venezuela | Bolívar | Bs | S#,##0.00;S-#,##0.00 | . | , | 2 |
-| VND | vnd | Yes | Dong | Vietnam | Dong | ₫ | S#,##0 | . | . | 0 |
+| VND | vnd | Yes | Dong | Vietnam | Dong | ₫ | S#,##0 | . | , | 0 |
 | VUV | vuv | Yes | Vatu | Vanuatu | Vatu | Vt | S#,##0 | , | . | 0 |
 | WST | wst | Yes | Tala | Samoa | Tala | $ | S#,##0.00 | , | . | 2 |
 | XAD | xad | Yes | Arab Accounting Dinar | ARAB MONETARY FUND | Arab Accounting Dinar | $ | S#,##0.00 | , | . | 2 |

@@ -1,3 +1,11 @@
+# Unreleased (next 6.3.x)
+- Add Nano (XNO), with exact 30-digit minor units and a six-decimal default display.
+- Parse optional minus signs and Unicode LRM, RLM and ALM direction marks in patterns; reject missing mandatory signs and incomplete or malformed amounts using MoneyParseException.
+- Restore distinct grouping and decimal separators for BGN, GEL, MAD, SEK, PYG and VND; restore the pre-6.2 decimal convention for LBP and MRU. The latter were not parseable with their default patterns in 6.2–6.3.2.
+- Display the full four-digit precision of CLF and UYW by default.
+- Validate generated currency metadata and test exact/default round trips across all common currencies, including intentionally truncated display patterns.
+- Run CI on master and document right-to-left patterns.
+
 # 6.3.2
 - Fix negative amounts throwing a RangeError when formatting with repeated currency code or symbol prefixes.
 

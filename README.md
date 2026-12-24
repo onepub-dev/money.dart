@@ -346,6 +346,7 @@ When formatting, these are replaced by the currency’s actual separators.
 | `+`    | Always display +/- sign        |
 | `-`    | Display - sign if negative     |
 | `;`    | Separate positive/negative patterns |
+| `\u200E`, `\u200F`, `\u061C` | Optional Unicode direction marks |
 
 ```dart
 final parsed = usd.parse(r'$10.00');
@@ -364,6 +365,8 @@ final value = Money.fromIntWithCurrency(1234, clf);
 print(value.toString());    // UF12.34
 print((-value).toString()); // UF-12.34
 ```
+
+For Arabic and Hebrew text, see [right-to-left currency formatting and parsing](docs/right-to-left-formatting.md). Direction marks control the placement of signs and symbols; they do not reverse the digits.
 
 ---
 

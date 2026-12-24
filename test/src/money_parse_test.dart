@@ -353,6 +353,33 @@ void main() {
     });
   });
 
+  group('Text direction marks', () {
+    test('every common currency parses a plain amount', () {
+      for (final currency in Currencies().getRegistered()) {
+        expect(currency.parse('10'),
+            Money.fromIntWithCurrency(10, currency, decimalDigits: 0),
+            reason: currency.isoCode);
+      }
+    });
+
+    test('currencies with a direction mark parse their own format', () {
+      for (final isoCode in ['AED', 'EGP', 'LBP', 'QAR', 'SAR', 'YER']) {
+        for (final minorUnits in [123456789, -123456789, 50]) {
+          final money = Money.fromInt(minorUnits, isoCode: isoCode);
+          expect(money.toString(), startsWith('\u200F'));
+          expect(Money.parse(money.toString(), isoCode: isoCode), money);
+        }
+      }
+    });
+
+    test('a symbol that contains a direction mark is still found', () {
+      final currency = Currency.create('XAA', 2, symbol: 'د.إ.\u200F');
+      final money = Money.fromIntWithCurrency(123456, currency);
+
+      expect(currency.parse(money.toString()), money);
+    });
+  });
+
   group('MoneyParseException', () {
     test('parse', () {
       expect(() => Money.parse('', isoCode: 'USD'),
@@ -385,5 +412,64 @@ void main() {
 
       expect(formatted, '1 234 567/89€');
     });
+  });
+
+  group("patterns with '-'", () {
+    test('parse positive amounts, which are formatted without a sign', () {
+      for (final pattern in ['-S0.00', 'S-0.00', '0.00-']) {
+        for (final minorUnits in [198, -198, 0]) {
+          final money = Money.fromIntWithCurrency(minorUnits, usd);
+          expect(usd.parse(money.format(pattern), pattern: pattern), money,
+              reason: '$pattern $minorUnits');
+        }
+      }
+    });
+
+    test('a missing sign at the end throws MoneyParseException', () {
+      expect(() => usd.parse('1.98', pattern: '0.00+'),
+          throwsA(isA<MoneyParseException>()));
+    });
+  });
+  group('Sign and directional mark regressions', () {
+    test('explicit sign cannot be omitted via negative-section fallback', () {
+      expect(() => usd.parse('1.98', pattern: '0.00+;0.00-'),
+          throwsA(isA<MoneyParseException>()));
+      expect(() => usd.parse('1.98', pattern: '0.00--'),
+          throwsA(isA<MoneyParseException>()));
+      expect(usd.parse('1.98+', pattern: '0.00+;0.00-').minorUnits,
+          BigInt.from(198));
+      expect(usd.parse('1.98-', pattern: '0.00+;0.00-').minorUnits,
+          BigInt.from(-198));
+    });
+
+    test('all three directional marks round trip without reversing digits', () {
+      for (final mark in ['\u200e', '\u200f', '\u061c']) {
+        final pattern = '${mark}0.00;$mark-0.00';
+        final currency = Currency.create('XAA', 2, pattern: pattern);
+        for (final units in [123456, -123456, 0]) {
+          final money = Money.fromIntWithCurrency(units, currency);
+          final formatted = money.toString();
+          expect(formatted.startsWith(mark), isTrue);
+          expect(currency.parse(formatted), money);
+          expect(currency.parse(formatted.replaceAll(mark, '')), money);
+        }
+        expect(() => currency.parse('1${mark}2.34'),
+            throwsA(isA<MoneyParseException>()));
+        expect(() => currency.parse(' '), throwsA(isA<MoneyParseException>()));
+      }
+    });
+  });
+  test('README RTL example retains logical digit order', () {
+    final sar = Currency.create(
+      'SAR',
+      2,
+      symbol: 'ر.س',
+      pattern: '\u200F#,##0.00\u00A0S;\u200F-#,##0.00\u00A0S',
+    );
+    final amount = Money.fromIntWithCurrency(-1050, sar);
+    final displayed = amount.toString();
+    expect(displayed, '\u200F-10.50\u00A0ر.س');
+    expect(sar.parse(displayed).minorUnits, BigInt.from(-1050));
+    expect(sar.parse('-10.50').minorUnits, BigInt.from(-1050));
   });
 }
