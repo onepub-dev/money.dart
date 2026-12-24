@@ -170,6 +170,14 @@ class PatternDecoder implements MoneyDecoder<String> {
         case ' ':
           break;
 
+        case '\u200E' || '\u200F' || '\u061C':
+
+          /// Invisible text direction marks, such as in the patterns of
+          /// SAR and AED. They are optional in the value.
+          if (valueQueue.startsWith(compressedPattern[i])) {
+            valueQueue.takeOne();
+          }
+
         case '-':
           if (!seenSign && valueQueue.isNotEmpty && valueQueue.peek() == '-') {
             valueQueue.takeOne();

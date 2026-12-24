@@ -345,6 +345,33 @@ void main() {
     });
   });
 
+  group('Text direction marks', () {
+    test('every common currency parses a plain amount', () {
+      for (final currency in Currencies().getRegistered()) {
+        expect(currency.parse('10'),
+            Money.fromIntWithCurrency(10, currency, decimalDigits: 0),
+            reason: currency.isoCode);
+      }
+    });
+
+    test('currencies with a direction mark parse their own format', () {
+      for (final isoCode in ['AED', 'EGP', 'LBP', 'QAR', 'SAR', 'YER']) {
+        for (final minorUnits in [123456789, -123456789, 50]) {
+          final money = Money.fromInt(minorUnits, isoCode: isoCode);
+          expect(money.toString(), startsWith('\u200F'));
+          expect(Money.parse(money.toString(), isoCode: isoCode), money);
+        }
+      }
+    });
+
+    test('a symbol that contains a direction mark is still found', () {
+      final currency = Currency.create('XAA', 2, symbol: 'د.إ.\u200F');
+      final money = Money.fromIntWithCurrency(123456, currency);
+
+      expect(currency.parse(money.toString()), money);
+    });
+  });
+
   group('MoneyParseException', () {
     test('parse', () {
       expect(() => Money.parse('', isoCode: 'USD'),
