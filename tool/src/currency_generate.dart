@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
+import 'currency_formatting.dart';
 import 'currency_models.dart';
 
 List<CurrencyDef> readCurrencyYaml(String path) {
@@ -60,6 +61,11 @@ String generateCode(List<CurrencyDef> defs) {
     ..writeln();
 
   for (final d in defs) {
+    validateSeparators({
+      'code': d.code,
+      'groupSeparator': d.groupSeparator,
+      'decimalSeparator': d.decimalSeparator,
+    });
     buf
       ..writeln('  /// ${d.name}')
       ..writeln('  final ${d.varName} = Currency.create(')

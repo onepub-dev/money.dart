@@ -430,4 +430,46 @@ void main() {
           throwsA(isA<MoneyParseException>()));
     });
   });
+  group('Sign and directional mark regressions', () {
+    test('explicit sign cannot be omitted via negative-section fallback', () {
+      expect(() => usd.parse('1.98', pattern: '0.00+;0.00-'),
+          throwsA(isA<MoneyParseException>()));
+      expect(() => usd.parse('1.98', pattern: '0.00--'),
+          throwsA(isA<MoneyParseException>()));
+      expect(usd.parse('1.98+', pattern: '0.00+;0.00-').minorUnits,
+          BigInt.from(198));
+      expect(usd.parse('1.98-', pattern: '0.00+;0.00-').minorUnits,
+          BigInt.from(-198));
+    });
+
+    test('all three directional marks round trip without reversing digits', () {
+      for (final mark in ['\u200e', '\u200f', '\u061c']) {
+        final pattern = '${mark}0.00;$mark-0.00';
+        final currency = Currency.create('XAA', 2, pattern: pattern);
+        for (final units in [123456, -123456, 0]) {
+          final money = Money.fromIntWithCurrency(units, currency);
+          final formatted = money.toString();
+          expect(formatted.startsWith(mark), isTrue);
+          expect(currency.parse(formatted), money);
+          expect(currency.parse(formatted.replaceAll(mark, '')), money);
+        }
+        expect(() => currency.parse('1${mark}2.34'),
+            throwsA(isA<MoneyParseException>()));
+        expect(() => currency.parse(' '), throwsA(isA<MoneyParseException>()));
+      }
+    });
+  });
+  test('README RTL example retains logical digit order', () {
+    final sar = Currency.create(
+      'SAR',
+      2,
+      symbol: 'ر.س',
+      pattern: '\u200F#,##0.00\u00A0S;\u200F-#,##0.00\u00A0S',
+    );
+    final amount = Money.fromIntWithCurrency(-1050, sar);
+    final displayed = amount.toString();
+    expect(displayed, '\u200F-10.50\u00A0ر.س');
+    expect(sar.parse(displayed).minorUnits, BigInt.from(-1050));
+    expect(sar.parse('-10.50').minorUnits, BigInt.from(-1050));
+  });
 }

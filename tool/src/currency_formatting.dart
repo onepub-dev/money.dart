@@ -21,7 +21,9 @@ Future<List<Map<String, dynamic>>> applyCldrFormatting(
 
     final needsSymbol = _isMissing(entry['symbol']);
     final needsPattern = _isMissing(entry['pattern']);
-    final needsGroup = _isMissing(entry['groupSeparator']);
+    // Whitespace is a valid grouping separator.
+    final needsGroup =
+        _isMissing(entry['groupSeparator'], allowWhitespace: true);
     final needsDecimal = _isMissing(entry['decimalSeparator']);
 
     if (needsSymbol || needsPattern || needsGroup || needsDecimal) {
@@ -46,10 +48,12 @@ Future<List<Map<String, dynamic>>> applyCldrFormatting(
         stats: stats,
         missingCldr: missingCldr,
       );
+      validateSeparators(resolved);
       updated.add(resolved);
       continue;
     }
 
+    validateSeparators(entry);
     updated.add(Map<String, dynamic>.from(entry));
   }
 
@@ -95,7 +99,7 @@ Map<String, dynamic> _applyFormatting(
     updated['pattern'] = resolvedPattern;
     stats.filled += 1;
   }
-  if (_isMissing(entry['groupSeparator'])) {
+  if (_isMissing(entry['groupSeparator'], allowWhitespace: true)) {
     updated['groupSeparator'] = resolvedGroup;
     stats.filled += 1;
   }
@@ -113,12 +117,22 @@ Map<String, dynamic> _applyFormatting(
   return updated;
 }
 
-bool _isMissing(Object? value) {
+/// Reject an ambiguous catalogue rather than guessing a separator.
+void validateSeparators(Map<String, dynamic> entry) {
+  final group = entry['groupSeparator'] as String? ?? ',';
+  final decimal = entry['decimalSeparator'] as String? ?? '.';
+  if (group == decimal) {
+    throw StateError('Currency ${entry['code']} has identical grouping '
+        'and decimal separators.');
+  }
+}
+
+bool _isMissing(Object? value, {bool allowWhitespace = false}) {
   if (value == null) {
     return true;
   }
   if (value is String) {
-    return value.trim().isEmpty;
+    return allowWhitespace ? value.isEmpty : value.trim().isEmpty;
   }
   return false;
 }

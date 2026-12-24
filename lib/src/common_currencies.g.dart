@@ -137,6 +137,7 @@ class CommonCurrencies {
   /// Bulgarian Lev
   final bgn = Currency.create('BGN', 2,
       symbol: 'лв',
+      groupSeparator: ' ',
       decimalSeparator: ',',
       isIso: false,
       isDeprecated: true,
@@ -280,7 +281,7 @@ class CommonCurrencies {
 
   /// Unidad de Fomento
   final clf = Currency.create('CLF', 4,
-      pattern: 'S#,##0.00;S-#,##0.00',
+      pattern: 'S#,##0.0000;S-#,##0.0000',
       groupSeparator: '.',
       decimalSeparator: ',',
       country: 'CHILE',
@@ -345,7 +346,7 @@ class CommonCurrencies {
       unit: 'Koruna',
       name: 'Czech Koruna');
 
-  /// Djibouti Franc
+  /// Djiboutian Franc
   final djf = Currency.create('DJF', 0,
       symbol: 'Fdj',
       pattern: 'S#,##0',
@@ -429,6 +430,7 @@ class CommonCurrencies {
   /// Lari
   final gel = Currency.create('GEL', 2,
       symbol: '₾',
+      groupSeparator: ' ',
       decimalSeparator: ',',
       country: 'Georgia',
       unit: 'Lari',
@@ -613,8 +615,6 @@ class CommonCurrencies {
   final lbp = Currency.create('LBP', 2,
       symbol: 'ل.ل',
       pattern: '‏#,##0.00 S;‏-#,##0.00 S',
-      groupSeparator: '.',
-      decimalSeparator: ',',
       country: 'Lebanon',
       unit: 'Pound',
       name: 'Lebanese Pound');
@@ -652,6 +652,7 @@ class CommonCurrencies {
   final mad = Currency.create('MAD', 2,
       symbol: 'د.م.',
       pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      groupSeparator: ' ',
       decimalSeparator: ',',
       country: 'Morocco',
       unit: 'Dirham',
@@ -699,8 +700,6 @@ class CommonCurrencies {
   final mru = Currency.create('MRU', 2,
       symbol: 'UM',
       pattern: '‏#,##0.00 S;‏-#,##0.00 S',
-      groupSeparator: '.',
-      decimalSeparator: ',',
       country: 'Mauritania',
       unit: 'Ouguiya',
       name: 'Ouguiya');
@@ -834,6 +833,7 @@ class CommonCurrencies {
       symbol: '₲',
       pattern: 'S#,##0',
       groupSeparator: '.',
+      decimalSeparator: ',',
       country: 'Paraguay',
       unit: 'Guarani',
       name: 'Guarani');
@@ -911,6 +911,7 @@ class CommonCurrencies {
   /// Swedish Krona
   final sek = Currency.create('SEK', 2,
       symbol: 'kr',
+      groupSeparator: ' ',
       decimalSeparator: ',',
       country: 'Sweden',
       unit: 'Krona',
@@ -1090,7 +1091,7 @@ class CommonCurrencies {
 
   /// Unidad Previsional
   final uyw = Currency.create('UYW', 4,
-      pattern: 'S #,##0.00',
+      pattern: 'S #,##0.0000',
       groupSeparator: '.',
       decimalSeparator: ',',
       country: 'URUGUAY',
@@ -1128,6 +1129,7 @@ class CommonCurrencies {
       symbol: '₫',
       pattern: 'S#,##0',
       groupSeparator: '.',
+      decimalSeparator: ',',
       country: 'Vietnam',
       unit: 'Dong',
       name: 'Dong');
@@ -1150,7 +1152,7 @@ class CommonCurrencies {
       unit: 'Arab Accounting Dinar',
       name: 'Arab Accounting Dinar');
 
-  /// CFA Franc BEAC
+  /// Central African CFA Franc
   final xaf = Currency.create('XAF', 0,
       symbol: 'FCFA',
       pattern: 'S#,##0',
