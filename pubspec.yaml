@@ -1,12 +1,10 @@
 name: money2
-version: 6.3.3
+version: 6.3.4
 homepage: https://money2.onepub.dev
 documentation: https://money2.onepub.dev
-description: >
-  Money2 is a high-precision library for storing, parsing, formatting,
-  and performing arithmetic on monetary values and currencies.
-  Fixed-decimal math, multi-currency support and conversions, parsing and formatting.
-  (Money.parse('$2010.00') * 10).format('SCC#,##0') -> $US20,100
+description: >-
+  Exact fixed-decimal monetary arithmetic, multi-currency support, and
+  flexible monetary parsing and formatting with currency-specific separators.
 
 repository: https://github.com/onepub-dev/money.dart
 

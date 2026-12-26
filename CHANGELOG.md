@@ -1,3 +1,9 @@
+# 6.3.4
+- Support formatting and parsing patterns with no major-digit placeholder before the decimal separator (e.g. `S.00`), including negative signs and localized separators. Thanks to @Vermasaiyam (#110/#111).
+- Optimise exact formatting: avoid repeated regex scans and BigInt conversions, with Unicode grapheme-safe fallbacks (#112/#114).
+- Cache bounded, currency-independent decoder pattern plans, protecting frequently reused plans from one-off patterns (#113/#115).
+- Add 17,368 cross-runtime compatibility checks and dedicated cache regression tests. Verify native, JavaScript and WebAssembly builds in CI.
+
 # 6.3.3
 - Accept boundary bidi marks, balanced whole-amount isolates, Unicode minus, Arabic/Persian digits with Arabic separators, and verified currency symbol aliases while rejecting malformed localized input. Correct the negative-sign direction mark in the 11 existing Latin-digit RTL default patterns (older output still parses). Full locale support remains separate.
 - Add Nano (XNO), with exact 30-digit minor units and a six-decimal default display.
