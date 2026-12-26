@@ -57,34 +57,28 @@ class PatternEncoder implements MoneyEncoder<String> {
 
   @override
   String encode(MoneyData data) {
-    final patterns = _splitPattern(pattern);
-    final localPattern = data.amount.isNegative && patterns.length == 2
-        ? patterns[1]
-        : patterns[0];
-
-    pattern = localPattern;
-
-    final regex = RegExp(RegExp.escape(patternDecimalSeparator));
-    final decimalSeparators = regex.allMatches(pattern);
-    if (decimalSeparators.length > 1) {
+    if (pattern.contains(';')) {
+      final patterns = _splitPattern(pattern);
+      pattern = data.amount.isNegative && patterns.length == 2
+          ? patterns[1]
+          : patterns[0];
+    }
+    final point = pattern.indexOf(patternDecimalSeparator);
+    if (point >= 0 &&
+        pattern.indexOf(patternDecimalSeparator, point + 1) >= 0) {
       throw IllegalPatternException('''
 A pattern may only have a single decimal separator $patternDecimalSeparator''');
     }
     final String patternBeforeSeparator;
     final String patternAfterSeparator;
-
-    if (decimalSeparators.isEmpty) {
+    if (point < 0) {
       patternBeforeSeparator = pattern;
       patternAfterSeparator = '';
     } else {
-      final start = decimalSeparators.first.start;
-      final end = decimalSeparators.first.end;
-      final major = pattern.substring(0, start);
-      // Without a digit placeholder, the integer digits (there is always at
-      // least a 0) would be written before any symbol, giving "0$.50".
+      final major = pattern.substring(0, point);
       patternBeforeSeparator =
           major.contains('#') || major.contains('0') ? major : '$major#';
-      patternAfterSeparator = pattern.substring(end);
+      patternAfterSeparator = pattern.substring(point + 1);
     }
 
     /// If there is no explicit + or - pattern in either the decimal
@@ -92,9 +86,23 @@ A pattern may only have a single decimal separator $patternDecimalSeparator''');
     final implicitNegative =
         data.amount.isNegative && !containsPlusOrMinus(pattern);
 
-    final before = _processMajorPart(patternBeforeSeparator, data,
+    // Split a single exact integer string using the amount's actual scale,
+    // which may differ from the currency's default decimal digits.
+    var units = data.amount.minorUnits.toString();
+    if (units.startsWith('-')) {
+      units = units.substring(1);
+    }
+    final scale = data.amount.decimalDigits;
+    final split = units.length - scale;
+    final majorDigits = split > 0 ? units.substring(0, split) : '0';
+    final minorDigits = patternAfterSeparator.isEmpty
+        ? ''
+        : split >= 0
+            ? units.substring(split)
+            : units.padLeft(scale, '0');
+    final before = _processMajorPart(patternBeforeSeparator, data, majorDigits,
         implicitNegative: implicitNegative);
-    final after = _processMinorPart(patternAfterSeparator, data);
+    final after = _processMinorPart(patternAfterSeparator, data, minorDigits);
 
     var result = before;
 
@@ -126,10 +134,8 @@ A pattern may only have a single decimal separator $patternDecimalSeparator''');
   }
 
   /// Process integer component
-  String _processMajorPart(String pattern, MoneyData data,
+  String _processMajorPart(String pattern, MoneyData data, String majorPart,
       {required bool implicitNegative}) {
-    final majorPart = data.integerPart.abs().toString();
-
     final reversedPattern = pattern.reverse();
     final reversedDigits = majorPart.reverse();
 
@@ -150,7 +156,7 @@ A pattern may only have a single decimal separator $patternDecimalSeparator''');
   }
 
   /// process decimal component
-  String _processMinorPart(String pattern, MoneyData data) {
+  String _processMinorPart(String pattern, MoneyData data, String minorDigits) {
     if (pattern.isEmpty) {
       return '';
     }
@@ -160,8 +166,7 @@ A pattern may only have a single decimal separator $patternDecimalSeparator''');
     // final isoCode = data.currency.isoCode.reverse();
     // final symbol = data.currency.symbol;
 
-    final minorPart =
-        _stripTrailingZeros(data.amount.decimalPartAsString(), data);
+    final minorPart = _stripTrailingZeros(minorDigits);
 
     // use the **un**-reversed ISO code for suffixes:
     final isoCode = data.currency.isoCode;
@@ -180,8 +185,13 @@ A pattern may only have a single decimal separator $patternDecimalSeparator''');
   }
 
   // Remove all trailing zeros.
-  String _stripTrailingZeros(String digits, MoneyData data) =>
-      digits.replaceAll(RegExp(r'0+$'), '');
+  String _stripTrailingZeros(String digits) {
+    var end = digits.length;
+    while (end > 0 && digits.codeUnitAt(end - 1) == 0x30) {
+      end--;
+    }
+    return end == digits.length ? digits : digits.substring(0, end);
+  }
 
   String processPart(
       {required String pattern,
@@ -427,7 +437,8 @@ The "C" character may only appear in a pattern consequitively three times''');
   int _resetIsoCodeindex(bool directionReversed, int totalCurrencyCount) =>
       directionReversed ? (totalCurrencyCount - 1) : 0;
 
-  bool containsPlusOrMinus(String pattern) => regex.hasMatch(pattern);
+  bool containsPlusOrMinus(String pattern) =>
+      pattern.contains('+') || pattern.contains('-');
 
   int _countZeros(String input) {
     var count = 0;
@@ -500,7 +511,12 @@ The "C" character may only appear in a pattern consequitively three times''');
   }
 
   bool _containsDigits(String input) {
-    final digitRegex = RegExp(r'\d');
-    return digitRegex.hasMatch(input);
+    for (var i = 0; i < input.length; i++) {
+      final code = input.codeUnitAt(i);
+      if (code >= 0x30 && code <= 0x39) {
+        return true;
+      }
+    }
+    return false;
   }
 }
