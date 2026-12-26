@@ -19,3 +19,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: dart analyze
       - run: dart test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: bash tool/run_runtime_smoke.sh
