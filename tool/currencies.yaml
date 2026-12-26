@@ -668,7 +668,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Egypt"
@@ -1043,7 +1043,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ل.ل"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Lebanon"
@@ -1164,7 +1164,7 @@
   decimalDigits: 2
   iso: true
   symbol: "UM"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Mauritania"
@@ -1219,7 +1219,7 @@
   decimalDigits: 2
   iso: true
   symbol: "د.م."
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Morocco"
@@ -1450,7 +1450,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ر.ق"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Qatar"
@@ -1549,7 +1549,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ر.س"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Saudi Arabia"
@@ -1648,7 +1648,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "South Sudan"
@@ -1670,7 +1670,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Sudan"
@@ -1714,7 +1714,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Syria"
@@ -1880,7 +1880,7 @@
   decimalDigits: 2
   iso: true
   symbol: "د.إ"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "United Arab Emirates"
@@ -1979,7 +1979,7 @@
   decimalDigits: 2
   iso: true
   symbol: "﷼"
-  pattern: "‏#,##0.00 S;‏-#,##0.00 S"
+  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Yemen"

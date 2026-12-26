@@ -32,34 +32,63 @@ final sar = Currency.create(
   'SAR',
   2,
   symbol: 'ر.س',
-  pattern: '\u200F#,##0.00\u00A0S;\u200F-#,##0.00\u00A0S',
+  pattern: '\u200F#,##0.00\u00A0S;\u200F\u200E-#,##0.00\u00A0S',
 );
 
 final amount = Money.fromIntWithCurrency(-1050, sar);
 final displayed = amount.toString();
 
 // Logical character order (not necessarily visual order on screen):
-assert(displayed == '\u200F-10.50\u00A0ر.س');
+assert(displayed == '\u200F\u200E-10.50\u00A0ر.س');
 assert(sar.parse(displayed).minorUnits == BigInt.from(-1050));
 assert(sar.parse('-10.50').minorUnits == BigInt.from(-1050));
 ```
 
 ## Parsing
 
-The direction marks are presentation controls, not digits or signs. A matching
-mark at its pattern position is optional in the input. A plain numeric amount
-can therefore be parsed without the marks and without the currency symbol.
-The configured decimal and grouping separators still determine the numeric
-meaning. For example, a dot and a comma can have different meanings for
-different currencies.
+The LRM before the minus helps render the sign on the left of Latin digits.
+This matches the logical sign prefix produced by CLDR 48 for Saudi Arabic
+with Western digits. It does not assert that the same sign placement is
+appropriate for native Arabic-Indic digits. Older output without the added
+LRM still parses.
 
-Money2 does not interpret a bidi mark as a direction in which to read the
-number, or silently erase arbitrary control characters between digits.
-Unexpected marks or malformed amounts are rejected with
-`MoneyParseException`. Non-Latin digit substitution (such as Arabic-Indic
-digits) and automatic locale selection are not implemented by these marks.
-If your UI accepts localized digit input, explicitly normalize the supported
-digits before parsing.
+Direction marks are presentation controls, not digits or signs. A matching
+mark at its pattern position is optional. The parser also accepts LRM, RLM
+and ALM around complete monetary tokens (sign, number, currency symbol or
+code), and balanced LRI/RLI/FSI and PDI isolates that wrap the entire amount.
+It does not erase arbitrary control characters: unexpected marks within
+digits, separators or currency codes; mismatched or internal isolates; and
+directional overrides are rejected with `MoneyParseException`.
+
+The configured decimal and grouping separators still determine the meaning
+of Western digits. The parser also recognizes Arabic-Indic (U+0660–U+0669)
+and Eastern Arabic-Indic (U+06F0–U+06F9) digits, using Arabic grouping
+(U+066C) and decimal (U+066B) separators. A native numeral must use one
+digit set and its own separators; mixed scripts, mixed separator families
+and malformed groups are rejected. Unicode minus (U+2212) is accepted
+where the pattern allows a minus sign.
+
+These inputs illustrate compatibility with copied text:
+
+```dart
+assert(Money.parse('\u200F1,050.50\u00A0ر.س.\u200F', isoCode: 'SAR')
+        .minorUnits == BigInt.from(105050));
+assert(Money.parse('\u061C-\u200F١٬٠٥٠٫٥٠\u00A0ر.س.\u200F', isoCode: 'SAR')
+        .minorUnits == BigInt.from(-105050));
+```
+
+Known CLDR symbol variants are recognized only for their corresponding
+currency and existing symbol: AED, EGP, IRR, LBP, MRU, QAR, SAR, SDG, SYP
+and YER. A symbol must still match at the pattern's symbol position. Unknown
+symbols and other currency symbols are not accepted.
+
+This is input compatibility, not automatic locale selection. Formatting
+still uses Western digits by default and the currency's existing pattern.
+A localized currency symbol appearing in a different position must be
+handled using an explicit matching pattern (e.g. a Hebrew shekel suffix),
+and Western separator conventions cannot safely be inferred from a single
+ambiguous separator. Localized output, full locale-dependent display and
+parsing rules are separate work (see [issue #98](https://github.com/onepub-dev/money.dart/issues/98)).
 
 Some currency display patterns intentionally show fewer fractional digits
 than the currency stores. Use an explicit pattern with the full number of
