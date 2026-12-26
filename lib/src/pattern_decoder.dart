@@ -94,33 +94,9 @@ class PatternDecoder implements MoneyDecoder<String> {
 
     final isoCode = currency.isoCode;
 
-    // As when encoding, '.00' means the same as '0.00'. Stop at the first
-    // digit placeholder or decimal separator, without allocating a substring
-    // and regular expression for ordinary patterns.
-    const hash = 0x23; // #
-    const zero = 0x30; // 0
-    const decimal = 0x2e; // .
-    var digitsPattern = localPattern;
-    for (var i = 0; i < localPattern.length; i++) {
-      final token = localPattern.codeUnitAt(i);
-      if (token == hash || token == zero) {
-        break;
-      }
-      if (token == decimal) {
-        digitsPattern = localPattern.replaceFirst('.', '0.');
-        break;
-      }
-    }
-
-    var compressedPattern = compressDigits(digitsPattern);
-
-    compressedPattern = compressWhitespace(compressedPattern);
-    if (localized) {
-      compressedPattern = compressedPattern.replaceAll(
-        RegExp('[$directionMarks]'),
-        '',
-      );
-    }
+    final plan = _getDecodePlan(localPattern);
+    final compressedPattern =
+        localized ? plan.localizedPattern : plan.compressedPattern;
 
     final compressedMonetaryValue = compressWhitespace(monetaryValue);
 
@@ -133,11 +109,10 @@ class PatternDecoder implements MoneyDecoder<String> {
 
     var seenDecimal = false;
 
-    final signs = RegExp('[+-]').allMatches(localPattern);
-    if (signs.length > 1) {
+    if (plan.signCount > 1) {
       throw MoneyParseException('A pattern may contain only one sign.');
     }
-    final hasExplicitSign = signs.isNotEmpty;
+    final hasExplicitSign = plan.signCount != 0;
 
     var decimalSeparator = currency.decimalSeparator;
     final valueQueue = ValueQueue(
@@ -337,6 +312,64 @@ class PatternDecoder implements MoneyDecoder<String> {
     return result;
   }
 
+  // Per-isolate syntax-only cache. Currency definitions and monetary inputs
+  // never enter it. Bound both key length and entry count. A probation set
+  // prevents one-off patterns from evicting frequently reused plans.
+  static const _maxPlans = 256;
+  static const _maxPatternLength = 512;
+  static final _plans = <String, _DecodePlan>{};
+  static final _probation = <String>{};
+  static final _signPattern = RegExp('[+-]');
+
+  _DecodePlan _getDecodePlan(String localPattern) {
+    // Preserve custom overrides for callers subclassing this internal type.
+    final cacheable = runtimeType == PatternDecoder &&
+        localPattern.length <= _maxPatternLength;
+    if (cacheable) {
+      final cached = _plans[localPattern];
+      if (cached != null) {
+        return cached;
+      }
+    }
+    // As when encoding, '.00' means the same as '0.00'. Stop at the first
+    // digit placeholder or decimal separator, without allocating a substring
+    // and regular expression for ordinary patterns.
+    const hash = 0x23; // #
+    const zero = 0x30; // 0
+    const decimal = 0x2e; // .
+    var digitsPattern = localPattern;
+    for (var i = 0; i < localPattern.length; i++) {
+      final token = localPattern.codeUnitAt(i);
+      if (token == hash || token == zero) {
+        break;
+      }
+      if (token == decimal) {
+        digitsPattern = localPattern.replaceFirst('.', '0.');
+        break;
+      }
+    }
+
+    final compressed = compressWhitespace(compressDigits(digitsPattern));
+    final plan = _DecodePlan(
+      compressed,
+      _signPattern.allMatches(localPattern).length,
+    );
+    if (cacheable && plan.signCount <= 1) {
+      if (_probation.remove(localPattern)) {
+        if (_plans.length >= _maxPlans) {
+          _plans.remove(_plans.keys.first);
+        }
+        _plans[localPattern] = plan;
+      } else {
+        if (_probation.length >= _maxPlans) {
+          _probation.remove(_probation.first);
+        }
+        _probation.add(localPattern);
+      }
+    }
+    return plan;
+  }
+
   List<String> _splitPattern(String pattern) {
     final parts = pattern.split(';');
     if (parts.length > 2) {
@@ -467,6 +500,14 @@ class PatternDecoder implements MoneyDecoder<String> {
     }
     return true;
   }
+}
+
+class _DecodePlan {
+  _DecodePlan(this.compressedPattern, this.signCount);
+  final String compressedPattern;
+  final int signCount;
+  late final String localizedPattern =
+      compressedPattern.replaceAll(RegExp('[$directionMarks]'), '');
 }
 
 /// Takes a monetary value and turns it into a queue
