@@ -1,4 +1,4 @@
-# Unreleased (next 6.3.x)
+# 6.3.3
 - Accept boundary bidi marks, balanced whole-amount isolates, Unicode minus, Arabic/Persian digits with Arabic separators, and verified currency symbol aliases while rejecting malformed localized input. Correct the negative-sign direction mark in the 11 existing Latin-digit RTL default patterns (older output still parses). Full locale support remains separate.
 - Add Nano (XNO), with exact 30-digit minor units and a six-decimal default display.
 - Parse optional minus signs and Unicode LRM, RLM and ALM direction marks in patterns; reject missing mandatory signs and incomplete or malformed amounts using MoneyParseException.
