@@ -79,7 +79,11 @@ A pattern may only have a single decimal separator $patternDecimalSeparator''');
     } else {
       final start = decimalSeparators.first.start;
       final end = decimalSeparators.first.end;
-      patternBeforeSeparator = pattern.substring(0, start);
+      final major = pattern.substring(0, start);
+      // Without a digit placeholder, the integer digits (there is always at
+      // least a 0) would be written before any symbol, giving "0$.50".
+      patternBeforeSeparator =
+          major.contains(RegExp('[#0]')) ? major : '$major#';
       patternAfterSeparator = pattern.substring(end);
     }
 
