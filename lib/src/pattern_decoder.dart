@@ -12,6 +12,7 @@ import 'encoders.dart';
 import 'exceptions.dart';
 import 'money_data.dart';
 import 'pattern_encoder.dart';
+import 'unicode_currency_input.dart';
 
 /// Parses a String containing a monetary amount based on a pattern.
 class PatternDecoder implements MoneyDecoder<String> {
@@ -24,10 +25,7 @@ class PatternDecoder implements MoneyDecoder<String> {
   static const numerics = '0123456789+-,.';
 
   /// ctor
-  PatternDecoder(
-    this.currency,
-    this.pattern,
-  ) {
+  PatternDecoder(this.currency, this.pattern) {
     ArgumentError.checkNotNull(currency, 'currency');
     ArgumentError.checkNotNull(pattern, 'pattern');
   }
@@ -35,18 +33,47 @@ class PatternDecoder implements MoneyDecoder<String> {
   @override
   MoneyData decode(String monetaryValue) {
     final patterns = _splitPattern(pattern);
+    try {
+      // Keep the existing parser first, including custom symbols and patterns.
+      return _decodePatterns(monetaryValue, patterns);
+    } on MoneyParseException {
+      if (!hasLocalizedInput(monetaryValue, currencySymbolAlias(currency))) {
+        rethrow;
+      }
+      return _decodePatterns(
+        unwrapCurrencyInput(monetaryValue),
+        patterns,
+        localized: true,
+      );
+    }
+  }
+
+  MoneyData _decodePatterns(
+    String monetaryValue,
+    List<String> patterns, {
+    bool localized = false,
+  }) {
     if (patterns.length == 1) {
-      return _decodeWithPattern(monetaryValue, patterns.first);
+      return _decodeWithPattern(
+        monetaryValue,
+        patterns.first,
+        localized: localized,
+      );
     }
 
-    final preferNegative = monetaryValue.contains('-');
+    final preferNegative = monetaryValue.contains('-') ||
+        (localized && monetaryValue.contains(unicodeMinus));
     final ordered = preferNegative ? [1, 0] : [0, 1];
 
     MoneyParseException? lastError;
     for (final candidate in ordered) {
       try {
-        return _decodeWithPattern(monetaryValue, patterns[candidate],
-            requireNegative: candidate == 1);
+        return _decodeWithPattern(
+          monetaryValue,
+          patterns[candidate],
+          requireNegative: candidate == 1,
+          localized: localized,
+        );
       } on MoneyParseException catch (e) {
         lastError = e;
       }
@@ -55,8 +82,12 @@ class PatternDecoder implements MoneyDecoder<String> {
     throw lastError!;
   }
 
-  MoneyData _decodeWithPattern(String monetaryValue, String localPattern,
-      {bool requireNegative = false}) {
+  MoneyData _decodeWithPattern(
+    String monetaryValue,
+    String localPattern, {
+    bool requireNegative = false,
+    bool localized = false,
+  }) {
     var majorUnits = BigInt.zero;
 
     var minorUnits = BigInt.zero;
@@ -66,6 +97,12 @@ class PatternDecoder implements MoneyDecoder<String> {
     var compressedPattern = compressDigits(localPattern);
 
     compressedPattern = compressWhitespace(compressedPattern);
+    if (localized) {
+      compressedPattern = compressedPattern.replaceAll(
+        RegExp('[$directionMarks]'),
+        '',
+      );
+    }
 
     final compressedMonetaryValue = compressWhitespace(monetaryValue);
 
@@ -78,46 +115,70 @@ class PatternDecoder implements MoneyDecoder<String> {
 
     var seenDecimal = false;
 
-    var valueForQueue = compressedMonetaryValue;
-
     final signs = RegExp('[+-]').allMatches(localPattern);
     if (signs.length > 1) {
       throw MoneyParseException('A pattern may contain only one sign.');
     }
     final hasExplicitSign = signs.isNotEmpty;
-    if (!hasExplicitSign &&
-        valueForQueue.isNotEmpty &&
-        !(compressedPattern.startsWith('S') &&
-            currency.symbol.isNotEmpty &&
-            valueForQueue.startsWith(currency.symbol)) &&
-        (valueForQueue[0] == '-' || valueForQueue[0] == '+')) {
-      isNegative = valueForQueue[0] == '-';
-      seenSign = true;
-
-      valueForQueue = valueForQueue.substring(1);
-    }
 
     var decimalSeparator = currency.decimalSeparator;
+    final valueQueue = ValueQueue(
+      compressedMonetaryValue,
+      currency.groupSeparator,
+      decimalSeparator,
+    );
+    final alias = localized ? currencySymbolAlias(currency) : null;
+    final symbols = [currency.symbol, if (alias != null) alias]
+      ..sort((a, b) => b.length.compareTo(a.length));
 
-    final groupSeparator = currency.groupSeparator;
+    bool isMinus(String char) =>
+        char == '-' || (localized && char == unicodeMinus);
+    bool isSign(String char) => char == '+' || isMinus(char);
 
-    final valueQueue =
-        ValueQueue(valueForQueue, groupSeparator, decimalSeparator);
+    if (localized) {
+      valueQueue.skipDirectionMarks(
+        preserve: compressedPattern.startsWith('S') ? symbols : const [],
+      );
+    }
+    if (!hasExplicitSign &&
+        !(compressedPattern.startsWith('S') &&
+            symbols.any(valueQueue.startsWith)) &&
+        isSign(valueQueue.peek())) {
+      isNegative = isMinus(valueQueue.takeOne());
+      seenSign = true;
+    }
 
     for (var i = 0; i < compressedPattern.length; i++) {
-      switch (compressedPattern[i]) {
-        case 'S':
-          final possibleSymbol = valueQueue.peekN(currency.symbol.length);
+      final token = compressedPattern[i];
+      // Never consume marks between digits, around the decimal separator, or
+      // between letters of a currency code. Marks between complete tokens are
+      // presentation-only. Preserve exact custom symbols containing marks.
+      if (localized &&
+          (token == 'S' ||
+              (token == 'C' && (i == 0 || compressedPattern[i - 1] != 'C')) ||
+              (token == '#' && !seenMajor) ||
+              token == '+' ||
+              token == '-')) {
+        valueQueue.skipDirectionMarks(
+          preserve: token == 'S' ? symbols : const [],
+        );
+      }
 
-          if (possibleSymbol == currency.symbol) {
-            valueQueue.takeN(currency.symbol.length);
+      switch (token) {
+        case 'S':
+          for (final symbol in symbols) {
+            if (valueQueue.startsWith(symbol)) {
+              valueQueue.takeN(symbol.length);
+              break;
+            }
           }
 
         case 'C':
           if (codeIndex >= isoCode.length) {
             throw MoneyParseException(
-                'The pattern has more currency isoCode "C" characters '
-                '($codeIndex + 1) than the length of the passed currency.');
+              'The pattern has more currency isoCode "C" characters '
+              '($codeIndex + 1) than the length of the passed currency.',
+            );
           }
 
           // Like the encoder, the third C represents the rest of the code,
@@ -127,13 +188,19 @@ class PatternDecoder implements MoneyDecoder<String> {
           final char = valueQueue.peek();
 
           if (valueQueue.peekN(expectedCode.length) != expectedCode) {
-            if (!isNumeric(char) && !_isSymbolForPattern(char, localPattern)) {
+            if (!isNumeric(char) &&
+                !_isSymbolForPattern(char, localPattern) &&
+                !(localized &&
+                    (isLocalizedNumericStart(char) ||
+                        (localPattern.contains('S') &&
+                            symbols.any(valueQueue.startsWith))))) {
               throw MoneyParseException.fromValue(
-                  compressedPattern: compressedPattern,
-                  patternIndex: i,
-                  compressedValue: compressedMonetaryValue,
-                  monetaryIndex: valueQueue.index,
-                  monetaryValue: monetaryValue);
+                compressedPattern: compressedPattern,
+                patternIndex: i,
+                compressedValue: compressedMonetaryValue,
+                monetaryIndex: valueQueue.index,
+                monetaryValue: monetaryValue,
+              );
             }
           } else {
             valueQueue.takeN(expectedCode.length);
@@ -145,10 +212,13 @@ class PatternDecoder implements MoneyDecoder<String> {
           if (!seenMajor) {
             final char = valueQueue.peek();
 
-            if (!hasExplicitSign && !seenSign && (char == '-' || char == '+')) {
+            if (!hasExplicitSign && !seenSign && isSign(char)) {
               valueQueue.takeOne();
-              isNegative = char == '-';
+              isNegative = isMinus(char);
               seenSign = true;
+              if (localized) {
+                valueQueue.skipDirectionMarks();
+              }
             }
           }
 
@@ -157,6 +227,9 @@ class PatternDecoder implements MoneyDecoder<String> {
               minorUnits = valueQueue.takeMinorDigits(currency);
             }
           } else {
+            if (localized) {
+              valueQueue.selectNativeNumberingSystem();
+            }
             valueQueue.inferSeparators();
             decimalSeparator = valueQueue.decimalSeparator;
             majorUnits = valueQueue.takeMajorDigits();
@@ -183,43 +256,47 @@ class PatternDecoder implements MoneyDecoder<String> {
 
         case '-':
           // Only negative amounts are formatted with a '-', so it is optional.
-          if (!seenSign && valueQueue.isNotEmpty && valueQueue.peek() == '-') {
+          if (!seenSign && isMinus(valueQueue.peek())) {
             valueQueue.takeOne();
             isNegative = true;
             seenSign = true;
           }
 
         case '+':
-          if (!seenSign &&
-              valueQueue.isNotEmpty &&
-              (valueQueue.peek() == '-' || valueQueue.peek() == '+')) {
+          if (!seenSign && isSign(valueQueue.peek())) {
             final char = valueQueue.takeOne();
             seenSign = true;
-            if (char == '-') {
+            if (isMinus(char)) {
               isNegative = true;
             }
           } else {
             throw MoneyParseException.fromValue(
-                compressedPattern: compressedPattern,
-                patternIndex: i,
-                compressedValue: compressedMonetaryValue,
-                monetaryIndex: valueQueue.index,
-                monetaryValue: monetaryValue);
+              compressedPattern: compressedPattern,
+              patternIndex: i,
+              compressedValue: compressedMonetaryValue,
+              monetaryIndex: valueQueue.index,
+              monetaryValue: monetaryValue,
+            );
           }
 
         default:
           throw MoneyParseException(
-              'Invalid character "${compressedPattern[i]}" found in pattern.');
+            'Invalid character "${compressedPattern[i]}" found in pattern.',
+          );
       }
     }
 
+    if (localized) {
+      valueQueue.skipDirectionMarks();
+    }
     if (valueQueue.isNotEmpty ||
         (requireNegative && !isNegative) ||
         valueQueue.digitsTaken == 0 ||
         (codeIndex != 0 &&
             codeIndex != 'C'.allMatches(compressedPattern).length)) {
       throw MoneyParseException(
-          'Invalid or incomplete monetary amount: $monetaryValue');
+        'Invalid or incomplete monetary amount: $monetaryValue',
+      );
     }
 
     // Combine absolute major and minor units
@@ -235,8 +312,9 @@ class PatternDecoder implements MoneyDecoder<String> {
     }
 
     final result = MoneyData.from(
-        Fixed.fromBigInt(finalValue, decimalDigits: currency.decimalDigits),
-        currency);
+      Fixed.fromBigInt(finalValue, decimalDigits: currency.decimalDigits),
+      currency,
+    );
 
     return result;
   }
@@ -245,12 +323,14 @@ class PatternDecoder implements MoneyDecoder<String> {
     final parts = pattern.split(';');
     if (parts.length > 2) {
       throw MoneyParseException(
-          'The pattern contained more than one ";" separator.');
+        'The pattern contained more than one ";" separator.',
+      );
     }
     if (parts.length == 2) {
       if (parts[0].isEmpty || parts[1].isEmpty) {
         throw MoneyParseException(
-            'The pattern must include both positive and negative sections.');
+          'The pattern must include both positive and negative sections.',
+        );
       }
     }
     return parts;
@@ -271,13 +351,15 @@ class PatternDecoder implements MoneyDecoder<String> {
 
     if (matches.isEmpty) {
       throw MoneyParseException(
-          'The pattern did not contain a valid pattern such as "0.00"');
+        'The pattern did not contain a valid pattern such as "0.00"',
+      );
     }
 
     if (matches.length != 1) {
       throw MoneyParseException(
-          'The pattern contained more than one numeric pattern.'
-          " Check you don't have spaces in the numeric parts of the pattern.");
+        'The pattern contained more than one numeric pattern.'
+        " Check you don't have spaces in the numeric parts of the pattern.",
+      );
     }
 
     final Match match = matches.first;
@@ -393,6 +475,52 @@ class ValueQueue {
   ///
   ValueQueue(this.monetaryValue, this.groupSeparator, this.decimalSeparator);
 
+  var _zeroDigit = 0x30;
+
+  void skipDirectionMarks({List<String> preserve = const []}) {
+    while (isNotEmpty &&
+        directionMarks.contains(peek()) &&
+        !preserve.any(startsWith)) {
+      takeOne();
+    }
+  }
+
+  /// Select arab/arabext only from the numeric token, not the currency
+  /// symbol. Native digits use their own unambiguous separators. Mixing
+  /// digit sets or separator families is not locale inference.
+  void selectNativeNumberingSystem() {
+    final match = RegExp('[0-9\u0660-\u0669\u06f0-\u06f9.,\u066b\u066c]+')
+        .matchAsPrefix(monetaryValue, index);
+    if (match == null) {
+      return;
+    }
+    final numeric = match.group(0)!;
+    final zeroes =
+        numeric.split('').map(nativeZeroDigit).whereType<int>().toSet();
+    if (zeroes.isEmpty) {
+      return;
+    }
+    if (zeroes.length != 1 || RegExp('[0-9.,]').hasMatch(numeric)) {
+      throw MoneyParseException('Mixed digit or separator systems.');
+    }
+    _zeroDigit = zeroes.single;
+    groupSeparator = arabicGroupSeparator;
+    decimalSeparator = arabicDecimalSeparator;
+    // Validate three-digit native groups; never accept misplaced grouping
+    // as a different amount. Ungrouped and leading-decimal values are valid.
+    final ascii = String.fromCharCodes(
+      numeric.codeUnits.map(
+        (code) => code >= _zeroDigit && code <= _zeroDigit + 9
+            ? code - _zeroDigit + 0x30
+            : code,
+      ),
+    );
+    if (!RegExp(r'^(?:[0-9]+|[0-9]{1,3}(?:\u066c[0-9]{3})+)?(?:\u066b[0-9]+)?$')
+        .hasMatch(ascii)) {
+      throw MoneyParseException('Invalid Arabic numeral grouping or decimal.');
+    }
+  }
+
   /// Infer US/European separators only from the numeric portion, after the
   /// optional currency markers and sign have been consumed.
   void inferSeparators() {
@@ -467,7 +595,8 @@ class ValueQueue {
     var digits = _takeDigits(isMajor: false);
     if (digits.isEmpty) {
       throw MoneyParseException(
-          'A decimal separator must be followed by digits.');
+        'A decimal separator must be followed by digits.',
+      );
     }
 
     if (digits.length < currency.decimalDigits) {
@@ -487,7 +616,7 @@ class ValueQueue {
     while (index < monetaryValue.length) {
       final char = monetaryValue[index];
       if (_isDigit(char)) {
-        digits.write(char);
+        digits.writeCharCode(char.codeUnitAt(0) - _zeroDigit + 0x30);
         digitsTaken++;
         previousWasDigit = true;
         index++;
@@ -500,7 +629,8 @@ class ValueQueue {
             next >= monetaryValue.length ||
             !_isDigit(monetaryValue[next])) {
           throw MoneyParseException(
-              'Group separators must occur between digits.');
+            'Group separators must occur between digits.',
+          );
         }
         index = next;
         previousWasDigit = false;
@@ -513,8 +643,7 @@ class ValueQueue {
   }
 
   bool _isDigit(String char) =>
-      char.codeUnitAt(0) >= '0'.codeUnitAt(0) &&
-      char.codeUnitAt(0) <= '9'.codeUnitAt(0);
+      char.codeUnitAt(0) >= _zeroDigit && char.codeUnitAt(0) <= _zeroDigit + 9;
 
   /// returns true if the value queue still contains [char]
   bool contains(String char) {

@@ -30,7 +30,7 @@ class CommonCurrencies {
   /// UAE Dirham
   final aed = Currency.create('AED', 2,
       symbol: 'د.إ',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'United Arab Emirates',
       unit: 'Dirham',
       name: 'UAE Dirham');
@@ -382,7 +382,7 @@ class CommonCurrencies {
   /// Egyptian Pound
   final egp = Currency.create('EGP', 2,
       symbol: '£',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Egypt',
       unit: 'Pound',
       name: 'Egyptian Pound');
@@ -614,7 +614,7 @@ class CommonCurrencies {
   /// Lebanese Pound
   final lbp = Currency.create('LBP', 2,
       symbol: 'ل.ل',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Lebanon',
       unit: 'Pound',
       name: 'Lebanese Pound');
@@ -651,7 +651,7 @@ class CommonCurrencies {
   /// Moroccan Dirham
   final mad = Currency.create('MAD', 2,
       symbol: 'د.م.',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       groupSeparator: ' ',
       decimalSeparator: ',',
       country: 'Morocco',
@@ -699,7 +699,7 @@ class CommonCurrencies {
   /// Ouguiya
   final mru = Currency.create('MRU', 2,
       symbol: 'UM',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Mauritania',
       unit: 'Ouguiya',
       name: 'Ouguiya');
@@ -841,7 +841,7 @@ class CommonCurrencies {
   /// Qatari Rial
   final qar = Currency.create('QAR', 2,
       symbol: 'ر.ق',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Qatar',
       unit: 'Riyal',
       name: 'Qatari Rial');
@@ -879,7 +879,7 @@ class CommonCurrencies {
   /// Saudi Riyal
   final sar = Currency.create('SAR', 2,
       symbol: 'ر.س',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Saudi Arabia',
       unit: 'Riyal',
       name: 'Saudi Riyal');
@@ -903,7 +903,7 @@ class CommonCurrencies {
   /// Sudanese Pound
   final sdg = Currency.create('SDG', 2,
       symbol: '£',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Sudan',
       unit: 'Pound',
       name: 'Sudanese Pound');
@@ -955,7 +955,7 @@ class CommonCurrencies {
   /// South Sudanese Pound
   final ssp = Currency.create('SSP', 2,
       symbol: '£',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'South Sudan',
       unit: 'Pound',
       name: 'South Sudanese Pound');
@@ -979,7 +979,7 @@ class CommonCurrencies {
   /// Syrian Pound
   final syp = Currency.create('SYP', 2,
       symbol: '£',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Syria',
       unit: 'Pound',
       name: 'Syrian Pound');
@@ -1276,7 +1276,7 @@ class CommonCurrencies {
   /// Yemeni Rial
   final yer = Currency.create('YER', 2,
       symbol: '﷼',
-      pattern: '‏#,##0.00 S;‏-#,##0.00 S',
+      pattern: '‏#,##0.00 S;‏‎-#,##0.00 S',
       country: 'Yemen',
       unit: 'Rial',
       name: 'Yemeni Rial');
