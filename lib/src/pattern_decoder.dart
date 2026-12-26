@@ -94,12 +94,22 @@ class PatternDecoder implements MoneyDecoder<String> {
 
     final isoCode = currency.isoCode;
 
-    // As when encoding, '.00' means the same as '0.00'.
+    // As when encoding, '.00' means the same as '0.00'. Stop at the first
+    // digit placeholder or decimal separator, without allocating a substring
+    // and regular expression for ordinary patterns.
+    const hash = 0x23; // #
+    const zero = 0x30; // 0
+    const decimal = 0x2e; // .
     var digitsPattern = localPattern;
-    final point = digitsPattern.indexOf('.');
-    if (point >= 0 &&
-        !digitsPattern.substring(0, point).contains(RegExp('[#0]'))) {
-      digitsPattern = digitsPattern.replaceFirst('.', '0.');
+    for (var i = 0; i < localPattern.length; i++) {
+      final token = localPattern.codeUnitAt(i);
+      if (token == hash || token == zero) {
+        break;
+      }
+      if (token == decimal) {
+        digitsPattern = localPattern.replaceFirst('.', '0.');
+        break;
+      }
     }
 
     var compressedPattern = compressDigits(digitsPattern);
