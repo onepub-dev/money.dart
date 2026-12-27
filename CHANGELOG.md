@@ -1,3 +1,14 @@
+# 7.0.0
+
+## Breaking changes to Money.format and currency patterns
+
+- Money2 uses Fixed 7 for exact numeric formatting. Applications that directly depend on Fixed should upgrade to `fixed: ^7.0.0` too. The dependency requires Dart 3.9 or later.
+- `##,###` now groups by three. For 123456789 the result changes from `12,34,56,789` to `123,456,789`. For Indian grouping change stored patterns to `#,##,##0`. The built-in INR currency already uses `S#,##,##0.00` and keeps its previous display.
+- Only the final two integer separators define the widths. Replace `,###` with `#,###` and remove empty groups. Keep one contiguous number between currency, literal and sign affixes.
+- Required padding is applied before grouping. Formatting 123 with `0,000` gives `0,123`, and 1.2 with `0.000,##` gives `1.200`. Optional trailing zeros are omitted after truncation. Use `0` for required places.
+
+Currency symbols, ISO codes, sign placement and positive/negative sections remain in Money2. Numeric patterns use commas for groups and a period for the decimal point regardless of the currency's output separators.
+
 # 6.3.4
 - Support formatting and parsing patterns with no major-digit placeholder before the decimal separator (e.g. `S.00`), including negative signs and localized separators. Thanks to @Vermasaiyam (#110/#111).
 - Optimise exact formatting: avoid repeated regex scans and BigInt conversions, with Unicode grapheme-safe fallbacks (#112/#114).

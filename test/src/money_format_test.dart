@@ -427,21 +427,18 @@ void main() {
               .toString(),
           equals('31234567'));
 
-      // leading
-      expect(
-          Money.fromIntWithCurrency(
-                  31234567,
-                  decimalDigits: 0,
-                  Currency.create('AU', 6, pattern: ',###'))
-              .toString(),
-          equals('31,234,567'));
+      expect(() => used5M.format(',###'),
+          throwsA(isA<IllegalPatternException>()));
 
-      // indian
+      // A single comma repeats the primary width.
+      expect(used5M.format('##,###'), '5,000,000');
+
+      // Indian grouping needs an explicit secondary width.
       expect(
           Money.fromIntWithCurrency(
                   31234567,
                   decimalDigits: 0,
-                  Currency.create('AU', 6, pattern: '##,###'))
+                  Currency.create('AU', 6, pattern: '#,##,##0'))
               .toString(),
           equals('3,12,34,567'));
 

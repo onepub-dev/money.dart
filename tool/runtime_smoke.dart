@@ -12,6 +12,13 @@ void main() {
   _check((amount + cent).minorUnits == units + BigInt.one, 'BigInt addition');
   _check(usd.parse(amount.toString()).minorUnits == units, 'USD round trip');
 
+  final inr = CommonCurrencies().inr;
+  final rupees = Money.fromIntWithCurrency(12345678900, inr);
+  _check(rupees.toString() == '₹12,34,56,789.00', 'INR grouping');
+  _check(rupees.format('##,###') == '123,456,789', 'single separator');
+  final padded = Money.fromIntWithCurrency(12320, usd);
+  _check(padded.format('0,000.0,0') == '0,123.2,0', 'group padding');
+
   final sar = CommonCurrencies().sar;
   final arabic = sar.parse('\u061c-\u200f١٬٠٥٠٫٥٠\u00a0ر.س.\u200f');
   _check(arabic.minorUnits == BigInt.from(-105050), 'Arabic digits and sign');

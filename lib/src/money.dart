@@ -486,16 +486,12 @@ class Money implements Comparable<Money> {
   ///   – A negative symbol '-' or '+' may appear at most once in the numeric
   ///   portion and must be either the first or last character there.
   ///
-  /// Group Separators
-  ///   - group separators allow you to specify repeating patterns.
-  ///   e.g.
-  ///      #,### == ###,### == ###,###,####
-  ///      ##,### == ##,##,###
-  ///
-  /// The left most group is treated as the repeating pattern unless
-  /// it is a single #, in which case the next group is treated as
-  /// the repeating pattern.
-  ///
+  /// Fixed formats the numeric portion using Unicode integer grouping.
+  /// One comma repeats the width on its right. With multiple commas only
+  /// the final two set the widths. For 123456789, `##,###` gives
+  /// `123,456,789` and `#,##,##0` gives `12,34,56,789`.
+  /// Fractional groups are explicit. Optional fractional zeros are
+  /// omitted after truncation. A leading decimal implies a whole digit.
   ///
   /// Note: even if you use the groupSeparator or decimalSeparator
   /// to use alternate separators the pattern must still use ',' and '.'

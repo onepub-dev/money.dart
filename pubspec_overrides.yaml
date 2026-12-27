@@ -1,3 +1,6 @@
-# dependency_overrides: 
-#   fixed: 
-#     path: ../fixed
+# Review only. Remove this file once Fixed 7.0.0 is on pub.dev.
+dependency_overrides:
+  fixed:
+    git:
+      url: https://github.com/onepub-dev/fixed.git
+      ref: 68a3a6450c8d5f69b6f39f55ded10d4d20a1017a
