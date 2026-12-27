@@ -333,6 +333,15 @@ Money2 uses simple patterns for parsing and formatting.
 Patterns are **locale-agnostic** — they always use `,` for grouping and `.` for decimals.
 When formatting, these are replaced by the currency’s actual separators.
 
+### Upgrading to Money2 7
+
+Money2 shares its numeric formatter with Fixed 7 and requires Dart 3.9 or later.
+Update direct dependencies on Fixed to `^7.0.0`. Only the final two integer
+grouping separators define the widths. In custom patterns, replace
+`##,###` with `#,##,##0` to retain Indian numbering. The built-in INR
+pattern has already been migrated. Use `0` for required places and `#`
+for optional ones. See the [migration notes](CHANGELOG.md).
+
 **Pattern symbols**
 
 | Symbol | Meaning                        |
@@ -366,7 +375,7 @@ print(value.toString());    // UF12.34
 print((-value).toString()); // UF-12.34
 ```
 
-For Arabic and Hebrew text, see [right-to-left currency formatting and parsing](docs/right-to-left-formatting.md). Direction marks control the placement of signs and symbols; they do not reverse the digits.
+For Arabic and Hebrew text, see [right-to-left currency formatting and parsing](doc/right-to-left-formatting.md). Direction marks control the placement of signs and symbols; they do not reverse the digits.
 
 ---
 

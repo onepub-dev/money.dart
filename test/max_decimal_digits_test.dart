@@ -4,13 +4,14 @@ import 'package:test/test.dart';
 void main() {
   const maxDecimalDigits = 100;
   const maxInts = 100;
+  final usd = CommonCurrencies().usd;
 
   test('decimalDigits 0-$maxDecimalDigits test', () {
     for (var decimalDigits = 0;
         decimalDigits <= maxDecimalDigits;
         decimalDigits++) {
       final str = decimalDigits == 0 ? '1' : '1.${'0' * (decimalDigits - 1)}1';
-      final fmt = decimalDigits == 0 ? 'S#' : '#.${'#' * decimalDigits}';
+      final fmt = decimalDigits == 0 ? '#' : '#.${'#' * decimalDigits}';
       expect(Fixed.parse(str, decimalDigits: decimalDigits).format(fmt), str,
           reason: 'Failed with $decimalDigits decimal digits');
     }
@@ -25,7 +26,7 @@ void main() {
     }
   });
 
-  test('decimal Digites 0-$maxDecimalDigits and integers 0-$maxInts test', () {
+  test('decimal digits 0-$maxDecimalDigits and integers 0-$maxInts test', () {
     for (var decimalDigits = 0;
         decimalDigits <= maxDecimalDigits;
         decimalDigits++) {
@@ -35,21 +36,14 @@ void main() {
             ? intsStr
             : '$intsStr.${'0' * (decimalDigits - 1)}1';
 
-        // Fixed doesn't like leading zeroes!
-        final expectIntsStr = (ints == 0 && decimalDigits == 0)
-            ? '0'
-            : ints == 0
-                ? ''
-                : '9' * ints;
-        final expectStr = decimalDigits == 0
-            ? expectIntsStr
-            : '$expectIntsStr.${'0' * (decimalDigits - 1)}1';
-
         final fmt = decimalDigits == 0 ? '#' : '#.${'#' * decimalDigits}';
 
-        expect(Fixed.parse(str, decimalDigits: decimalDigits).format(fmt),
-            expectStr,
-            reason: 'Failed with $decimalDigits decimal Digits, $ints ints');
+        final fixed = Fixed.parse(str, decimalDigits: decimalDigits);
+        final money = Money.fromFixedWithCurrency(fixed, usd,
+            decimalDigits: decimalDigits);
+        final reason = 'Failed with $decimalDigits decimal digits, $ints ints';
+        expect(fixed.format(fmt), str, reason: reason);
+        expect(money.format(fmt), str, reason: reason);
       }
     }
   });

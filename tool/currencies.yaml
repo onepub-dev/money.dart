@@ -900,7 +900,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₹"
-  pattern: "S##,###.00"
+  pattern: "S#,##,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Indian"

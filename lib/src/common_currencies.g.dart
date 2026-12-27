@@ -501,7 +501,7 @@ class CommonCurrencies {
   /// Indian Rupee
   final inr = Currency.create('INR', 2,
       symbol: '₹',
-      pattern: 'S##,###.00',
+      pattern: 'S#,##,##0.00',
       country: 'Indian',
       unit: 'Rupee',
       name: 'Indian Rupee');
