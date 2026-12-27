@@ -567,8 +567,9 @@ void main() {
     }
     if (hash != _baseline[i ~/ 32]) {
       differences++;
+      final data = jsonEncode(results.skip(i).take(32).toList());
       // ignore: avoid_print
-      print('block=$i hash=$hash data=${jsonEncode(results.skip(i).take(32).toList())}');
+      print('block=$i hash=$hash data=$data');
     }
   }
   if (differences > 0) {
