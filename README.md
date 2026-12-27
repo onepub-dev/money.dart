@@ -375,7 +375,7 @@ print(value.toString());    // UF12.34
 print((-value).toString()); // UF-12.34
 ```
 
-For Arabic and Hebrew text, see [right-to-left currency formatting and parsing](docs/right-to-left-formatting.md). Direction marks control the placement of signs and symbols; they do not reverse the digits.
+For Arabic and Hebrew text, see [right-to-left currency formatting and parsing](doc/right-to-left-formatting.md). Direction marks control the placement of signs and symbols; they do not reverse the digits.
 
 ---
 
