@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Compatibility fingerprints from master 1bda546, before core optimisations.
 // A fingerprint per block of 32 ordered cases gives compact cross-runtime
 // regression coverage. The original study also compared literal values/errors.
@@ -554,6 +556,7 @@ void main() {
   if (results.length != 17368) {
     throw StateError('Unexpected case count: ${results.length}');
   }
+  var differences = 0;
   for (var i = 0; i < results.length; i += 32) {
     var hash = 17;
     for (final result in results.skip(i).take(32)) {
@@ -563,8 +566,13 @@ void main() {
       }
     }
     if (hash != _baseline[i ~/ 32]) {
-      throw StateError('Compatibility mismatch in cases $i–${i + 31}');
+      differences++;
+      // ignore: avoid_print
+      print('block=$i hash=$hash data=${jsonEncode(results.skip(i).take(32).toList())}');
     }
+  }
+  if (differences > 0) {
+    throw StateError('$differences compatibility blocks changed');
   }
   // This executable reports successful regression checks in CI.
   // ignore: avoid_print
