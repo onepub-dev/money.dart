@@ -29,6 +29,15 @@ void main() {
     }
   });
 
+  test('optional zeros are removed after truncating a sub-cent value', () {
+    final tiny = Money.fromIntWithCurrency(1, usd, decimalDigits: 8);
+    expect(tiny.format('S.##'), r'$0');
+    expect(tiny.format('S.0#'), r'$0.0');
+    expect(tiny.format('S.00'), r'$0.00');
+    expect((-tiny).format('S.##'), r'$-0');
+    expect(tiny.minorUnits, BigInt.one);
+  });
+
   test('INR default keeps Indian grouping after the shorthand changes', () {
     final inr = CommonCurrencies().inr;
     final amount = Money.fromIntWithCurrency(12345678950, inr);

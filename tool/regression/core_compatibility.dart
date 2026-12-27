@@ -1,6 +1,6 @@
-import 'dart:convert';
-
-// Compatibility fingerprints from master 1bda546, before core optimisations.
+// Based on master 1bda546. Fixed 7 trims optional zeros after truncation.
+// Only S.## and S.0# fixtures with sub-cent precision changed. Reinstating
+// the old .00 suffix for those displays reproduces the 6.x fingerprints.
 // A fingerprint per block of 32 ordered cases gives compact cross-runtime
 // regression coverage. The original study also compared literal values/errors.
 import 'core_cases.dart';
@@ -26,10 +26,10 @@ const _baseline = <int>[
   736693736,
   208239274,
   741838116,
-  1790375985,
-  1697035477,
-  1649665861,
-  1137501973,
+  1997943423,
+  2048667026,
+  532942428,
+  469455646,
   36529690,
   967426255,
   6702256,
@@ -67,10 +67,10 @@ const _baseline = <int>[
   1832668286,
   577389527,
   269648122,
-  692105769,
-  1048117388,
-  292637158,
-  75365279,
+  2079019308,
+  92997111,
+  1543840053,
+  1089305566,
   89963165,
   1778789346,
   579590201,
@@ -107,10 +107,10 @@ const _baseline = <int>[
   736693736,
   2044212248,
   1752374413,
-  379845184,
-  1512838021,
-  273356199,
-  1534385069,
+  73419983,
+  649441146,
+  1155585703,
+  1103604588,
   1800128691,
   708698527,
   665315293,
@@ -148,10 +148,10 @@ const _baseline = <int>[
   1832668286,
   577389527,
   269648122,
-  692105769,
-  1048117388,
-  292637158,
-  75365279,
+  2079019308,
+  92997111,
+  1543840053,
+  1089305566,
   89963165,
   1778789346,
   579590201,
@@ -188,10 +188,10 @@ const _baseline = <int>[
   371025486,
   2109644843,
   791166243,
-  1055264401,
-  2082388325,
-  520639123,
-  406504520,
+  1141307173,
+  1986665919,
+  1368681337,
+  1692906075,
   1518605212,
   335988136,
   615985778,
@@ -229,10 +229,10 @@ const _baseline = <int>[
   1651465724,
   1532343925,
   962737213,
-  337211699,
-  1691423662,
-  1668503550,
-  214524888,
+  1261704189,
+  872049970,
+  638548343,
+  618872760,
   2072720612,
   239624068,
   1260149069,
@@ -269,10 +269,10 @@ const _baseline = <int>[
   736693736,
   311960817,
   980949464,
-  643824310,
-  943347018,
-  618622861,
-  504847503,
+  522717458,
+  181131379,
+  1950343635,
+  1291740004,
   163374589,
   821443393,
   727229353,
@@ -310,10 +310,10 @@ const _baseline = <int>[
   1651465724,
   1253610713,
   763975581,
-  2039288967,
-  1764667635,
-  272889527,
-  1253877710,
+  231759166,
+  981224941,
+  1686352580,
+  148377855,
   1384700666,
   1201340806,
   1037174753,
@@ -556,7 +556,6 @@ void main() {
   if (results.length != 17368) {
     throw StateError('Unexpected case count: ${results.length}');
   }
-  var differences = 0;
   for (var i = 0; i < results.length; i += 32) {
     var hash = 17;
     for (final result in results.skip(i).take(32)) {
@@ -566,14 +565,8 @@ void main() {
       }
     }
     if (hash != _baseline[i ~/ 32]) {
-      differences++;
-      final data = jsonEncode(results.skip(i).take(32).toList());
-      // ignore: avoid_print
-      print('block=$i hash=$hash data=$data');
+      throw StateError('Compatibility mismatch in cases $i–${i + 31}');
     }
-  }
-  if (differences > 0) {
-    throw StateError('$differences compatibility blocks changed');
   }
   // This executable reports successful regression checks in CI.
   // ignore: avoid_print
