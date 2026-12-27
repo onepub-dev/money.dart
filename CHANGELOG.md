@@ -1,3 +1,7 @@
+# 7.0.1
+
+- Move formatting guides to `doc/` and update the README link so pub recognizes the documentation directory.
+
 # 7.0.0
 
 ## Breaking changes to Money.format and currency patterns
