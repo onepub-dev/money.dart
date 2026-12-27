@@ -20,8 +20,8 @@ class PatternEncoder implements MoneyEncoder<String> {
   /// Positive pattern, optionally followed by a negative pattern.
   final String pattern;
 
-  static final _number = RegExp(r'[#0,.]+');
-  static final _tokens = RegExp(r'C+|[S+-]');
+  static final _number = RegExp('[#0,.]+');
+  static final _tokens = RegExp('C+|[S+-]');
 
   PatternEncoder(this.pattern);
 
