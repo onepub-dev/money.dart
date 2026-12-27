@@ -39,7 +39,8 @@ void main() {
         final fmt = decimalDigits == 0 ? '#' : '#.${'#' * decimalDigits}';
 
         final fixed = Fixed.parse(str, decimalDigits: decimalDigits);
-        final money = Money.fromFixedWithCurrency(fixed, usd);
+        final money = Money.fromFixedWithCurrency(fixed, usd,
+            decimalDigits: decimalDigits);
         final reason = 'Failed with $decimalDigits decimal digits, $ints ints';
         expect(fixed.format(fmt), str, reason: reason);
         expect(money.format(fmt), str, reason: reason);
