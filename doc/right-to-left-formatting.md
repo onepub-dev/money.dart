@@ -40,8 +40,11 @@ assert(Money.parse(text, currency: ils, locale: MoneyLocale.heIL) == amount);
 Direction marks are inserted where required by the selected locale. Keep
 them in the string passed to the text renderer. Explicit locale parsing
 expects the selected digits, separators, currency symbol and signs in
-their expected positions; it does not guess another format or strip
-arbitrary extra direction marks or currency aliases.
+their expected positions. You may omit expected direction marks at those
+boundaries when typing an amount, use either minus character at a sign
+position, or use ordinary spaces where the locale expects a currency or
+grouping space. The parser does not guess another format, accept arbitrary
+extra controls, or change the currency symbol's contents.
 
 ## 7.x / legacy no-locale API
 

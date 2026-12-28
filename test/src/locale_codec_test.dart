@@ -267,13 +267,215 @@ void main() {
           () => _parse(r'($1,050.50)', _currencies.usd, MoneyLocale.enUS),
           throwsA(isA<MoneyParseException>()),
         );
-        expect(
-          () =>
-              _parse('١٠٥١٫٠٠٠ د.ك.\u200f', _currencies.kwd, MoneyLocale.arKW),
-          throwsA(isA<MoneyParseException>()),
-        );
       },
     );
+
+    test('localized keyboard variants only at expected boundaries', () {
+      final eur = _currencies.euro;
+      for (final input in [
+        '1 234,50 €',
+        '1\u00a0234,50\u202f€',
+        '1\u202f234,50\u00a0€',
+      ]) {
+        expect(_parse(input, eur, MoneyLocale.frFR), BigInt.from(123450));
+      }
+      final kwd = _currencies.kwd;
+      for (final input in [
+        '١٠٥١٫٠٠٠ د.ك.',
+        '\u200f١٠٥١٫٠٠٠\u202fد.ك.\u200f',
+        '-١٬٠٥١٫٠٠٠ د.ك.',
+        '−١٬٠٥١٫٠٠٠\u00a0د.ك.',
+        '\u061c-\u200f١٬٠٥١٫٠٠٠\u00a0د.ك.\u200f',
+      ]) {
+        expect(
+          _parse(input, kwd, MoneyLocale.arKW),
+          BigInt.from(
+            input.contains('-') || input.contains('−') ? -1051000 : 1051000,
+          ),
+        );
+      }
+      expect(
+        _parse(r'-$۱٬۰۵۱٫۰۰', _currencies.usd, MoneyLocale.faIR),
+        BigInt.from(-105100),
+      );
+      expect(
+        _parse(r'−$1,051.00', _currencies.usd, MoneyLocale.enUS),
+        BigInt.from(-105100),
+      );
+      expect(
+        _parse(
+          '1.051 ل.ل.',
+          _currencies.lbp,
+          MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn),
+        ),
+        BigInt.from(105100),
+      );
+      expect(_parse('KWD 123.456', kwd, MoneyLocale.enUS), BigInt.from(123456));
+      expect(
+        _parse(
+          'USD−1234,50',
+          _currencies.usd,
+          MoneyLocale.deDE,
+          pattern: 'CCC0.00',
+        ),
+        BigInt.from(-123450),
+      );
+      expect(
+        () => _parse('1234.50', _currencies.usd, MoneyLocale.enUS),
+        throwsA(isA<MoneyParseException>()),
+      );
+      expect(
+        _parse(
+          '1234.50',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: '#,##0.##',
+        ),
+        BigInt.from(123450),
+      );
+    });
+
+    test('variants never alter digit, group, symbol or code content', () {
+      for (final input in [
+        '1  234,50 €',
+        '1 23,50 €',
+        '1\t234,50 €',
+        '1\n234,50 €',
+        '1 234,5 0 €',
+        '1.234,50 €',
+        '1 234,50  €',
+        '1 234,50\t€',
+        '1\u200f234,50 €',
+        '1 ٢34,50 €',
+        '1 234,50\u202e€',
+        '1 234,50 €\u200f',
+        ' 1 234,50 €',
+      ]) {
+        expect(
+          () => _parse(input, _currencies.euro, MoneyLocale.frFR),
+          throwsA(isA<MoneyParseException>()),
+          reason: input,
+        );
+      }
+      for (final input in [
+        '١٬٠٥١٫٠٠٠ د. ك.',
+        '١٬٠٥١٫٠٠٠ د.\u200fك.',
+        '١٬٠٥١٫٠٠٠ د.ك.\u200e',
+        '\u200e١٬٠٥١٫٠٠٠ د.ك.',
+        '١\u200f٬٠٥١٫٠٠٠ د.ك.',
+        '١ ٠٥١٫٠٠٠ د.ك.',
+        '١٬٠٥١٫٠٠٠ د.ك..',
+        '١٬٠٥١٫٠٠٠ د.ب.',
+        '١٬٠٥١٫٠٠٠ −د.ك.',
+        '١٬٠٥١٫٠٠٠ د.−ك.',
+        '--١٬٠٥١٫٠٠٠ د.ك.',
+      ]) {
+        expect(
+          () => _parse(input, _currencies.kwd, MoneyLocale.arKW),
+          throwsA(isA<MoneyParseException>()),
+          reason: input,
+        );
+      }
+      // fr-CA's authoritative USD symbol itself includes a NBSP. It is
+      // literal symbol content, unlike the boundary between number/symbol.
+      expect(
+        _parse(r'1 234,50 $ US', _currencies.usd, MoneyLocale.frCA),
+        BigInt.from(123450),
+      );
+      expect(
+        () => _parse(r'1 234,50 $ US', _currencies.usd, MoneyLocale.frCA),
+        throwsA(isA<MoneyParseException>()),
+      );
+      final custom = Currency.create(
+        'XYZ',
+        2,
+        symbol: 'A- B\u200f',
+        isIso: false,
+      );
+      final amount = _money(custom, -100);
+      final text = formatLocalizedMoney(amount, MoneyLocale.enUS);
+      expect(_parse(text, custom, MoneyLocale.enUS), amount.minorUnits);
+      for (final input in [
+        '−A- B\u200f 1.00',
+        '-A− B\u200f 1.00',
+        '-A-\u00a0B\u200f 1.00',
+        '-A- B 1.00',
+      ]) {
+        // Only the first changes the actual sign and separator boundary.
+        if (input.startsWith('−A-')) {
+          expect(_parse(input, custom, MoneyLocale.enUS), amount.minorUnits);
+        } else {
+          expect(
+            () => _parse(input, custom, MoneyLocale.enUS),
+            throwsA(isA<MoneyParseException>()),
+            reason: input,
+          );
+        }
+      }
+      // Explicit currency spacing can vary, but arbitrary custom text
+      // (including its whitespace) is not a currency boundary.
+      expect(
+        _parse(
+          'USD\u00a01.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: 'CCC 0.00',
+        ),
+        BigInt.from(100),
+      );
+      expect(
+        _parse(
+          'fee 1.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: 'fee 0.00',
+        ),
+        BigInt.from(100),
+      );
+      expect(
+        () => _parse(
+          'fee\u00a01.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: 'fee 0.00',
+        ),
+        throwsA(isA<MoneyParseException>()),
+      );
+
+      final customCode = Currency.create('A-B', 2, symbol: 'X', isIso: false);
+      expect(
+        () =>
+            _parse('A−B1.00', customCode, MoneyLocale.enUS, pattern: 'CCC0.00'),
+        throwsA(isA<MoneyParseException>()),
+      );
+    });
+
+    test('omitted-only sign distinction cannot choose a signed result', () {
+      const pat = '\u200fS 0.00;\u200eS 0.00';
+      expect(
+        _parse(
+          '\u200f\$ 1.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: pat,
+        ),
+        BigInt.from(100),
+      );
+      expect(
+        _parse(
+          '\u200e\$ 1.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: pat,
+        ),
+        BigInt.from(-100),
+      );
+      expect(
+        () =>
+            _parse(r'$ 1.00', _currencies.usd, MoneyLocale.enUS, pattern: pat),
+        throwsA(isA<MoneyParseException>()),
+      );
+    });
 
     test('explicit Money2 patterns use locale separators and affixes', () {
       final value = _money(_currencies.usd, -123450);

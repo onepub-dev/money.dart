@@ -87,6 +87,39 @@ void main(List<String> args) {
     throw StateError('External currency-code parsing failed.');
   }
   checks++;
+  // Keyboard variants are accepted only at authoritative token boundaries.
+  for (final (text, currency, locale, units) in [
+    ('1 234,50 €', currencies.euro, MoneyLocale.frFR, 123450),
+    ('1\u00a0234,50\u202f€', currencies.euro, MoneyLocale.frFR, 123450),
+    (r'-$۱٬۰۵۱٫۰۰', currencies.usd, MoneyLocale.faIR, -105100),
+    ('−١٬٠٥١٫٠٠٠ د.ك.', currencies.kwd, MoneyLocale.arKW, -1051000),
+    (
+      '1.051 ل.ل.',
+      currencies.lbp,
+      MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn),
+      105100,
+    ),
+  ]) {
+    if (Money.parse(text, currency: currency, locale: locale).minorUnits !=
+        BigInt.from(units)) {
+      throw StateError('Boundary variant failed: $text');
+    }
+    checks++;
+  }
+  for (final (text, currency, locale) in [
+    ('1  234,50 €', currencies.euro, MoneyLocale.frFR),
+    ('1\t234,50 €', currencies.euro, MoneyLocale.frFR),
+    ('1 234,5 0 €', currencies.euro, MoneyLocale.frFR),
+    ('١٬٠٥١٫٠٠٠ د.\u200fك.', currencies.kwd, MoneyLocale.arKW),
+    ('١ ٠٥١٫٠٠٠ د.ك.', currencies.kwd, MoneyLocale.arKW),
+    ('١٬٠٥١٫٠٠٠ د.ك.\u200e', currencies.kwd, MoneyLocale.arKW),
+    ('1234.50', currencies.usd, MoneyLocale.enUS),
+  ]) {
+    if (Money.tryParse(text, currency: currency, locale: locale) != null) {
+      throw StateError('Malformed boundary variant accepted: $text');
+    }
+    checks++;
+  }
   // Report the count after all assertions have completed.
   // ignore: avoid_print
   print('$checks exact locale round trips passed');

@@ -179,7 +179,8 @@ String formatLocalizedMoney(
 /// Parse the selected locale, never inferring a decimal separator or currency.
 ///
 /// Ungrouped numbers are accepted as well as correctly grouped numbers.
-/// Exact affixes are mandatory; amounts of excessive precision are rejected.
+/// Currency affixes are mandatory. Expected spacing, signs and directional
+/// marks tolerate common keyboard variants; excessive precision is rejected.
 MoneyData parseLocalizedMoney(
   String input,
   Currency currency,
@@ -195,30 +196,11 @@ MoneyData parseLocalizedMoney(
     accounting: accounting,
   );
   final scale = checkDecimalDigits(decimalDigits ?? currency.decimalDigits);
-  BigInt? result;
-  for (final (section, negative) in [
-    (codec.positive, false),
-    (codec.negative, true),
-  ]) {
-    if (input.length < section.prefix.length + section.suffix.length ||
-        !input.startsWith(section.prefix) ||
-        !input.endsWith(section.suffix)) {
-      continue;
-    }
-    final numeric = input.substring(
-      section.prefix.length,
-      input.length - section.suffix.length,
-    );
-    final units = codec.parseNumber(numeric, section, scale);
-    if (units == null) {
-      continue;
-    }
-    final signed = negative ? -units : units;
-    if (result != null && signed != result) {
-      throw MoneyParseException('Ambiguous localized monetary amount.');
-    }
-    result = signed;
-  }
+  // Keep the canonical parsing path first. Only try boundary variants
+  // when an exact match fails.
+  final result =
+      _parseSections(input, codec, scale) ??
+      _parseSections(input, codec, scale, lenient: true);
   if (result == null) {
     throw MoneyParseException(
       'Input does not match the selected locale and currency pattern.',
@@ -228,6 +210,52 @@ MoneyData parseLocalizedMoney(
     Fixed.fromBigInt(result, decimalDigits: scale),
     currency,
   );
+}
+
+BigInt? _parseSections(
+  String input,
+  _LocaleCodec codec,
+  int scale, {
+  bool lenient = false,
+}) {
+  BigInt? result;
+  for (final (section, negative) in [
+    (codec.positive, false),
+    (codec.negative, true),
+  ]) {
+    final int? prefix;
+    final int? suffix;
+    if (lenient) {
+      prefix = section.lenientPrefix.match(input);
+      suffix = section.lenientSuffix.match(input, backwards: true);
+    } else {
+      if (!input.startsWith(section.prefix) ||
+          !input.endsWith(section.suffix)) {
+        continue;
+      }
+      prefix = section.prefix.length;
+      suffix = section.suffix.length;
+    }
+    if (prefix == null || suffix == null || prefix + suffix > input.length) {
+      continue;
+    }
+    final numeric = input.substring(prefix, input.length - suffix);
+    final units = codec.parseNumber(
+      numeric,
+      section,
+      scale,
+      lenientSpaces: lenient,
+    );
+    if (units == null) {
+      continue;
+    }
+    final signed = negative ? -units : units;
+    if (result != null && signed != result) {
+      throw MoneyParseException('Ambiguous localized monetary amount.');
+    }
+    result = signed;
+  }
+  return result;
 }
 
 class _LocaleCodec {
@@ -278,15 +306,26 @@ class _LocaleCodec {
     if (sections.length > 2 || sections.any((section) => section.isEmpty)) {
       throw IllegalPatternException('Expected positive and negative sections.');
     }
-    positive = _section(sections.first, symbol, negative: false);
+    positive = _section(
+      sections.first,
+      symbol,
+      negative: false,
+      authoritativeSymbol: isCatalogue,
+    );
     if (sections.length == 2) {
-      negative = _section(sections.last, symbol, negative: true);
+      negative = _section(
+        sections.last,
+        symbol,
+        negative: true,
+        authoritativeSymbol: isCatalogue,
+      );
     } else {
       negative = _section(
         sections.first,
         symbol,
         negative: true,
         implicitSign: true,
+        authoritativeSymbol: isCatalogue,
       );
     }
     if (positive.prefix == negative.prefix &&
@@ -337,6 +376,7 @@ class _LocaleCodec {
     String section,
     String symbol, {
     required bool negative,
+    required bool authoritativeSymbol,
     bool implicitSign = false,
   }) {
     final matches = _numberRun.allMatches(section).toList(growable: false);
@@ -368,6 +408,8 @@ class _LocaleCodec {
         suffixPattern.contains('-');
     var prefix = _affix(prefixPattern, symbol, negative);
     var suffix = _affix(suffixPattern, symbol, negative);
+    var prefixSpacing = false;
+    var suffixSpacing = false;
 
     if (isDefault && symbol.isNotEmpty) {
       // CLDR currencySpacing: if a symbol/number are directly adjacent,
@@ -378,12 +420,14 @@ class _LocaleCodec {
             String.fromCharCode(symbol.runes.last),
           )) {
         prefix += '\u00a0';
+        prefixSpacing = true;
       }
       if (suffixPattern.startsWith('¤') &&
           !_symbolOrSeparator.hasMatch(
             String.fromCharCode(symbol.runes.first),
           )) {
         suffix = '\u00a0$suffix';
+        suffixSpacing = true;
       }
     }
     if (implicitSign && !explicitSign) {
@@ -399,6 +443,24 @@ class _LocaleCodec {
     return _Section(
       prefix: prefix,
       suffix: suffix,
+      buildLenientPrefix: () => _compileAffix(
+        prefix,
+        prefixPattern,
+        symbol,
+        negative: negative,
+        authoritativeSymbol: authoritativeSymbol,
+        prependSign: implicitSign && !explicitSign && isDefault,
+        appendSign: implicitSign && !explicitSign && !isDefault,
+        appendSpace: prefixSpacing,
+      ),
+      buildLenientSuffix: () => _compileAffix(
+        suffix,
+        suffixPattern,
+        symbol,
+        negative: negative,
+        authoritativeSymbol: authoritativeSymbol,
+        prependSpace: suffixSpacing,
+      ),
       integerPattern: parts.first,
       fractionPattern: parts.length == 2 ? parts.last : '',
       primaryGroup: groups.length > 1 ? groups.last.length : 0,
@@ -406,6 +468,123 @@ class _LocaleCodec {
           ? groups[groups.length - 2].length
           : groups.last.length,
     );
+  }
+
+  _AffixMatcher _compileAffix(
+    String canonical,
+    String raw,
+    String symbol, {
+    required bool negative,
+    required bool authoritativeSymbol,
+    bool prependSign = false,
+    bool appendSign = false,
+    bool prependSpace = false,
+    bool appendSpace = false,
+  }) {
+    // Retain no unbounded fallback state; exact affixes still work above
+    // this cap, including fallback for numeric grouping variants.
+    if (canonical.length > _maxCachedTextLength ||
+        raw.length > _maxCachedTextLength) {
+      return _AffixMatcher(canonical, const []);
+    }
+    final units = <_AffixUnit>[];
+    void literal(
+      String text, {
+      bool boundaryMarks = false,
+      bool boundarySpaces = false,
+      bool minus = false,
+    }) {
+      final chars = text.codeUnits;
+      // Only leading/trailing presentation characters in a literal run
+      // may vary. Interior characters of symbols/text stay literal.
+      var start = 0;
+      var end = chars.length;
+      bool edge(int char) =>
+          (boundaryMarks && _isDirectionMark(char)) ||
+          (boundarySpaces && _isCommonSpace(char));
+      while (start < end && edge(chars[start])) {
+        start++;
+      }
+      while (end > start && edge(chars[end - 1])) {
+        end--;
+      }
+      for (var i = 0; i < chars.length; i++) {
+        final char = chars[i];
+        final atBoundary = i < start || i >= end;
+        units.add(
+          _AffixUnit(
+            char,
+            atBoundary && boundaryMarks && _isDirectionMark(char)
+                ? _AffixKind.optionalMark
+                : atBoundary && boundarySpaces && _isCommonSpace(char)
+                ? _AffixKind.space
+                : minus && (char == 0x2d || char == 0x2212)
+                ? _AffixKind.minus
+                : _AffixKind.literal,
+          ),
+        );
+      }
+    }
+
+    void sign(String text, {required bool minus}) =>
+        literal(text, boundaryMarks: true, minus: minus);
+    if (prependSign) {
+      sign(profile.minusSign, minus: true);
+    }
+    if (prependSpace) {
+      units.add(const _AffixUnit(0xa0, _AffixKind.space));
+    }
+    // Custom pattern text is literal. Only a spacing run adjacent to
+    // a currency placeholder can use common-space equivalents.
+    bool currencyToken(String? token) => isDefault
+        ? token == '¤'
+        : token == 'S' || (token?.startsWith('C') ?? false);
+    bool currencySpacing(String text, String? before, String? after) =>
+        isDefault ||
+        ((currencyToken(before) || currencyToken(after)) &&
+            text.codeUnits.every(
+              (char) => _isCommonSpace(char) || _isDirectionMark(char),
+            ));
+
+    var cursor = 0;
+    String? previousToken;
+    for (final match in _affixTokens.allMatches(raw)) {
+      final token = match[0]!;
+      final text = raw.substring(cursor, match.start);
+      literal(
+        text,
+        boundaryMarks: true,
+        boundarySpaces: currencySpacing(text, previousToken, token),
+      );
+      if ((token == 'S' && !isDefault) || (token == '¤' && isDefault)) {
+        literal(symbol, boundaryMarks: authoritativeSymbol);
+      } else if (token == '+' || token == '-') {
+        if (negative) {
+          sign(profile.minusSign, minus: true);
+        } else if (token == '+') {
+          sign(profile.plusSign, minus: false);
+        }
+      } else {
+        // Includes ISO-code tokens, and literal tokens not active in this
+        // pattern dialect. Their contents never participate in normalization.
+        literal(_affix(token, symbol, negative));
+      }
+      cursor = match.end;
+      previousToken = token;
+    }
+    final tail = raw.substring(cursor);
+    literal(
+      tail,
+      boundaryMarks: true,
+      boundarySpaces: currencySpacing(tail, previousToken, null),
+    );
+    if (appendSpace) {
+      units.add(const _AffixUnit(0xa0, _AffixKind.space));
+    }
+    if (appendSign) {
+      sign(profile.minusSign, minus: true);
+    }
+    return _AffixMatcher(canonical, units);
   }
 
   String _affix(String raw, String symbol, bool negative) =>
@@ -465,12 +644,26 @@ class _LocaleCodec {
     return result.toString();
   }
 
-  BigInt? parseNumber(String number, _Section section, int scale) {
+  BigInt? parseNumber(
+    String number,
+    _Section section,
+    int scale, {
+    bool lenientSpaces = false,
+  }) {
     final parts = number.split(decimalSeparator);
     if (parts.length > 2 || (parts.length == 2 && parts.last.isEmpty)) {
       return null;
     }
-    final integerGroups = parts.first.split(groupSeparator);
+    // Normalization is confined to the integer grouping field of a locale
+    // whose actual grouping separator is a common space. Fractional digits
+    // and all other grouping/decimal conventions are unchanged.
+    final integerText =
+        lenientSpaces &&
+            groupSeparator.length == 1 &&
+            _isCommonSpace(groupSeparator.codeUnitAt(0))
+        ? parts.first.replaceAll(_commonSpacePattern, groupSeparator)
+        : parts.first;
+    final integerGroups = integerText.split(groupSeparator);
     final asciiGroups = <String>[];
     for (final group in integerGroups) {
       final ascii = _asciiDigits(group);
@@ -532,6 +725,10 @@ class _LocaleCodec {
 class _Section {
   final String prefix;
   final String suffix;
+  final _AffixMatcher Function() buildLenientPrefix;
+  final _AffixMatcher Function() buildLenientSuffix;
+  late final _AffixMatcher lenientPrefix = buildLenientPrefix();
+  late final _AffixMatcher lenientSuffix = buildLenientSuffix();
   final String integerPattern;
   final String fractionPattern;
   final int primaryGroup;
@@ -540,9 +737,72 @@ class _Section {
   _Section({
     required this.prefix,
     required this.suffix,
+    required this.buildLenientPrefix,
+    required this.buildLenientSuffix,
     required this.integerPattern,
     required this.fractionPattern,
     required this.primaryGroup,
     required this.secondaryGroup,
   });
+}
+
+bool _isDirectionMark(int char) =>
+    char == 0x200e || char == 0x200f || char == 0x061c;
+bool _isCommonSpace(int char) => char == 0x20 || char == 0xa0 || char == 0x202f;
+final _commonSpacePattern = RegExp('[ \u00a0\u202f]');
+
+enum _AffixKind { literal, space, minus, optionalMark }
+
+class _AffixUnit {
+  final int char;
+  final _AffixKind kind;
+  const _AffixUnit(this.char, this.kind);
+
+  bool matches(int input) => switch (kind) {
+    _AffixKind.space => _isCommonSpace(input),
+    _AffixKind.minus => input == 0x2d || input == 0x2212,
+    _ => input == char,
+  };
+}
+
+/// Bounded nondeterministic matcher for *expected* affix tokens only.
+/// Optional expected marks can overlap a literal mark at a neighboring
+/// boundary, so keep viable consumed lengths rather than stripping marks.
+/// There are at most 256 units and 257 possible consumed lengths.
+class _AffixMatcher {
+  final String canonical;
+  final List<_AffixUnit> units;
+
+  _AffixMatcher(this.canonical, this.units);
+
+  int? match(String input, {bool backwards = false}) {
+    if (backwards ? input.endsWith(canonical) : input.startsWith(canonical)) {
+      return canonical.length;
+    }
+    if (units.isEmpty || units.length > _maxCachedTextLength) {
+      return null;
+    }
+    var consumed = <int>{0};
+    for (final unit in backwards ? units.reversed : units) {
+      final next = <int>{};
+      for (final count in consumed) {
+        if (unit.kind == _AffixKind.optionalMark) {
+          next.add(count);
+        }
+        if (count < input.length &&
+            unit.matches(
+              input.codeUnitAt(backwards ? input.length - count - 1 : count),
+            )) {
+          next.add(count + 1);
+        }
+      }
+      if (next.isEmpty) {
+        return null;
+      }
+      consumed = next;
+    }
+    // A shorter optional-mark match would leave a direction mark inside
+    // the numeric field, which the unchanged numeric validator rejects.
+    return consumed.reduce((a, b) => a > b ? a : b);
+  }
 }
