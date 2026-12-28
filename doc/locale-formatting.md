@@ -129,8 +129,9 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
 - `Money.toString()` still uses the currency's default pattern.
 - Use `MoneyLocale.lookup(tag)` for a known locale, `tryLookup(tag)` for
   nullable lookup, and `resolve(tag)` when you want a display fallback.
-- To select digits explicitly, use
-  `MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn)`.
+- To use Western digits such as `123` instead of `١٢٣` in the Arabic
+  locale, select `MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn)`.
+  This can change the decimal and grouping separators as well.
 - `MoneyLocale.enAU.defaultCurrency` provides a suggested currency when the
   locale identifies one unambiguous tender currency. The caller must choose
   to use it; no implicit currency conversion occurs.
@@ -144,9 +145,11 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
 - Localized parsing strictly validates digits, grouping, decimal separators
   and currency affixes. It accepts ungrouped input, but rejects malformed
   grouping and excess fractional precision rather than guessing.
-- Explicit patterns use the usual `S`, `CCC`, `0`, `#`, `,` and `.`
-  placeholders. Fractional grouping and multiple numeric runs are not
-  supported with a locale; omit it for those legacy patterns.
+- A pattern such as `S#,##0.00` shows the currency symbol, grouped whole
+  digits and two decimal places. The locale determines the actual digits
+  and separators. Patterns that group digits after the decimal
+  (e.g. `0.000,000`) or contain more than one separate digit sequence in
+  a number section are supported only when you omit the locale.
 - Both formatting and parsing accept `accounting: true` with a locale.
   An explicit pattern takes precedence over the default accounting pattern.
 - Compact amounts such as 1.2M, cash rounding and spell-out are not supported.
