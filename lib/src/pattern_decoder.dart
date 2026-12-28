@@ -37,8 +37,7 @@ class PatternDecoder implements MoneyDecoder<String> {
       // Keep the existing parser first, including custom symbols and patterns.
       return _decodePatterns(monetaryValue, patterns);
     } on MoneyParseException {
-      if (!hasLocalizedInput(
-          monetaryValue, currencySymbolAliases(currency, monetaryValue))) {
+      if (!hasLocalizedInput(monetaryValue, currency)) {
         rethrow;
       }
       return _decodePatterns(

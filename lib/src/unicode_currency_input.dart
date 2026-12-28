@@ -31,6 +31,9 @@ List<String> currencySymbolAliases(Currency currency, String value) {
   if (!currency.isIso || currency.isDeprecated || entry.$3.isEmpty) {
     return entry.$2;
   }
+  if (entry.$2.isEmpty && entry.$3.length == 1) {
+    return value.contains(entry.$3.single) ? entry.$3 : entry.$2;
+  }
   return [
     ...entry.$2,
     for (final alias in entry.$3)
@@ -42,8 +45,9 @@ List<String> currencySymbolAliases(Currency currency, String value) {
 bool isGeneratedCurrencyAlias(Currency currency, String symbol) =>
     currencyAliases[currency.isoCode]?.$3.contains(symbol) ?? false;
 
-bool hasLocalizedInput(String value, List<String> aliases) =>
-    _localizedCharacters.hasMatch(value) || aliases.any(value.contains);
+bool hasLocalizedInput(String value, Currency currency) =>
+    _localizedCharacters.hasMatch(value) ||
+    currencySymbolAliases(currency, value).any(value.contains);
 
 /// Unwrap only balanced isolates that surround the entire amount. Preserve
 /// all other characters so the pattern decoder can check token boundaries.
