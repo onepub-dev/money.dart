@@ -1,3 +1,8 @@
+# 7.0.2
+
+- Generate verified, currency-scoped input aliases from CLDR 48 currency-symbol data for BHD, DZD, IQD, JOD, KWD, LYD and TND, preserving all existing formatting and aliases (#119). Thanks to @hasntezcan for the RTL input review.
+- Fix currency catalogue generation to read the separate CLDR number-format and currency-symbol documents. Add real ICU fixture coverage for Latin and Arabic digits and both signs.
+
 # 7.0.1
 
 - Move formatting guides to `doc/` and update the README link so pub recognizes the documentation directory.
