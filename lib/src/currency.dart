@@ -162,22 +162,17 @@ class Currency {
     replacedBy: replacedBy ?? this.replacedBy,
   );
 
-  /// Takes a monetary amount encoded as a string
-  /// and converts it to a [Money] instance.
+  /// Parses [monetaryAmount] in this currency using the selected [locale]
+  /// and optional [pattern]. Without a locale or pattern, uses this
+  /// currency's default pattern.
   ///
-  /// You can pass in a [pattern] to define the
-  /// format of the [monetaryAmount].
-  /// If you don't pass in a [pattern] then the [Currency]s
-  /// default pattern is used.
-  ///
-  /// If the number of minorUnits in [monetaryAmount]
-  /// exceeds the [Currency]s decimalDigits then excess digits will be ignored.
-  ///
-  /// Currency aud = Currency.create('AUD', 2);
-  /// Money audAmount = aud.parse('10.50');
-  ///
-  /// A [MoneyParseException] is thrown if the [monetaryAmount]
-  /// doesn't match the [pattern].
+  /// [decimalDigits] selects the amount's precision. Localized parsing
+  /// rejects excess fractional digits rather than silently truncating them.
+  /// Set [accounting] to true to use the locale's accounting pattern, such as
+  /// `($1,234.56)` for negative USD in [MoneyLocale.enUS].
+  /// An explicit [pattern] overrides the default accounting pattern.
+  /// Accounting without a locale or invalid monetary input throws
+  /// [MoneyParseException].
   ///
   Money parse(
     String monetaryAmount, {
@@ -194,8 +189,11 @@ class Currency {
     accounting: accounting,
   );
 
-  /// Parses with this currency, returning null rather than throwing on invalid
-  /// monetary input.
+  /// Like [parse], but returns null for invalid monetary input.
+  ///
+  /// Set [accounting] to true for the [locale]'s accounting pattern
+  /// (e.g. `($1,234.56)` in [MoneyLocale.enUS]). An explicit [pattern]
+  /// overrides that pattern. Accounting without a locale returns null.
   Money? tryParse(
     String monetaryAmount, {
     String? pattern,

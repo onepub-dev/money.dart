@@ -166,6 +166,13 @@ class Money implements Comparable<Money> {
   /// never guessing a locale or changing currency identity. Without a locale,
   /// the existing currency pattern parser is used for migrated applications.
   /// [pattern] overrides presentation; [decimalDigits] selects ledger scale.
+  ///
+  /// Set [accounting] to true to parse the locale's accounting pattern,
+  /// e.g. `($1,234.56)` in [MoneyLocale.enUS] is negative 1,234.56 USD.
+  /// Use the same locale and accounting choice as formatting.
+  /// An explicit [pattern] overrides the default accounting pattern.
+  /// Accounting without a locale, or malformed input, throws
+  /// [MoneyParseException].
   factory Money.parse(
     String amount, {
     required Currency currency,
@@ -279,8 +286,12 @@ class Money implements Comparable<Money> {
   /// ```
   Money exchangeTo(ExchangeRate exchangeRate) => exchangeRate.applyRate(this);
 
-  /// The same as [Money.parse]  but returns null if we are unable to
-  /// [Money.parse] the [monetaryAmount]
+  /// Like [Money.parse], but returns null for invalid input.
+  ///
+  /// [accounting] selects the locale's accounting pattern, such as
+  /// `($1,234.56)` for negative USD in [MoneyLocale.enUS].
+  /// An explicit [pattern] overrides that pattern. Accounting without a
+  /// [locale] returns null.
   static Money? tryParse(
     String monetaryAmount, {
     required Currency currency,
@@ -307,6 +318,9 @@ class Money implements Comparable<Money> {
   /// for an unknown code or invalid monetary input.
   ///
   /// Use [tryParse] when you already have a typed [Currency].
+  /// Set [accounting] to true for the locale's accounting presentation,
+  /// e.g. `($1,234.56)` in [MoneyLocale.enUS]. An explicit [pattern] overrides
+  /// that default. Accounting without a [locale] returns null.
   static Money? tryParseFromIsoCode(
     String monetaryAmount, {
     required String isoCode,
@@ -330,7 +344,14 @@ class Money implements Comparable<Money> {
   }
 
   ///
-  /// Provides a simple means of formating a [Money] instance as a string.
+  /// Formats this [Money] amount without changing its currency or precision.
+  ///
+  /// With [locale], [accounting] selects that locale's accounting pattern.
+  /// For example, negative USD 1,234.56 in [MoneyLocale.enUS] usually formats
+  /// as `-$1,234.56`, or `($1,234.56)` with accounting enabled.
+  /// Other locales may show negatives differently. An explicit [pattern]
+  /// overrides the default accounting pattern and controls signs and
+  /// parentheses. Accounting without a locale throws [ArgumentError].
   ///
   /// [pattern] supports the following characters
   ///   * S outputs the currencies symbol e.g. $.
@@ -365,8 +386,10 @@ class Money implements Comparable<Money> {
   /// One comma repeats the width on its right. With multiple commas only
   /// the final two set the widths. For 123456789, `##,###` gives
   /// `123,456,789` and `#,##,##0` gives `12,34,56,789`.
-  /// Fractional groups are explicit. Optional fractional zeros are
-  /// omitted after truncation. A leading decimal implies a whole digit.
+  /// Grouping digits after the decimal or using multiple digit sequences
+  /// in a number section is supported only without a [locale].
+  /// Optional fractional zeros are omitted after truncation.
+  /// A leading decimal implies a whole digit.
   ///
   /// Note: even if you use the groupSeparator or decimalSeparator
   /// to use alternate separators the pattern must still use ',' and '.'

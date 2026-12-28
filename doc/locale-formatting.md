@@ -150,12 +150,30 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
   and separators. Patterns that group digits after the decimal
   (e.g. `0.000,000`) or contain more than one separate digit sequence in
   a number section are supported only when you omit the locale.
-- Both formatting and parsing accept `accounting: true` with a locale.
-  An explicit pattern takes precedence over the default accounting pattern.
-- Compact amounts such as 1.2M, cash rounding and spell-out are not supported.
 
 For parsing external financial input, use its explicitly known locale
 instead of silently applying a display fallback.
+
+### Accounting format
+
+Accounting format changes how negative amounts are displayed. For example,
+US accounting format shows parentheses instead of a minus sign:
+
+```dart
+final usd = Currency.fromIsoCode('USD');
+final loss = Money.fromInt(-123456, currency: usd);
+
+loss.format(locale: MoneyLocale.enUS); // -$1,234.56
+final text = loss.format(locale: MoneyLocale.enUS, accounting: true);
+// ($1,234.56)
+final same = Money.parse(text, currency: usd,
+    locale: MoneyLocale.enUS, accounting: true);
+```
+
+Use the same locale and accounting choice when parsing. Other locales may
+display negatives differently. Currency and amount stay unchanged.
+Accounting requires a locale. An explicit custom pattern controls signs and
+parentheses instead of using the locale's default accounting pattern.
 
 ## Runtime locale changes and Flutter integration
 
