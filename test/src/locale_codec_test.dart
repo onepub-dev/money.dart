@@ -229,7 +229,6 @@ void main() {
         for (final input in [
           'USD 1,050.50',
           '€1,050.50',
-          '1050.50',
           r'$1.050,50',
           r'$10,50.50',
           r'$01,05,0.50',
@@ -321,8 +320,8 @@ void main() {
         BigInt.from(-123450),
       );
       expect(
-        () => _parse('1234.50', _currencies.usd, MoneyLocale.enUS),
-        throwsA(isA<MoneyParseException>()),
+        _parse('1234.50', _currencies.usd, MoneyLocale.enUS),
+        BigInt.from(123450),
       );
       expect(
         _parse(
@@ -476,6 +475,206 @@ void main() {
         throwsA(isA<MoneyParseException>()),
       );
     });
+
+    test('optional localized tokens are whole and formatting is identical', () {
+      final usd = _currencies.usd;
+      final value = _money(usd, 123450);
+      const locale = MoneyLocale.enUS;
+      expect(
+        formatLocalizedMoney(value, locale, pattern: 'S C* 0.00'),
+        formatLocalizedMoney(value, locale, pattern: 's c* 0.00'),
+      );
+      for (final text in [
+        r'$ USD 1234.50',
+        r'$ 1234.50',
+        'USD 1234.50',
+        '1234.50',
+        'USD\u00a01234.50',
+      ]) {
+        expect(
+          _parse(text, usd, locale, pattern: 's c* 0.00'),
+          value.minorUnits,
+          reason: text,
+        );
+      }
+      for (final text in ['1234.50', 'USD 1234.50', r'$ 1234.50']) {
+        expect(
+          () => _parse(text, usd, locale, pattern: 'S C* 0.00'),
+          throwsA(isA<MoneyParseException>()),
+        );
+      }
+      for (final text in [
+        'US 1234.50',
+        'AUD 1234.50',
+        '€ 1234.50',
+        ' USD 1234.50',
+        '1234.50 ',
+        r'$USD 1234.50',
+        r'$  USD 1234.50',
+      ]) {
+        expect(
+          () => _parse(text, usd, locale, pattern: 's c* 0.00'),
+          throwsA(isA<MoneyParseException>()),
+          reason: text,
+        );
+      }
+      for (final text in [
+        '1234.50',
+        r'1234.50 $',
+        '1234.50 USD',
+        r'1234.50 $ USD',
+      ]) {
+        expect(
+          _parse(text, usd, locale, pattern: '0.00 s c*'),
+          value.minorUnits,
+        );
+      }
+      for (final text in ['1234.50', r'$1234.50', r'$$1234.50']) {
+        expect(_parse(text, usd, locale, pattern: 'ss0.00'), value.minorUnits);
+      }
+      expect(
+        _parse(r'$1234.50', usd, locale, pattern: 'Ss0.00'),
+        value.minorUnits,
+      );
+      expect(
+        () => _parse('1234.50', usd, locale, pattern: 'Ss0.00'),
+        throwsA(isA<MoneyParseException>()),
+      );
+    });
+
+    test('arbitrary exact code prefix and full code syntax', () {
+      final custom = Currency.create('LONG-CODE', 2, symbol: 'X', isIso: false);
+      final value = _money(custom, 123);
+      const locale = MoneyLocale.enUS;
+      for (final (pattern, text) in [
+        ('C0.00', 'L1.23'),
+        ('CCCC0.00', 'LONG1.23'),
+        ('CCCCCCCCCCCC0.00', 'LONG-CODE1.23'),
+        ('C*0.00', 'LONG-CODE1.23'),
+        ('c*0.00', 'LONG-CODE1.23'),
+      ]) {
+        expect(formatLocalizedMoney(value, locale, pattern: pattern), text);
+        expect(
+          _parse(text, custom, locale, pattern: pattern),
+          BigInt.from(123),
+        );
+      }
+      expect(
+        _parse('1.23', custom, locale, pattern: 'c*0.00'),
+        BigInt.from(123),
+      );
+      expect(
+        () => _parse('LONG1.23', custom, locale, pattern: 'c*0.00'),
+        throwsA(isA<MoneyParseException>()),
+      );
+      for (final pattern in ['Cc0.00', 'CC*0.00', 'c**0.00']) {
+        expect(
+          () => formatLocalizedMoney(value, locale, pattern: pattern),
+          throwsA(isA<IllegalPatternException>()),
+        );
+      }
+    });
+
+    test('quoted literals never become tokens or count as an implicit gap', () {
+      final usd = _currencies.usd;
+      final value = _money(usd, 123);
+      const locale = MoneyLocale.enUS;
+      const pattern = "'s;C*#0.+-' s0.00 'it''s'";
+      const text = r"s;C*#0.+- $1.23 it's";
+      expect(formatLocalizedMoney(value, locale, pattern: pattern), text);
+      expect(_parse(text, usd, locale, pattern: pattern), value.minorUnits);
+      expect(
+        _parse("s;C*#0.+- 1.23 it's", usd, locale, pattern: pattern),
+        value.minorUnits,
+      );
+      expect(
+        _parse(' 1.23', usd, locale, pattern: "s' '0.00"),
+        value.minorUnits,
+      );
+      expect(
+        () => _parse('1.23', usd, locale, pattern: "s' '0.00"),
+        throwsA(isA<MoneyParseException>()),
+      );
+      expect(
+        () => formatLocalizedMoney(value, locale, pattern: "'oops0.00"),
+        throwsA(isA<IllegalPatternException>()),
+      );
+    });
+
+    test('optional custom affixes cannot hide ambiguous amount or sign', () {
+      final digit = Currency.create('XTS', 2, symbol: '1', isIso: false);
+      final minus = Currency.create('XTS', 2, symbol: '-', isIso: false);
+      for (final (currency, text) in [(digit, '12.00'), (minus, '-1.00')]) {
+        expect(
+          () => _parse(text, currency, MoneyLocale.enUS, pattern: 's0.00'),
+          throwsA(isA<MoneyParseException>()),
+        );
+      }
+      expect(
+        _parse('12.00', digit, MoneyLocale.enUS, pattern: 'S0.00'),
+        BigInt.from(200),
+      );
+      expect(
+        _parse('2.00', digit, MoneyLocale.enUS, pattern: 's0.00'),
+        BigInt.from(200),
+      );
+      expect(
+        () => _parse(
+          '1.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: '\u200fs0.00;\u200es0.00',
+        ),
+        throwsA(isA<MoneyParseException>()),
+      );
+    });
+
+    test(
+      'locale default accepts bare values without changing signs or scale',
+      () {
+        expect(
+          _parse(
+            '1.051',
+            _currencies.lbp,
+            MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn),
+          ),
+          BigInt.from(105100),
+        );
+        expect(
+          _parse('−١٬٠٥١٫٠٠٠', _currencies.kwd, MoneyLocale.arKW),
+          BigInt.from(-1051000),
+        );
+        expect(
+          _parse(
+            '(1,234.50)',
+            _currencies.usd,
+            MoneyLocale.enUS,
+            accounting: true,
+          ),
+          BigInt.from(-123450),
+        );
+        expect(
+          () => _parse('(1,234.50)', _currencies.usd, MoneyLocale.enUS),
+          throwsA(isA<MoneyParseException>()),
+        );
+        for (final text in [
+          '€1.00',
+          'USD 1.00',
+          ' 1.00',
+          '1.00 ',
+          '1.001',
+          '1,23.00',
+          '1\u200f.00',
+          '\u202e1.00',
+        ]) {
+          expect(
+            () => _parse(text, _currencies.usd, MoneyLocale.enUS),
+            throwsA(isA<MoneyParseException>()),
+            reason: text,
+          );
+        }
+      },
+    );
 
     test('explicit Money2 patterns use locale separators and affixes', () {
       final value = _money(_currencies.usd, -123450);
@@ -677,7 +876,7 @@ void main() {
         final amount = _money(_currencies.usd, 105050);
         for (var i = 0; i < 400; i++) {
           // Unique literal affixes without nonliteral pattern tokens.
-          final affix = 'abc' * (i % 40) + 'xyz' * (i ~/ 40);
+          final affix = 'abx' * (i % 40) + 'xyz' * (i ~/ 40);
           final pattern = 'S#,##0.00 $affix';
           final formatted = formatLocalizedMoney(
             amount,

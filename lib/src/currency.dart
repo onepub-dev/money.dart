@@ -31,7 +31,7 @@ class Currency {
 
   // public api
   // ignore: omit_obvious_property_types
-  static const String defaultPattern = 'S#,##0.00';
+  static const String defaultPattern = 's#,##0.00';
 
   /// The isoCode of the currency (e.g. 'USD').
   final String isoCode;
@@ -48,8 +48,9 @@ class Currency {
   ///  e.g. if [decimalDigits] is 2 then this value will be 100.
   final BigInt decimalDigitsFactor;
 
-  /// the default pattern used to format and parse monetary amounts for this
-  /// currency.
+  /// The default pattern used to format and parse monetary amounts for this
+  /// currency. `S` requires a matching symbol during parsing; `s` makes it
+  /// optional. Both display the symbol.
   final String pattern;
 
   /// Full name of the currency. e.g. Australian Dollar
@@ -164,7 +165,8 @@ class Currency {
 
   /// Parses [monetaryAmount] in this currency using the selected [locale]
   /// and optional [pattern]. Without a locale or pattern, uses this
-  /// currency's default pattern.
+  /// currency's default pattern. `S`/`C` require matching currency affixes;
+  /// `s`/`c` make them optional, and `C*`/`c*` select the entire code.
   ///
   /// [decimalDigits] selects the amount's precision. Localized parsing
   /// rejects excess fractional digits rather than silently truncating them.

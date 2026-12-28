@@ -1,0 +1,88 @@
+// Compare exact #123 against the explicit-affix follow-up with identical dependencies.
+import 'package:money2_rc_base/money2.dart' as b;
+import 'package:money2_rc_candidate/money2.dart' as c;
+
+int sink = 0;
+double time(int Function() f, int n) {
+  final w = Stopwatch()..start();
+  for (var i = 0; i < n; i++) sink ^= f();
+  w.stop();
+  return w.elapsedMicroseconds * 1000 / n;
+}
+
+void pair(String label, int Function() a, int Function() z, {int n = 5000}) {
+  time(a, n * 3);
+  time(z, n * 3);
+  final x = <double>[], y = <double>[];
+  for (var i = 0; i < 11; i++) {
+    if (i.isEven) {
+      x.add(time(a, n));
+      y.add(time(z, n));
+    } else {
+      y.add(time(z, n));
+      x.add(time(a, n));
+    }
+  }
+  x.sort();
+  y.sort();
+  print(
+    '$label ${x[5].toStringAsFixed(1)} -> ${y[5].toStringAsFixed(1)} ns (${((y[5] / x[5] - 1) * 100).toStringAsFixed(1)}%) spread ${x[1].toStringAsFixed(0)}–${x[9].toStringAsFixed(0)} / ${y[1].toStringAsFixed(0)}–${y[9].toStringAsFixed(0)}',
+  );
+}
+
+void main() {
+  for (final (code, tag, units) in [
+    ('USD', 'en-US', '105050'),
+    ('EUR', 'fr-FR', '-105050'),
+    ('INR', 'en-IN', '12345678900'),
+    ('KWD', 'ar-KW', '-1051000'),
+    ('USD', 'fa-IR', '-105050'),
+    ('USD', 'en-US', '-123456789012345678901234567891'),
+  ]) {
+    final bc = b.Currency.fromIsoCode(code),
+        cc = c.Currency.fromIsoCode(code),
+        bl = b.MoneyLocale.lookup(tag),
+        cl = c.MoneyLocale.lookup(tag);
+    final bu = b.Money.fromBigInt(BigInt.parse(units), currency: bc),
+        cu = c.Money.fromBigInt(BigInt.parse(units), currency: cc);
+    for (final localized in [false, true]) {
+      final bt = bu.format(locale: localized ? bl : null),
+          ct = cu.format(locale: localized ? cl : null);
+      if (bt != ct) throw StateError('Format mismatch: $bt / $ct');
+      if (b.Money.parse(
+                bt,
+                currency: bc,
+                locale: localized ? bl : null,
+              ).minorUnits !=
+              BigInt.parse(units) ||
+          c.Money.parse(
+                ct,
+                currency: cc,
+                locale: localized ? cl : null,
+              ).minorUnits !=
+              BigInt.parse(units))
+        throw StateError('Parse mismatch: $bt');
+      final name =
+          '$code/$tag/${units.length}/${localized ? 'locale' : 'legacy'}';
+      pair(
+        '$name format',
+        () => bu.format(locale: localized ? bl : null).length,
+        () => cu.format(locale: localized ? cl : null).length,
+      );
+      pair(
+        '$name parse',
+        () => b.Money.parse(
+          bt,
+          currency: bc,
+          locale: localized ? bl : null,
+        ).minorUnits.hashCode,
+        () => c.Money.parse(
+          ct,
+          currency: cc,
+          locale: localized ? cl : null,
+        ).minorUnits.hashCode,
+      );
+    }
+  }
+  print(sink);
+}

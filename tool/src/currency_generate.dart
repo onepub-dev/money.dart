@@ -80,7 +80,7 @@ String generateCode(List<CurrencyDef> defs) {
     }
     if (d.pattern != null &&
         d.pattern!.isNotEmpty &&
-        d.pattern != 'S#,##0.00') {
+        d.pattern != 's#,##0.00') {
       buf.writeln('    pattern: ${_stringLiteral(d.pattern!)},');
     }
     if (d.groupSeparator != null &&

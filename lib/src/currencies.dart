@@ -9,6 +9,9 @@ import 'currency.dart';
 import 'exceptions.dart';
 import 'money.dart';
 import 'pattern_decoder.dart';
+import 'pattern_plan.dart';
+
+final _currencyCodeLetter = RegExp(r'\p{L}', unicode: true);
 
 /// A factory for registering, parsing and finding [Currency] instances.
 ///
@@ -95,9 +98,14 @@ class Currencies {
   ///
   /// The [pattern] is the pattern to use when parsing
   ///   the [monetaryAmountWithIsoCode].
-  /// The [pattern] is optional and if not passed then the default pattern
-  /// registered with the [Currency] will be used to parse
-  ///   the [monetaryAmountWithIsoCode].
+  /// A supplied [pattern] must consume the complete registered currency code
+  /// at a C/c operator. A prefix is not enough to establish currency identity,
+  /// and an optional c operator must actually be matched if it is the only
+  /// complete code operator. Use C* for a code of any length.
+  /// If omitted, the registered [Currency] pattern is used, allowing a complete
+  /// code at an affix boundary. Non-letter custom codes require an explicit
+  /// pattern. An embedded code among numeric digits or multiple successful
+  /// currency interpretations is rejected.
   ///
   /// If the number of minorUnits in [monetaryAmountWithIsoCode]
   /// exceeds the [Currency]s precision then excess digits will be ignored.
@@ -117,45 +125,79 @@ class Currencies {
   /// [Currencies.registerList]
   /// [Currencies.find]
   Money parse(String monetaryAmountWithIsoCode, {String? pattern}) {
-    Currency? currency;
-    if (pattern == null) {
-      /// No pattern? so find the currency based on the currency
-      /// isoCode in the [monetaryAmount].
-      currency = findByCode(monetaryAmountWithIsoCode);
-    } else {
-      final codeLength = _getCodeLength(pattern);
-
-      if (codeLength < 2) {
+    MoneyPatternPlan? explicitPlan;
+    if (pattern != null) {
+      try {
+        explicitPlan = compileMoneyPattern(pattern);
+      } on IllegalPatternException catch (error) {
+        throw MoneyParseException(error.message);
+      }
+      if (!moneyPatternContainsCode(explicitPlan)) {
         throw MoneyParseException(
-          'The Country IsoCode length (e.g. CC) must be at '
-          'least 2 characters long',
+          'The pattern must include a currency code operator.',
         );
       }
-
-      final isoCode = _extractIsoCode(monetaryAmountWithIsoCode, codeLength);
-
-      currency = find(isoCode);
     }
 
-    if (currency == null) {
+    Money? result;
+    var knownCodePresent = false;
+    for (final currency in _directory.values) {
+      // This substring check is solely a cheap candidate filter. The
+      // decoder must prove an actual full-code match at an affix boundary.
+      if (!monetaryAmountWithIsoCode.contains(currency.isoCode)) {
+        continue;
+      }
+      knownCodePresent = true;
+      // Without an explicit code position, a code containing only digits,
+      // signs or punctuation is indistinguishable from a bare number. Such
+      // custom currencies require an explicit pattern.
+      if (explicitPlan == null &&
+          !_currencyCodeLetter.hasMatch(currency.isoCode)) {
+        continue;
+      }
+      final candidatePattern = pattern ?? currency.pattern;
+      final MoneyPatternPlan plan;
+      try {
+        plan = explicitPlan ?? compileMoneyPattern(candidatePattern);
+      } on IllegalPatternException {
+        // Other registered currencies may have malformed custom patterns.
+        continue;
+      }
+      final decoder = PatternDecoder(currency, candidatePattern);
+      final variants = explicitPlan != null
+          ? [plan]
+          : moneyPatternCodeBoundaryVariants(plan);
+      for (final variant in variants) {
+        final Money candidate;
+        try {
+          final data = decoder.decodeWithCurrencyCodeEvidence(
+            monetaryAmountWithIsoCode,
+            plan: variant,
+          );
+          candidate = Money.fromFixed(data.amount, currency: currency);
+        } on AmbiguousMoneyParseException {
+          rethrow;
+        } on MoneyParseException {
+          continue;
+        }
+        if (result != null &&
+            (!identical(result.currency, candidate.currency) ||
+                result.minorUnits != candidate.minorUnits)) {
+          throw MoneyParseException('Ambiguous currency or monetary amount.');
+        }
+        result = candidate;
+      }
+    }
+
+    if (result != null) {
+      return result;
+    }
+    if (!knownCodePresent) {
       throw UnknownCurrencyException(monetaryAmountWithIsoCode);
     }
-
-    pattern ??= currency.pattern;
-
-    var monetaryAmount = monetaryAmountWithIsoCode;
-
-    if (!_containsCode(pattern)) {
-      /// The default patterns often don't contain a currency
-      /// isoCode so as a conveniencce we strip the isoCode out of the
-      /// [monetaryAmount]. I hope this is a good idea :)
-      monetaryAmount = _stripCode(currency, monetaryAmountWithIsoCode);
-    }
-
-    final decoder = PatternDecoder(currency, pattern);
-    final moneyData = decoder.decode(monetaryAmount);
-
-    return Money.fromFixed(moneyData.amount, currency: currency);
+    throw MoneyParseException(
+      'No complete currency code matched the monetary pattern.',
+    );
   }
 
   /// Searches the list of registered [Currency]s.
@@ -218,59 +260,5 @@ class Currencies {
       }
     }
     return match;
-  }
-
-  /// tests a pattern to see if it contains a currency isoCode.
-  bool _containsCode(String pattern) => pattern.contains('C');
-
-  /// Strips the currency isoCode out of a [monetaryAmountWithIsoCode]
-  /// e.g.
-  /// $USD10.00 becomes $10.00
-  String _stripCode(Currency? currency, String monetaryAmountWithIsoCode) {
-    String monetaryAmount;
-    if (currency != null && !_containsCode(currency.pattern)) {
-      final isoCode = _extractIsoCode(
-        monetaryAmountWithIsoCode,
-        currency.isoCode.length,
-      );
-
-      /// Remove the currency isoCode
-      monetaryAmount = monetaryAmountWithIsoCode.replaceFirst(isoCode, '');
-    } else {
-      monetaryAmount = monetaryAmountWithIsoCode;
-    }
-    return monetaryAmount;
-  }
-
-  /// Counts the number of 'C' in a pattern
-  int _getCodeLength(String pattern) {
-    var count = 0;
-    for (var i = 0; i < pattern.length; i++) {
-      if (pattern[i] == 'C') {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  /// Extracts the currency isoCode from a [monetaryValue] on that
-  /// assumption that it is [codeLength] long.
-  String _extractIsoCode(String monetaryValue, int codeLength) {
-    final regEx = RegExp('[A-Za-z]' * codeLength);
-
-    final matches = regEx.allMatches(monetaryValue);
-    if (matches.isEmpty) {
-      throw MoneyParseException(
-        'No currency isoCode found in the pattern: $monetaryValue',
-      );
-    }
-
-    if (matches.length > 1) {
-      throw MoneyParseException(
-        '''More than one currency isoCode found in the pattern: $monetaryValue''',
-      );
-    }
-
-    return monetaryValue.substring(matches.first.start, matches.first.end);
   }
 }

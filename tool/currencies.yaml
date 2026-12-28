@@ -4,7 +4,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ARAB MONETARY FUND"
@@ -15,7 +15,7 @@
   decimalDigits: 2
   iso: true
   symbol: "؋"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Afghanistan"
@@ -26,7 +26,7 @@
   decimalDigits: 2
   iso: true
   symbol: "L"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Albania"
@@ -37,7 +37,7 @@
   decimalDigits: 2
   iso: true
   symbol: "د.ج"
-  pattern: "#,##0.00S"
+  pattern: "#,##0.00s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Algeria"
@@ -48,7 +48,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Kz"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Angola"
@@ -59,7 +59,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Argentina"
@@ -70,7 +70,7 @@
   decimalDigits: 2
   iso: true
   symbol: "֏"
-  pattern: "#,##0.00S"
+  pattern: "#,##0.00s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Armenia"
@@ -81,7 +81,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ƒ"
-  pattern: "S #,##0.00;S -#,##0.00"
+  pattern: "s #,##0.00;s -#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Aruba"
@@ -92,7 +92,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Australian"
@@ -103,7 +103,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₼"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Azerbaijan"
@@ -114,7 +114,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "BOLIVIA (PLURINATIONAL STATE OF)"
@@ -125,7 +125,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Bahamas"
@@ -136,7 +136,7 @@
   decimalDigits: 3
   iso: true
   symbol: ".د.ب"
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Bahrain"
@@ -147,7 +147,7 @@
   decimalDigits: 2
   iso: true
   symbol: "৳"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Bangladesh"
@@ -158,7 +158,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Barbados"
@@ -169,7 +169,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Br"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Belarus"
@@ -180,7 +180,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Belize"
@@ -191,7 +191,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Bermuda"
@@ -202,7 +202,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Nu."
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Bhutan"
@@ -213,7 +213,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Bs."
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Bolivia"
@@ -224,7 +224,7 @@
   decimalDigits: 2
   iso: true
   symbol: "KM"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Bosnia and Herzegovina"
@@ -235,7 +235,7 @@
   decimalDigits: 2
   iso: true
   symbol: "P"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Botswana"
@@ -246,7 +246,7 @@
   decimalDigits: 2
   iso: true
   symbol: "R$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Brazil"
@@ -257,7 +257,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Britan"
@@ -268,7 +268,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Brunei"
@@ -280,7 +280,7 @@
   iso: false
   deprecated: true
   symbol: "лв"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Bulgaria"
@@ -292,7 +292,7 @@
   decimalDigits: 0
   iso: true
   symbol: "FBu"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Burundi"
@@ -303,7 +303,7 @@
   decimalDigits: 4
   iso: true
   symbol: "$"
-  pattern: "S#,##0.0000;S-#,##0.0000"
+  pattern: "s#,##0.0000;s-#,##0.0000"
   groupSeparator: "."
   decimalSeparator: ","
   country: "CHILE"
@@ -314,7 +314,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "COLOMBIA"
@@ -325,7 +325,7 @@
   decimalDigits: 2
   iso: true
   symbol: "៛"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Cambodia"
@@ -336,7 +336,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Canada"
@@ -347,7 +347,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Cape Verde"
@@ -358,7 +358,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Cayman Islands"
@@ -369,7 +369,7 @@
   decimalDigits: 0
   iso: true
   symbol: "FCFA"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: " "
   decimalSeparator: "."
   country: "Central African States"
@@ -380,7 +380,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Chile"
@@ -391,7 +391,7 @@
   decimalDigits: 2
   iso: true
   symbol: "¥"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "China"
@@ -402,7 +402,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "#,##0.00S"
+  pattern: "#,##0.00s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Colombia"
@@ -413,7 +413,7 @@
   decimalDigits: 0
   iso: true
   symbol: "CF"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Comoros"
@@ -424,7 +424,7 @@
   decimalDigits: 2
   iso: true
   symbol: "FC"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Congo (DRC)"
@@ -435,7 +435,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₡"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Costa Rica"
@@ -446,7 +446,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Cuba"
@@ -458,7 +458,7 @@
   iso: false
   deprecated: true
   symbol: "ƒ"
-  pattern: "S #,##0.00;S -#,##0.00"
+  pattern: "s #,##0.00;s -#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Curaçao and Sint Maarten"
@@ -470,7 +470,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Kč"
-  pattern: "#,##0.00S"
+  pattern: "#,##0.00s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Czech"
@@ -481,7 +481,7 @@
   decimalDigits: 2
   iso: true
   symbol: "kr"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Denmark"
@@ -492,7 +492,7 @@
   decimalDigits: 6
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -503,7 +503,7 @@
   decimalDigits: 8
   iso: false
   symbol: "₿"
-  pattern: "S#,##0.00000000"
+  pattern: "s#,##0.00000000"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -514,7 +514,7 @@
   decimalDigits: 18
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -525,7 +525,7 @@
   decimalDigits: 8
   iso: false
   symbol: "₿"
-  pattern: "S#,##0.00000000"
+  pattern: "s#,##0.00000000"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -536,7 +536,7 @@
   decimalDigits: 8
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -547,7 +547,7 @@
   decimalDigits: 18
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -558,7 +558,7 @@
   decimalDigits: 8
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -569,7 +569,7 @@
   decimalDigits: 9
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -580,7 +580,7 @@
   decimalDigits: 6
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -591,7 +591,7 @@
   decimalDigits: 6
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -602,7 +602,7 @@
   decimalDigits: 30
   iso: false
   symbol: "Ӿ"
-  pattern: "S#,##0.000000"
+  pattern: "s#,##0.000000"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -613,7 +613,7 @@
   decimalDigits: 6
   iso: false
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Digital"
@@ -624,7 +624,7 @@
   decimalDigits: 0
   iso: true
   symbol: "Fdj"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Djibouti"
@@ -635,7 +635,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Dominican Republic"
@@ -646,7 +646,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "EL SALVADOR"
@@ -657,7 +657,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "East Caribbean"
@@ -668,7 +668,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Egypt"
@@ -679,7 +679,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Nfk"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Eritrea"
@@ -690,7 +690,7 @@
   decimalDigits: 2
   iso: true
   symbol: "E"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Eswatini"
@@ -701,7 +701,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Br"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Ethiopia"
@@ -712,7 +712,7 @@
   decimalDigits: 2
   iso: true
   symbol: "€"
-  pattern: "#,##0.00S"
+  pattern: "#,##0.00s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "European Union"
@@ -724,7 +724,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Falkland Islands"
@@ -735,7 +735,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Fiji"
@@ -746,7 +746,7 @@
   decimalDigits: 0
   iso: true
   symbol: "F"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "French Polynesia, New Caledonia, Wallis and Futuna"
@@ -757,7 +757,7 @@
   decimalDigits: 2
   iso: true
   symbol: "D"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Gambia"
@@ -768,7 +768,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₾"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Georgia"
@@ -779,7 +779,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₵"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Ghana"
@@ -790,7 +790,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Gibraltar"
@@ -801,7 +801,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Q"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Guatemala"
@@ -812,7 +812,7 @@
   decimalDigits: 0
   iso: true
   symbol: "FG"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Guinea"
@@ -823,7 +823,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Guyana"
@@ -834,7 +834,7 @@
   decimalDigits: 2
   iso: true
   symbol: "G"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Haiti"
@@ -845,7 +845,7 @@
   decimalDigits: 2
   iso: true
   symbol: "L"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Honduras"
@@ -856,7 +856,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Hong Kong"
@@ -867,7 +867,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Ft"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Hungary"
@@ -878,7 +878,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "INTERNATIONAL MONETARY FUND (IMF)"
@@ -889,7 +889,7 @@
   decimalDigits: 0
   iso: true
   symbol: "kr"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Iceland"
@@ -900,7 +900,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₹"
-  pattern: "S#,##,##0.00"
+  pattern: "s#,##,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Indian"
@@ -911,7 +911,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Rp"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Indonesia"
@@ -922,7 +922,7 @@
   decimalDigits: 2
   iso: true
   symbol: "﷼"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Iran"
@@ -933,7 +933,7 @@
   decimalDigits: 3
   iso: true
   symbol: "ع.د"
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Iraq"
@@ -944,7 +944,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₪"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Israel"
@@ -955,7 +955,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Jamaica"
@@ -966,7 +966,7 @@
   decimalDigits: 0
   iso: true
   symbol: "¥"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Japanese"
@@ -977,7 +977,7 @@
   decimalDigits: 3
   iso: true
   symbol: "د.ا"
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Jordan"
@@ -988,7 +988,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₸"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Kazakhstan"
@@ -999,7 +999,7 @@
   decimalDigits: 2
   iso: true
   symbol: "KSh"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Kenya"
@@ -1010,7 +1010,7 @@
   decimalDigits: 3
   iso: true
   symbol: "د.ك"
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Kuwait"
@@ -1021,7 +1021,7 @@
   decimalDigits: 2
   iso: true
   symbol: "с"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Kyrgyzstan"
@@ -1032,7 +1032,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₭"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Laos"
@@ -1043,7 +1043,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ل.ل"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Lebanon"
@@ -1054,7 +1054,7 @@
   decimalDigits: 2
   iso: true
   symbol: "L"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Lesotho"
@@ -1065,7 +1065,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Liberia"
@@ -1076,7 +1076,7 @@
   decimalDigits: 3
   iso: true
   symbol: "ل.د"
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Libya"
@@ -1087,7 +1087,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "MEMBER COUNTRIES OF THE AFRICAN DEVELOPMENT BANK GROUP"
@@ -1098,7 +1098,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "MEXICO"
@@ -1109,7 +1109,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Macao"
@@ -1120,7 +1120,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Ar"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Madagascar"
@@ -1131,7 +1131,7 @@
   decimalDigits: 2
   iso: true
   symbol: "MK"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Malawi"
@@ -1142,7 +1142,7 @@
   decimalDigits: 2
   iso: true
   symbol: "RM"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Malaysia"
@@ -1153,7 +1153,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ރ."
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Maldives"
@@ -1164,7 +1164,7 @@
   decimalDigits: 2
   iso: true
   symbol: "UM"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Mauritania"
@@ -1175,7 +1175,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₨"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Mauritius"
@@ -1186,7 +1186,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Mexican"
@@ -1197,7 +1197,7 @@
   decimalDigits: 2
   iso: true
   symbol: "L"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Moldova"
@@ -1208,7 +1208,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₮"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Mongolia"
@@ -1219,7 +1219,7 @@
   decimalDigits: 2
   iso: true
   symbol: "د.م."
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Morocco"
@@ -1230,7 +1230,7 @@
   decimalDigits: 2
   iso: true
   symbol: "MT"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Mozambique"
@@ -1241,7 +1241,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Multiple"
@@ -1252,7 +1252,7 @@
   decimalDigits: 2
   iso: true
   symbol: "K"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Myanmar (Burma)"
@@ -1263,7 +1263,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Namibia"
@@ -1274,7 +1274,7 @@
   decimalDigits: 2
   iso: true
   symbol: "रू"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Nepal"
@@ -1285,7 +1285,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "New Taiwan"
@@ -1296,7 +1296,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "New Zealand"
@@ -1307,7 +1307,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Nicaragua"
@@ -1318,7 +1318,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₦"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Nigerian"
@@ -1329,7 +1329,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₩"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "North Korea"
@@ -1340,7 +1340,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ден"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "North Macedonia"
@@ -1351,7 +1351,7 @@
   decimalDigits: 2
   iso: true
   symbol: "kr"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Norwegian"
@@ -1362,7 +1362,7 @@
   decimalDigits: 3
   iso: true
   symbol: "ر.ع."
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Oman"
@@ -1373,7 +1373,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₨"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Pakistan"
@@ -1384,7 +1384,7 @@
   decimalDigits: 2
   iso: true
   symbol: "B/."
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Panama"
@@ -1395,7 +1395,7 @@
   decimalDigits: 2
   iso: true
   symbol: "K"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Papua New Guinea"
@@ -1406,7 +1406,7 @@
   decimalDigits: 0
   iso: true
   symbol: "₲"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Paraguay"
@@ -1417,7 +1417,7 @@
   decimalDigits: 2
   iso: true
   symbol: "S/."
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Peru"
@@ -1428,7 +1428,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₱"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Philippines"
@@ -1439,7 +1439,7 @@
   decimalDigits: 2
   iso: true
   symbol: "zł"
-  pattern: "#,##0.00S"
+  pattern: "#,##0.00s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Polish"
@@ -1450,7 +1450,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ر.ق"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Qatar"
@@ -1461,7 +1461,7 @@
   decimalDigits: 2
   iso: true
   symbol: "lei"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Romania"
@@ -1472,7 +1472,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₽"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Russia"
@@ -1483,7 +1483,7 @@
   decimalDigits: 0
   iso: true
   symbol: "RF"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Rwanda"
@@ -1494,7 +1494,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "SISTEMA UNITARIO DE COMPENSACION REGIONAL DE PAGOS \"SUCRE\""
@@ -1505,7 +1505,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00;S-#,##0.00"
+  pattern: "s #,##0.00;s-#,##0.00"
   groupSeparator: "'"
   decimalSeparator: "."
   country: "SWITZERLAND"
@@ -1516,7 +1516,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00;S-#,##0.00"
+  pattern: "s #,##0.00;s-#,##0.00"
   groupSeparator: "'"
   decimalSeparator: "."
   country: "SWITZERLAND"
@@ -1527,7 +1527,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Saint Helena"
@@ -1538,7 +1538,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Samoa"
@@ -1549,7 +1549,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ر.س"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Saudi Arabia"
@@ -1560,7 +1560,7 @@
   decimalDigits: 2
   iso: true
   symbol: "дин"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Serbia"
@@ -1571,7 +1571,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₨"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Seychelles"
@@ -1582,7 +1582,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Le"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Sierra Leone"
@@ -1593,7 +1593,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Singapore"
@@ -1604,7 +1604,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Solomon Islands"
@@ -1615,7 +1615,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Sh"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Somalia"
@@ -1626,7 +1626,7 @@
   decimalDigits: 2
   iso: true
   symbol: "R"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "South African"
@@ -1637,7 +1637,7 @@
   decimalDigits: 0
   iso: true
   symbol: "₩"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "South Korean"
@@ -1648,7 +1648,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "South Sudan"
@@ -1659,7 +1659,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Rs"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Sri Lanka"
@@ -1670,7 +1670,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Sudan"
@@ -1681,7 +1681,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00;S -#,##0.00"
+  pattern: "s #,##0.00;s -#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Suriname"
@@ -1692,7 +1692,7 @@
   decimalDigits: 2
   iso: true
   symbol: "kr"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: " "
   decimalSeparator: ","
   country: "Sweden"
@@ -1703,7 +1703,7 @@
   decimalDigits: 2
   iso: true
   symbol: "fr"
-  pattern: "S #,##0.00;S-#,##0.00"
+  pattern: "s #,##0.00;s-#,##0.00"
   groupSeparator: "'"
   decimalSeparator: "."
   country: "Switzerland"
@@ -1714,7 +1714,7 @@
   decimalDigits: 2
   iso: true
   symbol: "£"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Syria"
@@ -1725,7 +1725,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Db"
-  pattern: "#,##0.00 S"
+  pattern: "#,##0.00 s"
   groupSeparator: " "
   decimalSeparator: ","
   country: "São Tomé and Príncipe"
@@ -1736,7 +1736,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ЅМ"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Tajikistan"
@@ -1747,7 +1747,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Sh"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Tanzania"
@@ -1758,7 +1758,7 @@
   decimalDigits: 2
   iso: true
   symbol: "฿"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Thailand"
@@ -1769,7 +1769,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Tonga"
@@ -1780,7 +1780,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Trinidad and Tobago"
@@ -1791,7 +1791,7 @@
   decimalDigits: 3
   iso: true
   symbol: "د.ت"
-  pattern: "#,##0.000S"
+  pattern: "#,##0.000s"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Tunisia"
@@ -1802,7 +1802,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₺"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Turkish"
@@ -1814,7 +1814,7 @@
   decimalDigits: 2
   iso: true
   symbol: "m"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Turkmenistan"
@@ -1825,7 +1825,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "UNITED STATES OF AMERICA (THE)"
@@ -1836,7 +1836,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "URUGUAY"
@@ -1847,7 +1847,7 @@
   decimalDigits: 4
   iso: true
   symbol: "$"
-  pattern: "S #,##0.0000"
+  pattern: "s #,##0.0000"
   groupSeparator: "."
   decimalSeparator: ","
   country: "URUGUAY"
@@ -1858,7 +1858,7 @@
   decimalDigits: 0
   iso: true
   symbol: "USh"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Uganda"
@@ -1869,7 +1869,7 @@
   decimalDigits: 2
   iso: true
   symbol: "₴"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Ukraine"
@@ -1880,7 +1880,7 @@
   decimalDigits: 2
   iso: true
   symbol: "د.إ"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "United Arab Emirates"
@@ -1891,7 +1891,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "United States of America"
@@ -1902,7 +1902,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S #,##0.00"
+  pattern: "s #,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Uruguay"
@@ -1913,7 +1913,7 @@
   decimalDigits: 2
   iso: true
   symbol: "soʻm"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Uzbekistan"
@@ -1924,7 +1924,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00;S-#,##0.00"
+  pattern: "s#,##0.00;s-#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "VENEZUELA (BOLIVARIAN REPUBLIC OF)"
@@ -1935,7 +1935,7 @@
   decimalDigits: 0
   iso: true
   symbol: "Vt"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Vanuatu"
@@ -1946,7 +1946,7 @@
   decimalDigits: 2
   iso: true
   symbol: "Bs"
-  pattern: "S#,##0.00;S-#,##0.00"
+  pattern: "s#,##0.00;s-#,##0.00"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Venezuela"
@@ -1957,7 +1957,7 @@
   decimalDigits: 0
   iso: true
   symbol: "₫"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: "."
   decimalSeparator: ","
   country: "Vietnam"
@@ -1968,7 +1968,7 @@
   decimalDigits: 0
   iso: true
   symbol: "CFA"
-  pattern: "S#,##0"
+  pattern: "s#,##0"
   groupSeparator: " "
   decimalSeparator: ","
   country: "West African States"
@@ -1979,7 +1979,7 @@
   decimalDigits: 2
   iso: true
   symbol: "﷼"
-  pattern: "‏#,##0.00 S;‏‎-#,##0.00 S"
+  pattern: "‏#,##0.00 s;‏‎-#,##0.00 s"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Yemen"
@@ -1990,7 +1990,7 @@
   decimalDigits: 2
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZIMBABWE"
@@ -2001,7 +2001,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ01_Bond Markets Unit European_EURCO"
@@ -2012,7 +2012,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ02_Bond Markets Unit European_EMU-6"
@@ -2023,7 +2023,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ03_Bond Markets Unit European_EUA-9"
@@ -2034,7 +2034,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ04_Bond Markets Unit European_EUA-17"
@@ -2045,7 +2045,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ06_Testing_Code"
@@ -2056,7 +2056,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ07_No_Currency"
@@ -2067,7 +2067,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ08_Gold"
@@ -2078,7 +2078,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ09_Palladium"
@@ -2089,7 +2089,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ10_Platinum"
@@ -2100,7 +2100,7 @@
   decimalDigits: 0
   iso: true
   symbol: "$"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "ZZ11_Silver"
@@ -2111,7 +2111,7 @@
   decimalDigits: 2
   iso: true
   symbol: "ZK"
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   groupSeparator: ","
   decimalSeparator: "."
   country: "Zambia"

@@ -74,7 +74,7 @@ void main() {
       expect(usd.isoCode, equals('USD'));
 
       // Create currency using a custom pattern
-      final usd2 = Currency.create('USD', 2, pattern: 'SCCC 0.00');
+      final usd2 = Currency.create('USD', 2, pattern: 'Sccc 0.00');
 
       /// we can now use the currency to create a Money instance.
       final amount = Money.parse(r'$1.25', currency: usd2);
@@ -467,7 +467,7 @@ void main() {
   group('Arithmetic Operations', () {
     test('MultiplyByFixed', () {
       final kr = Currency.create('KR', 0);
-      final amount = Money.parse('100', currency: kr, pattern: 'S0');
+      final amount = Money.parse('100', currency: kr, pattern: 's0');
       final halfish = amount.multiplyByFixed(Fixed.parse('0.4'));
       expect(halfish, equals(Money.fromInt(40, currency: kr)));
       expect(halfish.decimalDigits, equals(0));
@@ -478,7 +478,7 @@ void main() {
       final kr = Currency.create('KR', 0);
 
       /// parse '100' to get a Money storing KR100.
-      final amount = Money.parse('100', currency: kr, pattern: 'S0');
+      final amount = Money.parse('100', currency: kr, pattern: 's0');
 
       /// Multiply by 0.4 to get KR40
       final halfish = amount * 0.4;

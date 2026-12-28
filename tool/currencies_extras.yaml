@@ -2,7 +2,7 @@
 
 - code: ANG
   decimalDigits: 2
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   iso: false
   deprecated: true
   replacedBy: "XCG"
@@ -16,7 +16,7 @@
 
 - code: BGN
   decimalDigits: 2
-  pattern: "S#,##0.00"
+  pattern: "s#,##0.00"
   iso: false
   deprecated: true
   replacedBy: "EUR"
@@ -34,7 +34,7 @@
   groupSeparator: ","
   decimalSeparator: "."
   symbol: "₿"
-  pattern: "S#,##0.00000000"
+  pattern: "s#,##0.00000000"
   country: "Digital"
   unit: "Bitcoin"
   name: "Bitcoin"
@@ -46,14 +46,14 @@
   groupSeparator: ","
   decimalSeparator: "."
   symbol: "₿"
-  pattern: "S#,##0.00000000"
+  pattern: "s#,##0.00000000"
   country: "Digital"
   unit: "Bitcoin Cash"
   name: "Bitcoin Cash"
 
 - code: BNB
   decimalDigits: 18
-  pattern: "S#,##0.000000000000000000"
+  pattern: "s#,##0.000000000000000000"
   iso: false
   groupSeparator: ","
   decimalSeparator: "."
@@ -64,7 +64,7 @@
 
 - code: ADA
   decimalDigits: 6
-  pattern: "S#,##0.000000"
+  pattern: "s#,##0.000000"
   iso: false
   groupSeparator: ","
   decimalSeparator: "."
@@ -75,7 +75,7 @@
 
 - code: DOGE
   decimalDigits: 8
-  pattern: "S#,##0.00000000"
+  pattern: "s#,##0.00000000"
   iso: false
   groupSeparator: ","
   decimalSeparator: "."
@@ -86,7 +86,7 @@
 
 - code: ETH
   decimalDigits: 18
-  pattern: "S#,##0.000000000000000000"
+  pattern: "s#,##0.000000000000000000"
   groupSeparator: ","
   decimalSeparator: "."
   iso: false
@@ -97,7 +97,7 @@
 
 - code: LTC
   decimalDigits: 8
-  pattern: "S#,##0.00000000"
+  pattern: "s#,##0.00000000"
   groupSeparator: ","
   decimalSeparator: "."
   iso: false
@@ -108,7 +108,7 @@
 
 - code: SOL
   decimalDigits: 9
-  pattern: "S#,##0.000000000"
+  pattern: "s#,##0.000000000"
   groupSeparator: ","
   decimalSeparator: "."
   iso: false
@@ -119,7 +119,7 @@
 
 - code: USDC
   decimalDigits: 6
-  pattern: "S#,##0.000000"
+  pattern: "s#,##0.000000"
   groupSeparator: ","
   decimalSeparator: "."
   iso: false
@@ -130,7 +130,7 @@
 
 - code: USDT
   decimalDigits: 6
-  pattern: "S#,##0.000000"
+  pattern: "s#,##0.000000"
   groupSeparator: ","
   decimalSeparator: "."
   iso: false
@@ -141,7 +141,7 @@
 
 - code: XNO
   decimalDigits: 30
-  pattern: "S#,##0.000000"
+  pattern: "s#,##0.000000"
   symbol: "Ӿ"
   groupSeparator: ","
   decimalSeparator: "."
@@ -153,7 +153,7 @@
 
 - code: XRP
   decimalDigits: 6
-  pattern: "S#,##0.000000"
+  pattern: "s#,##0.000000"
   groupSeparator: ","
   decimalSeparator: "."
   iso: false

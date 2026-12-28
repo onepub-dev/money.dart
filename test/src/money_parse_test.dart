@@ -15,13 +15,13 @@ void main() {
     symbol: '€',
     groupSeparator: '.',
     decimalSeparator: ',',
-    pattern: '0,00 S',
+    pattern: '0,00 s',
   );
   final clf = Currency.create(
     'CLF',
     2,
     symbol: 'UF',
-    pattern: 'S#,##0.00;S-#,##0.00',
+    pattern: 's#,##0.00;s-#,##0.00',
   );
   Currencies().register(clf);
   // final long = Currency.create('LONG', 2);
@@ -67,7 +67,7 @@ void main() {
         BigInt.from(-123),
       );
       expect(
-        custom.parse('1::23', pattern: '#.##S').minorUnits,
+        custom.parse('1::23', pattern: '#.##s').minorUnits,
         BigInt.from(123),
       );
       expect(custom.parse('::5').minorUnits, BigInt.from(50));
@@ -393,7 +393,7 @@ void main() {
     test(
       'Decode and encode with the same currency should be inverse operations',
       () {
-        final currency = Currency.create('MONEY', 0, pattern: '0 CCC');
+        final currency = Currency.create('MONEY', 0, pattern: '0 C*');
         const stringValue = '1025 MONEY';
         expect(
           Money.parse(stringValue, currency: currency).toString(),
@@ -404,7 +404,7 @@ void main() {
           final currency = Currency.create(
             'MONEY',
             precision,
-            pattern: '0.${'0' * precision} CCC',
+            pattern: '0.${'0' * precision} C*',
           );
           final stringValue = '1025.${'0' * (precision - 1)}1 MONEY';
           expect(
@@ -419,7 +419,7 @@ void main() {
   test(
     'Decode and encode with the same currency should be inverse operations',
     () {
-      final currency = Currency.create('MONEY', 0, pattern: '0 CCC');
+      final currency = Currency.create('MONEY', 0, pattern: '0 C*');
       const stringValue = '1025 MONEY';
       expect(
         Money.parse(stringValue, currency: currency).toString(),
@@ -430,7 +430,7 @@ void main() {
         final currency = Currency.create(
           'MONEY',
           precision,
-          pattern: '0.${'0' * precision} CCC',
+          pattern: '0.${'0' * precision} C*',
         );
         final stringValue = '1025.${'0' * (precision - 1)}1 MONEY';
         expect(
@@ -785,7 +785,7 @@ void main() {
       'SAR',
       2,
       symbol: 'ر.س',
-      pattern: '\u200F#,##0.00\u00A0S;\u200F-#,##0.00\u00A0S',
+      pattern: '\u200F#,##0.00\u00A0s;\u200F-#,##0.00\u00A0s',
     );
     final amount = Money.fromInt(-1050, currency: sar);
     final displayed = amount.toString();

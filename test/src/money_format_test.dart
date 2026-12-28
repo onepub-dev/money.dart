@@ -153,7 +153,7 @@ void main() {
       expect(eurolarge.toString(), equals('T100g000d000'));
       expect(euroSmall.format(pattern: 'S#'), equals('T10'));
       expect(euroSmall.format(pattern: '#.#'), equals('10d9'));
-      expect(euroSmall.format(pattern: 'CCC#.0##'), equals('TEST10d999'));
+      expect(euroSmall.format(pattern: 'C*#.0##'), equals('TEST10d999'));
       expect(euroSmall.format(pattern: '###,000.###'), equals('010d999'));
       expect(eurolarge.format(pattern: '###,000.000'), equals('100g000d000'));
       expect(euroSmall.format(pattern: '##.###'), equals('10d999'));
@@ -246,7 +246,7 @@ void main() {
     });
 
     test('trailing zero when pattern have trailing symbol', () {
-      final usdt = Currency.create('USDT', 2, pattern: '#,##0.## CCC');
+      final usdt = Currency.create('USDT', 2, pattern: '#,##0.## C*');
       expect(Money.fromInt(01, currency: usdt).toString(), '0.01 USDT');
       expect(Money.fromInt(301, currency: usdt).toString(), '3.01 USDT');
       expect(Money.fromInt(3010, currency: usdt).toString(), '30.1 USDT');
@@ -286,7 +286,7 @@ void main() {
       expect(usd10d25.format(pattern: '##.##CCC'), equals('10.25USD'));
       expect(usd10d25.format(pattern: '##.## CCC'), equals('10.25 USD'));
       expect(
-        long1000d90.format(pattern: 'CCC S#,###.00'),
+        long1000d90.format(pattern: 'C* S#,###.00'),
         equals(r'LONG $1,000.90'),
       );
     });

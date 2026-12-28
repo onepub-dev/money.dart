@@ -169,6 +169,9 @@ class Money implements Comparable<Money> {
   /// direction marks may be omitted at affix boundaries. Without a locale,
   /// the existing currency pattern parser is used for migrated applications.
   /// [pattern] overrides presentation; [decimalDigits] selects ledger scale.
+  /// `S` and `C` require the matching currency symbol and code prefix;
+  /// `s` and `c` make them optional. `C*` and `c*` match the entire code.
+  /// The built-in currency and locale patterns use optional symbols.
   ///
   /// Set [accounting] to true to parse the locale's accounting pattern,
   /// e.g. `($1,234.56)` in [MoneyLocale.enUS] is negative 1,234.56 USD.
@@ -356,41 +359,28 @@ class Money implements Comparable<Money> {
   /// overrides the default accounting pattern and controls signs and
   /// parentheses. Accounting without a locale throws [ArgumentError].
   ///
-  /// [pattern] supports the following characters
-  ///   * S outputs the currencies symbol e.g. $.
-  ///   * C outputs part of the currency symbol e.g. USD.
-  /// You can specify 1,2 or 3 C's
-  ///       * C - U
-  ///       * CC - US
-  ///       * CCC - USD - outputs the full currency isoCode regardless
-  ///               of length.
-  ///   * &#35; denotes a digit.
-  ///   * 0 denotes a digit and with the addition of defining leading
-  /// and trailing zeros.
-  ///   * , (comma) a placeholder for the grouping separator
-  ///   * . (period) a place holder for the decimal separator
-  ///   * '-' indicates the location to display the '-' character if the amount
-  ///         is -ve.
-  ///   * '+' indicates the location to display the '-' character if the amount
-  ///       is -ve or a '+' if the
-  ///       amount is +ve.
-  ///   * ';' separates positive and negative patterns, e.g.
-  ///       'S#,##0.00;S-#,##0.00'. The first section is used for +ve values,
-  ///       the second for -ve values.
+  /// [pattern] supports the following tokens:
   ///
-  /// In addition:
-  ///   – Currency placeholders (S or C) may appear only as a contiguous prefix
-  ///      or suffix (not both)
-  ///     and only one occurrence is allowed.
-  ///   – A negative symbol '-' or '+' may appear at most once in the numeric
-  ///   portion and must be either the first or last character there.
+  /// * `S` / `s`: currency symbol (required / optional when parsing).
+  /// * `C`, `CC`, `CCC`, ...: first 1, 2, 3, ... code characters,
+  ///   or the entire code when shorter; required when parsing.
+  /// * `c`, `cc`, `ccc`, ...: same code prefixes, optional when parsing.
+  /// * `C*` / `c*`: entire currency code (required / optional when parsing).
+  /// * `#` / `0`: optional / required digit placeholder.
+  /// * `,` / `.`: grouping and decimal positions.
+  /// * `-` / `+`: negative-only or always displayed sign.
+  /// * `;`: separates positive and negative pattern sections.
+  /// * `'text'`: literal text; `''` represents one apostrophe.
+  ///
+  /// Uppercase and lowercase currency tokens format identically. Affixes
+  /// may appear before or after the contiguous numeric pattern. Each
+  /// section can contain at most one explicit sign.
   ///
   /// Fixed formats the numeric portion using Unicode integer grouping.
   /// One comma repeats the width on its right. With multiple commas only
   /// the final two set the widths. For 123456789, `##,###` gives
   /// `123,456,789` and `#,##,##0` gives `12,34,56,789`.
-  /// Grouping digits after the decimal or using multiple digit sequences
-  /// in a number section is supported only without a [locale].
+  /// Grouping digits after the decimal is supported only without a [locale].
   /// Optional fractional zeros are omitted after truncation.
   /// A leading decimal implies a whole digit.
   ///

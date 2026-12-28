@@ -144,14 +144,14 @@ bool _isMissing(Object? value, {bool allowWhitespace = false}) {
 
 String _defaultPattern(int decimalDigits) {
   if (decimalDigits <= 0) {
-    return 'S#,##0';
+    return 's#,##0';
   }
-  return 'S#,##0.${'0' * decimalDigits}';
+  return 's#,##0.${'0' * decimalDigits}';
 }
 
 String _normalizePattern(String pattern) {
   if (pattern.contains('¤')) {
-    return pattern.replaceAll(RegExp('¤+'), 'S');
+    return pattern.replaceAll(RegExp('¤+'), 's');
   }
   return pattern;
 }
