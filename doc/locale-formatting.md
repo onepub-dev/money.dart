@@ -202,3 +202,9 @@ final displayed = presentation.format(amount);
 
 Rebuild the formatter when the app locale changes. There is no mutable
 global default. The same Money instance can be shown in another locale.
+
+Flutter's `Locale` supports language, script and region. Money2's 1,118
+locales expressible in that form all map directly from `toLanguageTag()`.
+Flutter cannot express the three variant tags `be-tarask`,
+`ca-ES-valencia` and `el-polyton`; use `MoneyLocale.lookup(tag)` for those.
+Digit selection is also separate: use `withNumberingSystem` when needed.

@@ -26,3 +26,27 @@ jobs:
 
       - run: bash tool/run_runtime_smoke.sh
       - run: bash tool/run_system_locale_smoke.sh
+
+
+  flutter-locale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Official Flutter stable 3.47.7, pinned to its release commit.
+      - uses: actions/checkout@v4
+        with:
+          repository: flutter/flutter
+          ref: 3.47.7
+          path: flutter-sdk
+          persist-credentials: false
+
+      - run: test "$(git -C flutter-sdk rev-parse HEAD)" = abaf9c523780a608bd46686fd5e53740a07077f8
+      - run: echo "$GITHUB_WORKSPACE/flutter-sdk/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: flutter pub get
+        working-directory: tool/flutter_locale_test
+      - run: flutter analyze --fatal-infos
+        working-directory: tool/flutter_locale_test
+      - run: flutter test --reporter expanded
+        working-directory: tool/flutter_locale_test

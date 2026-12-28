@@ -1,5 +1,7 @@
 include: package:lint_hard/all.yaml
 analyzer:
+  exclude:
+    - tool/flutter_locale_test/**
   errors:
     avoid_catches_without_on_clauses: ignore
 
