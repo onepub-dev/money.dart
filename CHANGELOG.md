@@ -1,4 +1,4 @@
-# 8.0.0-dev.1 (review candidate)
+# 8.0.0-rc.1
 
 - Introduce generated, typed MoneyLocale constants and explicitly localized formatting and strict parsing using pinned CLDR 48. Keep currency identity, exact Fixed/BigInt ledger values and JSON unchanged.
 - Consolidate constructors, parsing, copyWith and currency predicates around typed Currency arguments. Add Currency.fromIsoCode and tryFromIsoCode to resolve stored strings. Use named format(pattern: ..., locale: ...) parameters.
