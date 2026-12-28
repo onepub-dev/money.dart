@@ -43,7 +43,11 @@ expects the selected digits, separators, currency symbol and signs in
 their expected positions; it does not guess another format or strip
 arbitrary extra direction marks or currency aliases.
 
-## Direction marks in custom patterns
+## 7.x / legacy no-locale API
+
+The following examples omit the locale. This behaviour is still available in 8.x.
+
+### Direction marks in custom patterns
 
 For custom patterns, these invisible bidirectional marks help a text
 renderer place currency symbols and signs correctly:
@@ -80,7 +84,7 @@ assert(sar.parse(displayed).minorUnits == BigInt.from(-1050));
 assert(sar.parse('-10.50').minorUnits == BigInt.from(-1050));
 ```
 
-## Parsing without a locale
+### Parsing without a locale
 
 When you omit the locale, the currency's existing pattern parser supports
 compatible copied text. In the example above, the LRM before the minus helps render the sign on the left of Latin digits.

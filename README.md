@@ -335,11 +335,20 @@ if (discount < total) {
 }
 ```
 
-## Parsing & Formatting (Locale-Agnostic Patterns)
+## Parsing & Formatting
 
-Money2 uses simple patterns for parsing and formatting.
-Patterns are **locale-agnostic** — they always use `,` for grouping and `.` for decimals.
-When formatting, these are replaced by the currency’s actual separators.
+Select a locale to control how the same amount is displayed and read:
+
+```dart
+final usd = Currency.fromIsoCode('USD');
+final amount = Money.fromInt(105050, currency: usd);
+final text = amount.format(locale: MoneyLocale.deDE);
+final same = Money.parse(text, currency: usd, locale: MoneyLocale.deDE);
+```
+
+Patterns always use `,` for grouping and `.` for decimals. The selected
+locale supplies the actual digits and separators. See the
+[locale guide](doc/locale-formatting.md#formatting-and-parsing-by-locale).
 
 ### Upgrading to Money2 8
 
@@ -371,6 +380,11 @@ for optional ones. See the [migration notes](CHANGELOG.md).
 | `-`    | Display - sign if negative     |
 | `;`    | Separate positive/negative patterns |
 | `\u200E`, `\u200F`, `\u061C` | Optional Unicode direction marks |
+
+### 7.x / legacy no-locale API
+
+Omitting `locale:` in 8.x preserves the currency's existing presentation
+pattern and separators, as in 7.x.
 
 ```dart
 final parsed = usd.parse(r'$10.00');
@@ -449,8 +463,9 @@ predictability, and long-term maintainability.
 3. **Currency-first modeling** — a `Money` always carries its `Currency`,  
    preventing accidental mixing of currencies.
 
-4. **Locale-agnostic patterns** — parsing and formatting use a universal
-   pattern syntax (`.` for decimals, `,` for grouping).
+4. **Locale-aware presentation** — patterns use a universal syntax
+   (`.` for decimals, `,` for grouping); the locale determines how that
+   syntax is presented.
 
 5. **Representation vs. presentation** — math uses fixed minor units;
    display is controlled via patterns and separators.

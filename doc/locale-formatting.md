@@ -124,9 +124,6 @@ final de = amount.format(locale: MoneyLocale.deDE);
 final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
 ```
 
-- No locale is inferred. Omit `locale:` to retain existing currency
-  patterns and behaviour.
-- `Money.toString()` still uses the currency's default pattern.
 - Use `MoneyLocale.lookup(tag)` for a known locale, `tryLookup(tag)` for
   nullable lookup, and `resolve(tag)` when you want a display fallback.
 - To use Western digits such as `123` instead of `١٢٣` in the Arabic
@@ -176,6 +173,12 @@ Use the same locale and accounting choice when parsing. Other locales may
 display negatives differently. Currency and amount stay unchanged.
 Accounting requires a locale. An explicit custom pattern controls signs and
 parentheses instead of using the locale's default accounting pattern.
+
+### 7.x / legacy no-locale API
+
+Omit `locale:` to keep the currency's existing pattern and separators.
+`Money.toString()` also uses that default pattern. This behaviour remains
+available in 8.x; it does not adapt to the user's locale.
 
 ## Runtime locale changes and Flutter integration
 
