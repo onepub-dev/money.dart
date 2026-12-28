@@ -47,9 +47,9 @@ position, or use ordinary spaces where the locale expects a currency or
 grouping space. The parser does not guess another format, accept arbitrary
 extra controls, or change the currency symbol's contents.
 
-## 7.x / legacy no-locale API
+## Formatting without a locale
 
-The following examples omit the locale. This behaviour is still available in 8.x.
+The following examples use the currency's own formatting rules without a locale.
 
 ### Direction marks in custom patterns
 
