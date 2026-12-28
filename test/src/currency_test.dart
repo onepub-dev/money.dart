@@ -75,7 +75,7 @@ void main() {
 
     test('btc', () {
       /// proposed
-      final t2 = Currency.create('BTC', 8, symbol: '₿', pattern: 'S0.########');
+      final t2 = Currency.create('BTC', 8, symbol: '₿', pattern: 's0.########');
 
       expect(Money.parse('1', currency: t2).toString(), equals('₿1'));
       expect(Money.parse('1.1', currency: t2).toString(), equals('₿1.1'));

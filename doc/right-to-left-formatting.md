@@ -39,8 +39,9 @@ assert(Money.parse(text, currency: ils, locale: MoneyLocale.heIL) == amount);
 
 Direction marks are inserted where required by the selected locale. Keep
 them in the string passed to the text renderer. Explicit locale parsing
-expects the selected digits, separators, currency symbol and signs in
-their expected positions. You may omit expected direction marks at those
+expects the selected digits, separators and signs in their expected positions.
+The default symbol is optional when parsing; an explicit `S` requires it.
+You may omit expected direction marks at those
 boundaries when typing an amount, use either minus character at a sign
 position, or use ordinary spaces where the locale expects a currency or
 grouping space. The parser does not guess another format, accept arbitrary
@@ -75,7 +76,7 @@ final sar = Currency.create(
   'SAR',
   2,
   symbol: 'ر.س',
-  pattern: '\u200F#,##0.00\u00A0S;\u200F\u200E-#,##0.00\u00A0S',
+  pattern: '\u200F#,##0.00\u00A0s;\u200F\u200E-#,##0.00\u00A0s',
 );
 
 final amount = Money.fromInt(-1050, currency: sar);

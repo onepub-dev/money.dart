@@ -113,7 +113,6 @@ void main(List<String> args) {
     ('١٬٠٥١٫٠٠٠ د.\u200fك.', currencies.kwd, MoneyLocale.arKW),
     ('١ ٠٥١٫٠٠٠ د.ك.', currencies.kwd, MoneyLocale.arKW),
     ('١٬٠٥١٫٠٠٠ د.ك.\u200e', currencies.kwd, MoneyLocale.arKW),
-    ('1234.50', currencies.usd, MoneyLocale.enUS),
   ]) {
     if (Money.tryParse(text, currency: currency, locale: locale) != null) {
       throw StateError('Malformed boundary variant accepted: $text');

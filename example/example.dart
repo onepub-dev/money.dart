@@ -152,7 +152,7 @@ void main() {
   print(teslaPrice.format(pattern: 'S###,###.##'));
   // > $100,345.3
 
-  print(teslaPrice.format(pattern: 'CC###,###.#0'));
+  print(teslaPrice.format(pattern: 'CC###,###.00'));
   // > US100,345.30
 
   // 100,345.30 EUR
@@ -166,7 +166,7 @@ void main() {
   print(euroCostPrice.format(pattern: '###,###.## S'));
   // > 100.345,3 €
 
-  print(euroCostPrice.format(pattern: '###,###.#0 CC'));
+  print(euroCostPrice.format(pattern: '###,###.00 CC'));
   // > 100.345,30 EU
 
   ///

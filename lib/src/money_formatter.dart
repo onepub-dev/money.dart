@@ -27,7 +27,9 @@ class MoneyFormatter {
   /// Parses input in [currency] using this formatter's [locale] and
   /// [accounting] choice. An explicit [pattern] overrides the default
   /// accounting pattern; use the same settings as when formatting.
-  /// [decimalDigits] selects the parsed amount's precision.
+  /// [decimalDigits] selects the parsed amount's precision. Uppercase
+  /// currency tokens (`S`, `C`, `C*`) require a match; lowercase tokens
+  /// (`s`, `c`, `c*`) make it optional when parsing.
   Money parse(
     String amount, {
     required Currency currency,

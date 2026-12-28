@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('example 1', () {
-    final t2 = Currency.create('BTC', 8, symbol: '₿', pattern: 'S0.########');
+    final t2 = Currency.create('BTC', 8, symbol: '₿', pattern: 's0.########');
 
     expect(Money.parse('1', currency: t2).toString(), equals('₿1'));
   });
@@ -42,5 +42,29 @@ void main() {
       currency: Currency.fromIsoCode('AUD'),
     );
     expect(sellPrice.toString(), equals(r'$10.50'));
+  });
+
+  test('pattern reference examples', () {
+    final usd = Currency.fromIsoCode('USD');
+    final price = Money.fromInt(123456, currency: usd);
+    expect(price.format(pattern: 's#,##0.00'), r'$1,234.56');
+    expect(Money.parse('1,234.56', currency: usd, pattern: 's#,##0.00'), price);
+    expect(
+      price.format(pattern: "'Bob''s price: 'S#,##0.00"),
+      r"Bob's price: $1,234.56",
+    );
+    expect(
+      (-price).format(locale: MoneyLocale.enUS, accounting: true),
+      r'($1,234.56)',
+    );
+    final credits = Currency.create(
+      'APP_CREDITS',
+      2,
+      symbol: 'CR',
+      isIso: false,
+    );
+    final balance = Money.fromInt(123, currency: credits);
+    expect(balance.format(pattern: 'CCC 0.00'), 'APP 1.23');
+    expect(balance.format(pattern: 'C* 0.00'), 'APP_CREDITS 1.23');
   });
 }

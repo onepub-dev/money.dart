@@ -12,6 +12,7 @@ import 'encoders.dart';
 import 'exceptions.dart';
 import 'money_data.dart';
 import 'pattern_encoder.dart';
+import 'pattern_plan.dart';
 import 'unicode_currency_input.dart';
 
 /// Parses a String containing a monetary amount based on a pattern.
@@ -30,385 +31,311 @@ class PatternDecoder implements MoneyDecoder<String> {
     ArgumentError.checkNotNull(pattern, 'pattern');
   }
 
-  @override
-  MoneyData decode(String monetaryValue) {
-    final patterns = _splitPattern(pattern);
+  // Syntax-only, bounded cache lives in the shared pattern compiler.
+  // Keep custom decoder overrides isolated from cache entries for base plans.
+  MoneyPatternPlan _plan() {
     try {
-      // Keep the existing parser first, including custom symbols and patterns.
-      return _decodePatterns(monetaryValue, patterns);
+      final plan = compileMoneyPattern(pattern);
+      if (runtimeType == PatternDecoder) {
+        return plan;
+      }
+      return compileMoneyPattern(compressDigits(pattern));
+    } on IllegalPatternException catch (error) {
+      throw MoneyParseException(error.message);
+    }
+  }
+
+  @override
+  MoneyData decode(String monetaryValue) =>
+      _decode(monetaryValue, requireCodeEvidence: false);
+
+  /// Parse only branches that actually consumed a full currency-code token.
+  /// Used by the registry's dynamic currency boundary, never ordinary parse.
+  MoneyData decodeWithCurrencyCodeEvidence(
+    String monetaryValue, {
+    MoneyPatternPlan? plan,
+  }) => _decode(monetaryValue, requireCodeEvidence: true, planOverride: plan);
+
+  MoneyData _decode(
+    String monetaryValue, {
+    required bool requireCodeEvidence,
+    MoneyPatternPlan? planOverride,
+  }) {
+    final plan = planOverride ?? _plan();
+    try {
+      return _decodePatterns(
+        monetaryValue,
+        plan,
+        requireCodeEvidence: requireCodeEvidence,
+      );
+    } on AmbiguousMoneyParseException {
+      rethrow;
     } on MoneyParseException {
       if (!hasLocalizedInput(monetaryValue, currency)) {
         rethrow;
       }
       return _decodePatterns(
         unwrapCurrencyInput(monetaryValue),
-        patterns,
+        plan,
         localized: true,
+        requireCodeEvidence: requireCodeEvidence,
       );
     }
   }
 
   MoneyData _decodePatterns(
     String monetaryValue,
-    List<String> patterns, {
+    MoneyPatternPlan plan, {
+    required bool requireCodeEvidence,
     bool localized = false,
   }) {
-    if (patterns.length == 1) {
-      return _decodeWithPattern(
-        monetaryValue,
-        patterns.first,
-        localized: localized,
-      );
-    }
-
-    final preferNegative =
-        monetaryValue.contains('-') ||
-        (localized && monetaryValue.contains(unicodeMinus));
-    final ordered = preferNegative ? [1, 0] : [0, 1];
-
-    MoneyParseException? lastError;
-    for (final candidate in ordered) {
-      try {
-        return _decodeWithPattern(
-          monetaryValue,
-          patterns[candidate],
-          requireNegative: candidate == 1,
-          localized: localized,
-        );
-      } on MoneyParseException catch (e) {
-        lastError = e;
-      }
-    }
-
-    throw lastError!;
-  }
-
-  MoneyData _decodeWithPattern(
-    String monetaryValue,
-    String localPattern, {
-    bool requireNegative = false,
-    bool localized = false,
-  }) {
-    var majorUnits = BigInt.zero;
-
-    var minorUnits = BigInt.zero;
-
-    final isoCode = currency.isoCode;
-
-    final plan = _getDecodePlan(localPattern);
-    final compressedPattern = localized
-        ? plan.localizedPattern
-        : plan.compressedPattern;
-
-    final compressedMonetaryValue = compressWhitespace(monetaryValue);
-
-    var codeIndex = 0;
-
-    var isNegative = false;
-    var seenSign = false;
-
-    var seenMajor = false;
-
-    var seenDecimal = false;
-
-    if (plan.signCount > 1) {
-      throw MoneyParseException('A pattern may contain only one sign.');
-    }
-    final hasExplicitSign = plan.signCount != 0;
-
-    var decimalSeparator = currency.decimalSeparator;
-    final valueQueue = ValueQueue(
-      compressedMonetaryValue,
-      currency.groupSeparator,
-      decimalSeparator,
+    final matcher = _AffixMatcher(
+      currency,
+      monetaryValue,
+      localized: localized,
     );
-    final symbols = [
-      currency.symbol,
-      if (localized) ...currencySymbolAliases(currency, monetaryValue),
-    ]..sort((a, b) => b.length.compareTo(a.length));
-
-    // For new aliases, verify each match at its original position. Legacy
-    // whitespace handling remains unchanged, even for repeated S tokens.
-    List<int>? originalPositions;
-    bool matchesSymbol(String symbol) {
-      if (!valueQueue.startsWith(symbol)) {
-        return false;
-      }
-      if (symbol == currency.symbol ||
-          compressedMonetaryValue.length == monetaryValue.length ||
-          !isGeneratedCurrencyAlias(currency, symbol)) {
-        return true;
-      }
-      originalPositions ??= _nonWhitespacePositions(monetaryValue);
-      return monetaryValue.startsWith(
-        symbol,
-        originalPositions![valueQueue.index],
-      );
-    }
-
-    bool isMinus(String char) =>
-        char == '-' || (localized && char == unicodeMinus);
-    bool isSign(String char) => char == '+' || isMinus(char);
-
-    if (localized) {
-      valueQueue.skipDirectionMarks(
-        preserve: compressedPattern.startsWith('S') ? symbols : const [],
-      );
-    }
-    if (!hasExplicitSign &&
-        !(compressedPattern.startsWith('S') &&
-            symbols.any(valueQueue.startsWith)) &&
-        isSign(valueQueue.peek())) {
-      isNegative = isMinus(valueQueue.takeOne());
-      seenSign = true;
-    }
-
-    for (var i = 0; i < compressedPattern.length; i++) {
-      final token = compressedPattern[i];
-      // Never consume marks between digits, around the decimal separator, or
-      // between letters of a currency code. Marks between complete tokens are
-      // presentation-only. Preserve exact custom symbols containing marks.
-      if (localized &&
-          (token == 'S' ||
-              (token == 'C' && (i == 0 || compressedPattern[i - 1] != 'C')) ||
-              (token == '#' && !seenMajor) ||
-              token == '+' ||
-              token == '-')) {
-        valueQueue.skipDirectionMarks(
-          preserve: token == 'S' ? symbols : const [],
+    final fast = requireCodeEvidence ? null : _canonicalPlan(plan);
+    if (fast != null && matcher.safeSymbolEdges) {
+      // Canonical sections use only a symbol/sign and presentation marks.
+      // None can absorb numeric digits or change sign interpretation, hence
+      // every complete match shares the same numeric interval and sign.
+      final value =
+          _decodeCanonical(matcher, fast.$1) ??
+          (fast.$2 == null
+              ? null
+              : _decodeCanonical(matcher, fast.$2!, requireNegative: true));
+      if (value != null) {
+        return MoneyData.from(
+          Fixed.fromBigInt(value, decimalDigits: currency.decimalDigits),
+          currency,
         );
       }
-
-      switch (token) {
-        case 'S':
-          for (final symbol in symbols) {
-            if (matchesSymbol(symbol)) {
-              valueQueue.takeN(symbol.length);
-              break;
-            }
-          }
-
-        case 'C':
-          if (codeIndex >= isoCode.length) {
-            throw MoneyParseException(
-              'The pattern has more currency isoCode "C" characters '
-              '($codeIndex + 1) than the length of the passed currency.',
-            );
-          }
-
-          // Like the encoder, the third C represents the rest of the code,
-          // including custom currency codes longer than three characters.
-          final expectedCode = codeIndex == 2
-              ? isoCode.substring(2)
-              : isoCode[codeIndex];
-          final char = valueQueue.peek();
-
-          if (valueQueue.peekN(expectedCode.length) != expectedCode) {
-            if (!isNumeric(char) &&
-                !_isSymbolForPattern(char, localPattern) &&
-                !(localized &&
-                    (isLocalizedNumericStart(char) ||
-                        (localPattern.contains('S') &&
-                            symbols.any(valueQueue.startsWith))))) {
-              throw MoneyParseException.fromValue(
-                compressedPattern: compressedPattern,
-                patternIndex: i,
-                compressedValue: compressedMonetaryValue,
-                monetaryIndex: valueQueue.index,
-                monetaryValue: monetaryValue,
-              );
-            }
-          } else {
-            valueQueue.takeN(expectedCode.length);
-
-            codeIndex++;
-          }
-
-        case '#':
-          if (!seenMajor) {
-            final char = valueQueue.peek();
-
-            if (!hasExplicitSign && !seenSign && isSign(char)) {
-              valueQueue.takeOne();
-              isNegative = isMinus(char);
-              seenSign = true;
-              if (localized) {
-                valueQueue.skipDirectionMarks();
-              }
-            }
-          }
-
-          if (seenMajor) {
-            if (seenDecimal) {
-              minorUnits = valueQueue.takeMinorDigits(currency);
-            }
-          } else {
-            if (localized) {
-              valueQueue.selectNativeNumberingSystem();
-            }
-            valueQueue.inferSeparators();
-            decimalSeparator = valueQueue.decimalSeparator;
-            majorUnits = valueQueue.takeMajorDigits();
-          }
-
-        case '.':
-          if (valueQueue.startsWith(decimalSeparator)) {
-            valueQueue.takeN(decimalSeparator.length);
-            seenDecimal = true;
-          }
-
-          seenMajor = true;
-
-        case ' ':
-          break;
-
-        case '\u200E' || '\u200F' || '\u061C':
-
-          /// Invisible text direction marks, such as in the patterns of
-          /// SAR and AED. They are optional in the value.
-          if (valueQueue.startsWith(compressedPattern[i])) {
-            valueQueue.takeOne();
-          }
-
-        case '-':
-          // Only negative amounts are formatted with a '-', so it is optional.
-          if (!seenSign && isMinus(valueQueue.peek())) {
-            valueQueue.takeOne();
-            isNegative = true;
-            seenSign = true;
-          }
-
-        case '+':
-          if (!seenSign && isSign(valueQueue.peek())) {
-            final char = valueQueue.takeOne();
-            seenSign = true;
-            if (isMinus(char)) {
-              isNegative = true;
-            }
-          } else {
-            throw MoneyParseException.fromValue(
-              compressedPattern: compressedPattern,
-              patternIndex: i,
-              compressedValue: compressedMonetaryValue,
-              monetaryIndex: valueQueue.index,
-              monetaryValue: monetaryValue,
-            );
-          }
-
-        default:
-          throw MoneyParseException(
-            'Invalid character "${compressedPattern[i]}" found in pattern.',
-          );
+    }
+    BigInt? result;
+    var ambiguous = false;
+    var hasEvidence = false;
+    void accept(BigInt value, {required bool evidence}) {
+      hasEvidence |= evidence;
+      if (result != null && result != value) {
+        if (!requireCodeEvidence) {
+          throw AmbiguousMoneyParseException('Ambiguous monetary affixes.');
+        }
+        ambiguous = true;
       }
+      result = value;
     }
 
-    if (localized) {
-      valueQueue.skipDirectionMarks();
+    _decodeSection(matcher, plan.positive, accept);
+    final negative = plan.negative;
+    if (negative != null) {
+      _decodeSection(matcher, negative, accept, requireNegative: true);
     }
-    if (valueQueue.isNotEmpty ||
-        (requireNegative && !isNegative) ||
-        valueQueue.digitsTaken == 0 ||
-        (codeIndex != 0 &&
-            codeIndex != 'C'.allMatches(compressedPattern).length)) {
+    if (result == null || (requireCodeEvidence && !hasEvidence)) {
       throw MoneyParseException(
         'Invalid or incomplete monetary amount: $monetaryValue',
       );
     }
-
-    // Combine absolute major and minor units
-    final combinedAbsoluteValue =
-        majorUnits * currency.decimalDigitsFactor + minorUnits;
-
-    BigInt finalValue;
-
-    if (isNegative) {
-      finalValue = combinedAbsoluteValue * BigInt.from(-1);
-    } else {
-      finalValue = combinedAbsoluteValue;
+    if (ambiguous) {
+      throw AmbiguousMoneyParseException('Ambiguous monetary affixes.');
     }
-
-    final result = MoneyData.from(
-      Fixed.fromBigInt(finalValue, decimalDigits: currency.decimalDigits),
+    return MoneyData.from(
+      Fixed.fromBigInt(result!, decimalDigits: currency.decimalDigits),
       currency,
     );
+  }
 
+  // A weak, syntax-only derived cache; it cannot outlive its compiler plan.
+  static final _canonical =
+      Expando<(MoneyPatternSection, MoneyPatternSection?)>();
+
+  (MoneyPatternSection, MoneyPatternSection?)? _canonicalPlan(
+    MoneyPatternPlan plan,
+  ) {
+    final cached = _canonical[plan];
+    if (cached != null) {
+      return cached;
+    }
+    bool eligible(MoneyPatternSection section) {
+      if (!section.hasNumericPattern || section.signCount > 1) {
+        return false;
+      }
+      var symbols = 0;
+      for (final token in [...section.prefix, ...section.suffix]) {
+        switch (token.kind) {
+          case PatternAffixKind.symbol:
+            if (++symbols > 1) {
+              return false;
+            }
+          case PatternAffixKind.plus:
+          case PatternAffixKind.minus:
+            break;
+          case PatternAffixKind.literal:
+            if (token.quoted ||
+                token.text.codeUnits.any(
+                  (unit) =>
+                      !_legacyWhitespace(unit) &&
+                      !directionMarks.contains(String.fromCharCode(unit)),
+                )) {
+              return false;
+            }
+          case PatternAffixKind.code:
+          case PatternAffixKind.cldrCurrency:
+            return false;
+        }
+      }
+      return true;
+    }
+
+    final negative = plan.negative;
+    if (!eligible(plan.positive) || (negative != null && !eligible(negative))) {
+      return null;
+    }
+    final result = (plan.positive, negative);
+    _canonical[plan] = result;
     return result;
   }
 
-  // Per-isolate syntax-only cache. Currency definitions and monetary inputs
-  // never enter it. Bound both key length and entry count. A probation set
-  // prevents one-off patterns from evicting frequently reused plans.
-  static const _maxPlans = 256;
-  static const _maxPatternLength = 512;
-  static final _plans = <String, _DecodePlan>{};
-  static final _probation = <String>{};
-  static final _signPattern = RegExp('[+-]');
-
-  _DecodePlan _getDecodePlan(String localPattern) {
-    // Preserve custom overrides for callers subclassing this internal type.
-    final cacheable =
-        runtimeType == PatternDecoder &&
-        localPattern.length <= _maxPatternLength;
-    if (cacheable) {
-      final cached = _plans[localPattern];
-      if (cached != null) {
-        return cached;
-      }
+  BigInt? _decodeCanonical(
+    _AffixMatcher matcher,
+    MoneyPatternSection section, {
+    bool requireNegative = false,
+  }) {
+    final implicit = !section.hasExplicitSign;
+    var prefix = (index: 0, negative: null as bool?, evidence: false);
+    // A currency symbol may precede or follow an implicit sign. Safe symbol
+    // edges guarantee a leading sign cannot itself be a currency symbol.
+    if (implicit && section.prefix.isNotEmpty) {
+      prefix = matcher.signAt(0) ?? prefix;
     }
-    // As when encoding, '.00' means the same as '0.00'. Stop at the first
-    // digit placeholder or decimal separator, without allocating a substring
-    // and regular expression for ordinary patterns.
-    const hash = 0x23; // #
-    const zero = 0x30; // 0
-    const decimal = 0x2e; // .
-    var digitsPattern = localPattern;
-    for (var i = 0; i < localPattern.length; i++) {
-      final token = localPattern.codeUnitAt(i);
-      if (token == hash || token == zero) {
-        break;
-      }
-      if (token == decimal) {
-        digitsPattern = localPattern.replaceFirst('.', '0.');
-        break;
-      }
+    final start = matcher.canonicalMatch(section.prefix, prefix);
+    if (start == null) {
+      return null;
     }
-
-    final compressed = compressWhitespace(compressDigits(digitsPattern));
-    final plan = _DecodePlan(
-      compressed,
-      _signPattern.allMatches(localPattern).length,
+    final end = matcher.canonicalMatch(section.suffix, (
+      index: matcher.input.length,
+      negative: null,
+      evidence: false,
+    ), reverse: true);
+    if (end == null || (start.negative != null && end.negative != null)) {
+      return null;
+    }
+    return _decodeNumber(
+      matcher,
+      start.index,
+      end.index,
+      start.negative ?? end.negative,
+      allowImplicitSign: implicit,
+      requireNegative: requireNegative,
     );
-    if (cacheable && plan.signCount <= 1) {
-      if (_probation.remove(localPattern)) {
-        if (_plans.length >= _maxPlans) {
-          _plans.remove(_plans.keys.first);
-        }
-        _plans[localPattern] = plan;
-      } else {
-        if (_probation.length >= _maxPlans) {
-          _probation.remove(_probation.first);
-        }
-        _probation.add(localPattern);
-      }
-    }
-    return plan;
   }
 
-  List<String> _splitPattern(String pattern) {
-    final parts = pattern.split(';');
-    if (parts.length > 2) {
-      throw MoneyParseException(
-        'The pattern contained more than one ";" separator.',
-      );
+  void _decodeSection(
+    _AffixMatcher matcher,
+    MoneyPatternSection section,
+    void Function(BigInt, {required bool evidence}) accept, {
+    bool requireNegative = false,
+  }) {
+    if (!section.hasNumericPattern) {
+      throw MoneyParseException('Expected a numeric pattern.');
     }
-    if (parts.length == 2) {
-      if (parts[0].isEmpty || parts[1].isEmpty) {
-        throw MoneyParseException(
-          'The pattern must include both positive and negative sections.',
-        );
+    if (section.signCount > 1) {
+      throw MoneyParseException('A pattern may contain only one sign.');
+    }
+
+    final allowImplicitSign = !section.hasExplicitSign;
+    final initial = <_AffixState>{(index: 0, negative: null, evidence: false)};
+    if (allowImplicitSign) {
+      final sign = matcher.signAt(0);
+      if (sign != null) {
+        initial.add(sign);
       }
     }
-    return parts;
+    final prefixes = matcher.match(section.prefix, initial);
+    if (prefixes.isEmpty) {
+      return;
+    }
+    final suffixes = matcher.match(section.suffix, {
+      (index: matcher.input.length, negative: null, evidence: false),
+    }, reverse: true);
+    for (final prefix in prefixes) {
+      for (final suffix in suffixes) {
+        matcher.step();
+        if (prefix.index > suffix.index ||
+            (prefix.negative != null && suffix.negative != null)) {
+          continue;
+        }
+        final sign = prefix.negative ?? suffix.negative;
+        final candidate = _decodeNumber(
+          matcher,
+          prefix.index,
+          suffix.index,
+          sign,
+          allowImplicitSign: allowImplicitSign,
+          requireNegative: requireNegative,
+        );
+        if (candidate != null) {
+          accept(candidate, evidence: prefix.evidence || suffix.evidence);
+        }
+      }
+    }
+  }
+
+  BigInt? _decodeNumber(
+    _AffixMatcher matcher,
+    int start,
+    int end,
+    bool? sign, {
+    required bool allowImplicitSign,
+    required bool requireNegative,
+  }) {
+    if (start >= end) {
+      return null;
+    }
+    // Retain the established no-locale whitespace/separator/truncation
+    // behavior, but only for the numeric span, never for an affix/code.
+    final text = compressWhitespace(matcher.input.substring(start, end));
+    final queue = ValueQueue(
+      text,
+      currency.groupSeparator,
+      currency.decimalSeparator,
+    );
+    if (matcher.localized) {
+      queue.skipDirectionMarks();
+    }
+    var negative = sign;
+    if (allowImplicitSign &&
+        negative == null &&
+        (queue.peek() == '+' || matcher.isMinus(queue.peek()))) {
+      negative = matcher.isMinus(queue.takeOne());
+      if (matcher.localized) {
+        queue.skipDirectionMarks();
+      }
+    }
+    if (requireNegative && negative != true) {
+      return null;
+    }
+    try {
+      if (matcher.localized) {
+        queue.selectNativeNumberingSystem();
+      }
+      queue.inferSeparators();
+      final major = queue.takeMajorDigits();
+      var minor = BigInt.zero;
+      if (queue.startsWith(queue.decimalSeparator)) {
+        queue.takeN(queue.decimalSeparator.length);
+        minor = queue.takeMinorDigits(currency);
+      }
+      if (matcher.localized) {
+        queue.skipDirectionMarks();
+      }
+      if (queue.isNotEmpty || queue.digitsTaken == 0) {
+        return null;
+      }
+      final units = major * currency.decimalDigitsFactor + minor;
+      return (negative ?? false) ? -units : units;
+    } on MoneyParseException {
+      return null;
+    }
   }
 
   ///
@@ -471,25 +398,10 @@ class PatternDecoder implements MoneyDecoder<String> {
 
   /// Removes all whitespace from a pattern or a value
   /// as when we are parsing we ignore whitespace.
-  String compressWhitespace(String value) {
-    final regEx = RegExp(r'\s+');
-    return value.replaceAll(regEx, '');
-  }
+  static final _whitespaceRuns = RegExp(r'\s+');
 
-  List<int> _nonWhitespacePositions(String value) {
-    final positions = <int>[];
-    var index = 0;
-    for (final whitespace in RegExp(r'\s+').allMatches(value)) {
-      while (index < whitespace.start) {
-        positions.add(index++);
-      }
-      index = whitespace.end;
-    }
-    while (index < value.length) {
-      positions.add(index++);
-    }
-    return positions;
-  }
+  String compressWhitespace(String value) =>
+      value.replaceAll(_whitespaceRuns, '');
 
   bool isIsoCode(String value) {
     final isoCode = currency.isoCode;
@@ -517,21 +429,7 @@ class PatternDecoder implements MoneyDecoder<String> {
   bool isSymbol(String value) {
     /// If the pattern doesn't contain an S
     /// then the value may not have a symbol.
-    if (!pattern.contains('S')) {
-      return false;
-    }
-    for (final char in value.codeUnits) {
-      if (!currency.symbol.codeUnits.contains(char)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  /// true if [value] is composed only of the currency symbol characters and
-  /// the provided [localPattern] contains an `S` symbol placeholder.
-  bool _isSymbolForPattern(String value, String localPattern) {
-    if (!localPattern.contains('S')) {
+    if (!pattern.contains('S') && !pattern.contains('s')) {
       return false;
     }
     for (final char in value.codeUnits) {
@@ -543,14 +441,340 @@ class PatternDecoder implements MoneyDecoder<String> {
   }
 }
 
-class _DecodePlan {
-  _DecodePlan(this.compressedPattern, this.signCount);
-  final String compressedPattern;
-  final int signCount;
-  late final String localizedPattern = compressedPattern.replaceAll(
-    RegExp('[$directionMarks]'),
-    '',
-  );
+// Match the existing RegExp whitespace grammar, avoiding a regex allocation
+// for ASCII and the wide spaces used by monetary patterns.
+bool _legacyWhitespace(int unit) =>
+    unit == 0x20 ||
+    (unit >= 0x09 && unit <= 0x0d) ||
+    unit == 0xa0 ||
+    unit == 0x1680 ||
+    (unit >= 0x2000 && unit <= 0x200a) ||
+    unit == 0x2028 ||
+    unit == 0x2029 ||
+    unit == 0x202f ||
+    unit == 0x205f ||
+    unit == 0x3000 ||
+    unit == 0xfeff;
+
+typedef _AffixState = ({int index, bool? negative, bool evidence});
+
+class AmbiguousMoneyParseException extends MoneyParseException {
+  AmbiguousMoneyParseException(super.message);
+}
+
+/// Match affixes before numeric conversion, so symbols containing punctuation,
+/// signs or digits cannot be silently interpreted as a different amount.
+/// Equivalent states coalesce; independent optional tokens cannot produce
+/// exponential work. Excessive alternative work is rejected, not guessed.
+class _AffixMatcher {
+  _AffixMatcher(this.currency, this.input, {required this.localized})
+    : symbols = _symbolsFor(currency, input);
+
+  static List<String> _symbolsFor(Currency currency, String input) {
+    final aliases = currencySymbolAliases(currency, input);
+    return aliases.isEmpty
+        ? [currency.symbol]
+        : ([currency.symbol, ...aliases]
+            ..sort((a, b) => b.length.compareTo(a.length)));
+  }
+
+  final Currency currency;
+  final String input;
+  final bool localized;
+  final List<String> symbols;
+  static const _maxSteps = 8192;
+  var _steps = 0;
+
+  void step() {
+    if (++_steps > _maxSteps) {
+      throw AmbiguousMoneyParseException(
+        'Monetary affix alternatives exceed limit.',
+      );
+    }
+  }
+
+  bool isMinus(String char) =>
+      char == '-' || (localized && char == unicodeMinus);
+
+  int _skipBoundary(int index, {required bool reverse, bool marks = true}) {
+    final delta = reverse ? -1 : 1;
+    while (reverse ? index > 0 : index < input.length) {
+      final char = input[reverse ? index - 1 : index];
+      if (!_legacyWhitespace(char.codeUnitAt(0)) &&
+          !(marks && localized && directionMarks.contains(char))) {
+        break;
+      }
+      index += delta;
+    }
+    return index;
+  }
+
+  /// Signs at boundary positions, not embedded currency symbol signs.
+  _AffixState? signAt(int index, {bool reverse = false}) {
+    final offset = _skipBoundary(index, reverse: reverse);
+    final position = reverse ? offset - 1 : offset;
+    if (position < 0 || position >= input.length) {
+      return null;
+    }
+    final char = input[position];
+    if (char != '+' && !isMinus(char)) {
+      return null;
+    }
+    return (
+      index: offset + (reverse ? -1 : 1),
+      negative: isMinus(char),
+      evidence: false,
+    );
+  }
+
+  // Fast path proof: a symbol with any numeric/sign/separator edge
+  // might consume digits or shorthand decimal input. Such symbols must
+  // use the complete bounded matcher, not greedy canonical parsing.
+  bool get safeSymbolEdges {
+    bool safe(int unit) {
+      if (_legacyWhitespace(unit) ||
+          unit == 0x200e ||
+          unit == 0x200f ||
+          unit == 0x061c ||
+          (unit >= 0x30 && unit <= 0x39) ||
+          (unit >= 0x0660 && unit <= 0x066c) ||
+          (unit >= 0x06f0 && unit <= 0x06f9) ||
+          unit == 0x2b ||
+          unit == 0x2d ||
+          unit == 0x2e ||
+          unit == 0x2c ||
+          unit == 0x2212) {
+        return false;
+      }
+      // The ordinary separators have already been excluded above.
+      final grouping = currency.groupSeparator;
+      final decimal = currency.decimalSeparator;
+      if (grouping.length == 1 && decimal.length == 1) {
+        return grouping.codeUnitAt(0) != unit && decimal.codeUnitAt(0) != unit;
+      }
+      final char = String.fromCharCode(unit);
+      return !grouping.contains(char) && !decimal.contains(char);
+    }
+
+    for (final symbol in symbols) {
+      if (symbol.isEmpty ||
+          !safe(symbol.codeUnitAt(0)) ||
+          (symbol.length > 1 && !safe(symbol.codeUnitAt(symbol.length - 1)))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  _AffixState? canonicalMatch(
+    List<PatternAffixToken> tokens,
+    _AffixState state, {
+    bool reverse = false,
+  }) {
+    if (tokens.isEmpty) {
+      return state;
+    }
+    var index = state.index;
+    var negative = state.negative;
+    final direction = reverse ? -1 : 1;
+    bool consume(String text) {
+      final start = reverse ? index - text.length : index;
+      if (start < 0 || !input.startsWith(text, start)) {
+        return false;
+      }
+      index += direction * text.length;
+      return true;
+    }
+
+    for (final token in reverse ? tokens.reversed : tokens) {
+      switch (token.kind) {
+        case PatternAffixKind.literal:
+          final units = reverse
+              ? token.text.codeUnits.reversed
+              : token.text.codeUnits;
+          for (final unit in units) {
+            if (_legacyWhitespace(unit)) {
+              index = _skipBoundary(index, reverse: reverse, marks: false);
+            } else {
+              consume(String.fromCharCode(unit));
+            }
+          }
+        case PatternAffixKind.symbol:
+          index = _skipBoundary(index, reverse: reverse);
+          var found = false;
+          for (final symbol in symbols) {
+            if (consume(symbol)) {
+              found = true;
+              break;
+            }
+          }
+          if (!found && !token.optional) {
+            return null;
+          }
+        case PatternAffixKind.plus:
+        case PatternAffixKind.minus:
+          final sign = signAt(index, reverse: reverse);
+          if (sign != null &&
+              negative == null &&
+              (token.kind == PatternAffixKind.plus ||
+                  (sign.negative ?? false))) {
+            index = sign.index;
+            negative = sign.negative;
+          } else if (token.kind == PatternAffixKind.plus) {
+            return null;
+          }
+        case PatternAffixKind.code:
+        case PatternAffixKind.cldrCurrency:
+          return null;
+      }
+    }
+    return (index: index, negative: negative, evidence: state.evidence);
+  }
+
+  Set<_AffixState> match(
+    List<PatternAffixToken> tokens,
+    Set<_AffixState> states, {
+    bool reverse = false,
+  }) {
+    for (final token in reverse ? tokens.reversed : tokens) {
+      final next = <_AffixState>{};
+      for (final state in states) {
+        step();
+        _matchToken(token, state, next, reverse: reverse);
+      }
+      if (next.isEmpty) {
+        return next;
+      }
+      states = next;
+    }
+    return states;
+  }
+
+  void _matchToken(
+    PatternAffixToken token,
+    _AffixState state,
+    Set<_AffixState> next, {
+    required bool reverse,
+  }) {
+    void addText(String text, {bool quoted = false, bool fullCode = false}) {
+      // Exact raw matching is tried first, preserving symbols with directional
+      // marks. Unquoted whitespace at the boundary is optional in legacy mode.
+      void at(int index) {
+        final start = reverse ? index - text.length : index;
+        if (start >= 0 && input.startsWith(text, start)) {
+          next.add((
+            index: index + (reverse ? -text.length : text.length),
+            negative: state.negative,
+            evidence: state.evidence || fullCode,
+          ));
+        }
+      }
+
+      at(state.index);
+      if (!quoted) {
+        final skipped = _skipBoundary(state.index, reverse: reverse);
+        if (skipped != state.index) {
+          final edge = text.isEmpty ? '' : text[reverse ? text.length - 1 : 0];
+          if (edge.isNotEmpty &&
+              (_legacyWhitespace(edge.codeUnitAt(0)) ||
+                  directionMarks.contains(edge))) {
+            // A symbol may start/end with the same characters used as
+            // presentation spacing. Try each possible boundary, not just the
+            // entire whitespace run, preserving the actual symbol.
+            final direction = reverse ? -1 : 1;
+            for (
+              var index = state.index + direction;
+              reverse ? index >= skipped : index <= skipped;
+              index += direction
+            ) {
+              step();
+              at(index);
+            }
+          } else {
+            at(skipped);
+          }
+        }
+      }
+    }
+
+    switch (token.kind) {
+      case PatternAffixKind.literal:
+        if (token.quoted) {
+          addText(token.text, quoted: true);
+        } else {
+          // Existing pattern whitespace and bidi marks are presentation
+          // hints. Exact quoted literals, by contrast, are required.
+          final text = token.text.trim();
+          if (text.isEmpty ||
+              text.codeUnits.every(
+                (unit) => directionMarks.contains(String.fromCharCode(unit)),
+              )) {
+            next.add(state);
+            if (text.isNotEmpty) {
+              addText(text);
+            } else {
+              final end = _skipBoundary(
+                state.index,
+                reverse: reverse,
+                marks: false,
+              );
+              final direction = reverse ? -1 : 1;
+              for (
+                var index = state.index + direction;
+                reverse ? index >= end : index <= end;
+                index += direction
+              ) {
+                step();
+                next.add((
+                  index: index,
+                  negative: state.negative,
+                  evidence: state.evidence,
+                ));
+              }
+            }
+          } else {
+            addText(text);
+          }
+        }
+      case PatternAffixKind.symbol:
+        if (token.optional) {
+          next.add(state);
+        }
+        for (final symbol in symbols) {
+          addText(symbol);
+        }
+      case PatternAffixKind.code:
+        if (token.optional) {
+          next.add(state);
+        }
+        addText(
+          token.selectCode(currency.isoCode),
+          fullCode:
+              token.wholeCode || token.codeLength >= currency.isoCode.length,
+        );
+      case PatternAffixKind.plus:
+      case PatternAffixKind.minus:
+        if (token.kind == PatternAffixKind.minus) {
+          next.add(state);
+        }
+        if (state.negative == null) {
+          final sign = signAt(state.index, reverse: reverse);
+          if (sign != null &&
+              (token.kind == PatternAffixKind.plus ||
+                  (sign.negative ?? false))) {
+            next.add((
+              index: sign.index,
+              negative: sign.negative,
+              evidence: state.evidence,
+            ));
+          }
+        }
+      case PatternAffixKind.cldrCurrency:
+        throw MoneyParseException(
+          'Invalid CLDR currency token in Money2 pattern.',
+        );
+    }
+  }
 }
 
 /// Takes a monetary value and turns it into a queue

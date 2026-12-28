@@ -30,7 +30,7 @@ void main() {
       'ROFL',
       9,
       symbol: 'ROFL',
-      pattern: '0.000000000 S',
+      pattern: '0.000000000 s',
     );
     expect(
       Money.parse('2.0', currency: roflWithDefaultFormatting).format(),
@@ -44,7 +44,7 @@ void main() {
       'ROFL',
       9,
       symbol: 'ROFL',
-      pattern: '0.000000000 S',
+      pattern: '0.000000000 s',
     );
     expect(
       Money.parse('2.01', currency: roflWithDefaultFormatting).format(),
@@ -58,7 +58,7 @@ void main() {
       'ROFL',
       9,
       symbol: 'ROFL',
-      pattern: '0.######### S',
+      pattern: '0.######### s',
     );
     expect(
       Money.parse('2.01', currency: roflWithDefaultFormatting).format(),
@@ -72,7 +72,7 @@ void main() {
       'ROFL',
       9,
       symbol: 'ROFL',
-      pattern: '0.######### S',
+      pattern: '0.######### s',
     );
     expect(
       Money.parse(

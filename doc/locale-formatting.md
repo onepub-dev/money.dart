@@ -147,13 +147,36 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
   separator. At sign positions, either minus character (`-` or `−`) is
   accepted. Expected direction marks may be omitted; arbitrary controls
   and changes inside currency symbols or numeric tokens are rejected.
-- A bare amount without a currency symbol requires a matching explicit
-  pattern, such as `#,##0.##`.
+- Built-in currency and locale patterns accept a bare amount as well as
+  the expected currency symbol. Explicit uppercase `S` requires the symbol;
+  lowercase `s` makes it optional. Both display the symbol.
 - A pattern such as `S#,##0.00` shows the currency symbol, grouped whole
   digits and two decimal places. The locale determines the actual digits
   and separators. Patterns that group digits after the decimal
-  (e.g. `0.000,000`) or contain more than one separate digit sequence in
-  a number section are supported only when you omit the locale.
+  (e.g. `0.000,000`) are supported only when you omit the locale.
+  Each section must have one contiguous numeric pattern.
+
+### Updating custom patterns
+
+These changes apply with or without `locale:`. Review patterns in your code,
+custom currencies and saved currency definitions.
+
+| Previous pattern | 8.x migration |
+| --- | --- |
+| `S0.00` accepted a bare amount without a locale | Use `s0.00` to keep the symbol optional; uppercase `S` now requires it. |
+| `CCC0.00` displayed a full custom code of any length | Use `C*0.00` for the entire code. `CCC` selects up to three characters. |
+| `C` / `CC` / `CCC` accepted omitted codes without a locale | Use `c` / `cc` / `ccc` for optional prefixes, or `c*` for an optional full code. |
+| Unquoted literal `s` or `c` | Quote literal text: `'cost: 'S0.00`. |
+
+Both cases display the same symbol or code. A repeated `C` or `c` selects
+that many characters, or the whole code if shorter. `C*` and `c*` select the
+whole code. Quoted text is printed literally; use two single quotes for an
+apostrophe, e.g. `'Bob''s price: 'S0.00`. The quote delimiters are not printed.
+
+`Currencies().parse(...)` must identify a currency from an actual complete
+code. Use `C*` (or `c*` with the code present) for custom codes. Bare amounts
+and ambiguous or partial codes require an explicitly selected `Currency`
+with `Money.parse(...)`.
 
 For parsing external financial input, use its explicitly known locale
 instead of silently applying a display fallback.

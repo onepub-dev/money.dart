@@ -353,7 +353,9 @@ locale supplies the actual digits and separators. See the
 ### Upgrading to Money2 8
 
 Use named `currency:` and `pattern:` arguments. Specify `locale:` only when
-you want localized formatting or parsing.
+you want localized formatting or parsing. Review custom patterns: uppercase
+`S` and `C` now require their currency affix when parsing, lowercase `s` and
+`c` make it optional. Use `C*` / `c*` for an entire custom code.
 
 See the [Money2 8 migration guide](doc/locale-formatting.md#breaking-call-migration).
 
@@ -368,18 +370,57 @@ for optional ones. See the [migration notes](CHANGELOG.md).
 
 **Pattern symbols**
 
-| Symbol | Meaning                        |
-|--------|--------------------------------|
-| `S`    | Currency symbol                |
-| `C`    | ISO code                       |
-| `#`    | Digit placeholder              |
-| `0`    | Mandatory digit                |
-| `.`    | Decimal separator              |
-| `,`    | Group separator                |
-| `+`    | Always display +/- sign        |
-| `-`    | Display - sign if negative     |
-| `;`    | Separate positive/negative patterns |
-| `\u200E`, `\u200F`, `\u061C` | Optional Unicode direction marks |
+| Token | When formatting | When parsing |
+| --- | --- | --- |
+| `S` | Currency symbol | Required matching symbol |
+| `s` | Currency symbol | Optional matching symbol |
+| `C`, `CC`, `CCC`, ... | First 1, 2, 3, ... code characters (or entire shorter code) | Required matching prefix |
+| `c`, `cc`, `ccc`, ... | Same code prefix | Optional matching prefix |
+| `C*` | Entire currency code | Required matching code |
+| `c*` | Entire currency code | Optional matching code |
+| `0` | Required digit, padding with zero | Numeric placeholder |
+| `#` | Optional digit | Numeric placeholder |
+| `.` | Decimal position | Selected decimal separator |
+| `,` | Grouping position | Selected group separator |
+| `+` | Always show sign | Match the applicable sign |
+| `-` | Show minus for negative amounts | Accept sign at that position |
+| `;` | Separate positive and negative patterns | Select the matching sign section |
+| `'text'` / `''` | Literal text / apostrophe | Exact literal text / apostrophe |
+
+`.` and `,` specify positions in the pattern, not the actual decimal and
+grouping characters. The locale (or currency without a locale) chooses those
+characters. Lowercase `s` and `c` still display the currency affix, but may
+omit that affix when parsing. If present, it must match.
+`Currencies().parse(...)` needs a complete code to identify the currency; use
+`Money.parse(..., currency: ...)` when the code may be absent.
+
+```dart
+final usd = Currency.fromIsoCode('USD');
+final price = Money.fromInt(123456, currency: usd);
+price.format(pattern: 's#,##0.00'); // $1,234.56
+Money.parse('1,234.56', currency: usd, pattern: 's#,##0.00'); // same amount
+price.format(pattern: "'Bob''s price: 'S#,##0.00"); // Bob's price: $1,234.56
+(-price).format(locale: MoneyLocale.enUS, accounting: true); // ($1,234.56)
+
+final credits = Currency.create('APP_CREDITS', 2, symbol: 'CR', isIso: false);
+final balance = Money.fromInt(123, currency: credits);
+balance.format(pattern: 'CCC 0.00'); // APP 1.23
+balance.format(pattern: 'C* 0.00'); // APP_CREDITS 1.23
+```
+
+**Direction marks**
+
+| Dart escape | Marker |
+| --- | --- |
+| `\u200E` | Left-to-right mark (LRM) |
+| `\u200F` | Right-to-left mark (RLM) |
+| `\u061C` | Arabic letter mark (ALM) |
+
+These invisible characters help the text renderer place symbols and signs.
+They do not reverse digits. The locale supplies expected marks; insert them
+explicitly only in a custom pattern. Expected marks may be omitted when
+parsing, but invalid internal direction controls are rejected. See the
+[right-to-left guide](doc/right-to-left-formatting.md).
 
 ### 7.x / legacy no-locale API
 

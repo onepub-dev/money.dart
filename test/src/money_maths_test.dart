@@ -92,7 +92,7 @@ void main() {
 
     test('Multiply by double', () {
       final kr = Currency.create('KR', 0);
-      final amount = Money.parse('100', currency: kr, pattern: 'S0');
+      final amount = Money.parse('100', currency: kr, pattern: 's0');
       final halfish = amount * 0.4;
       expect(halfish, equals(Money.fromInt(40, currency: kr)));
     });

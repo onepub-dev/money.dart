@@ -49,7 +49,7 @@ void main() {
     for (final def in defs) {
       final currency = Currencies().find(def.code)!;
       expect(currency.decimalDigits, def.decimalDigits, reason: def.code);
-      expect(currency.pattern, def.pattern ?? 'S#,##0.00', reason: def.code);
+      expect(currency.pattern, def.pattern ?? 's#,##0.00', reason: def.code);
       expect(
         currency.groupSeparator,
         def.groupSeparator ?? ',',
@@ -110,6 +110,7 @@ void main() {
     ], cldr);
     expect(resolved.first['symbol'], 'د.ك.\u200f');
     expect(resolved.last['symbol'], 'د.ك');
+    expect(resolved.first['pattern'], '#,##0.000s');
     expect(resolved.last['pattern'], '#,##0.000S');
   });
 
