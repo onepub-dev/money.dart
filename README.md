@@ -507,8 +507,8 @@ void main() {
   constructors with a typed `currency:` argument.
 - Replace positional `Money.format(pattern)` with named `pattern:`; update
   `copyWith` and both forms of `isInCurrency`.
-- Use `Currency.tryFromIsoCode` at nullable input boundaries, and opt into a
-  presentation locale explicitly.
+- Use `Money.tryParseFromIsoCode` for nullable parsing from external text
+  and currency codes; opt into a presentation locale explicitly.
 - Existing currency patterns in non-localized calls and the Money JSON wire
   format remain unchanged.
 

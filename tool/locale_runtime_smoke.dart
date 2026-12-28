@@ -73,6 +73,18 @@ void main(List<String> args) {
     throw StateError('System presentation context failed.');
   }
   checks++;
+  // Exercise external string-code parsing on all runtime targets.
+  final external = Money.tryParseFromIsoCode(
+    sample.format(locale: system),
+    isoCode: sample.currency.isoCode,
+    locale: system,
+  );
+  if (external != sample ||
+      Money.tryParseFromIsoCode('1', isoCode: 'UNREGISTERED_SMOKE_CODE') !=
+          null) {
+    throw StateError('External currency-code parsing failed.');
+  }
+  checks++;
   // Report the count after all assertions have completed.
   // ignore: avoid_print
   print('$checks exact locale round trips passed');

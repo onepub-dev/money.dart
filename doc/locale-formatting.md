@@ -33,7 +33,7 @@ The `Money.*WithCurrency` constructors are removed.
 | `Money.fromDecimalWithCurrency(decimal, usd)` | `Money.fromDecimal(decimal, currency: usd)` |
 | `Money.parse(text, isoCode: code)` | `Money.parse(text, currency: usd)` |
 | `Money.parseWithCurrency(text, usd)` | `Money.parse(text, currency: usd)` |
-| `Money.tryParse(text, isoCode: code)` | `Money.tryParse(text, currency: usd)` |
+| `Money.tryParse(text, isoCode: code)` | `Money.tryParseFromIsoCode(text, isoCode: code)` |
 | `usd.parse(text, pattern: pattern)` | Unchanged |
 
 `fromNum` takes major units; `fromInt` and `fromBigInt` take minor units.
@@ -43,14 +43,14 @@ The `Money.*WithCurrency` constructors are removed.
 ### Unknown currency codes
 
 `Currency.fromIsoCode(code)` throws `UnknownCurrencyException` when the
-code is unregistered. To preserve the old nullable `tryParse` behaviour:
+code is unregistered. For external text and currency-code input, use:
 
 ```dart
-Money? parseFromInput(String text, String code) {
-  final currency = Currency.tryFromIsoCode(code);
-  return currency == null ? null : Money.tryParse(text, currency: currency);
-}
+final amount = Money.tryParseFromIsoCode(text, isoCode: code);
 ```
+
+It returns null for an unknown code or invalid amount. If you already have a
+typed currency, use `Money.tryParse(text, currency: usd)`.
 
 ### Formatting, cloning and comparison
 

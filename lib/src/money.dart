@@ -303,6 +303,32 @@ class Money implements Comparable<Money> {
     }
   }
 
+  /// Parses external text and a registered currency code, returning null
+  /// for an unknown code or invalid monetary input.
+  ///
+  /// Use [tryParse] when you already have a typed [Currency].
+  static Money? tryParseFromIsoCode(
+    String monetaryAmount, {
+    required String isoCode,
+    MoneyLocale? locale,
+    String? pattern,
+    int? decimalDigits,
+    bool accounting = false,
+  }) {
+    final currency = Currency.tryFromIsoCode(isoCode);
+    if (currency == null) {
+      return null;
+    }
+    return tryParse(
+      monetaryAmount,
+      currency: currency,
+      locale: locale,
+      pattern: pattern,
+      decimalDigits: decimalDigits,
+      accounting: accounting,
+    );
+  }
+
   ///
   /// Provides a simple means of formating a [Money] instance as a string.
   ///
