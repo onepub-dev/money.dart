@@ -154,6 +154,8 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
 For parsing external financial input, use its explicitly known locale
 instead of silently applying a display fallback.
 
+For Arabic and Hebrew text, see [right-to-left formatting and parsing](right-to-left-formatting.md).
+
 ### Accounting format
 
 Accounting format changes how negative amounts are displayed. For example,
