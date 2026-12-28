@@ -139,9 +139,16 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
   and sign placement.
 - Use `format(pattern: ...)` to override a display pattern. The stored
   precision remains unchanged.
-- Localized parsing strictly validates digits, grouping, decimal separators
-  and currency affixes. It accepts ungrouped input, but rejects malformed
-  grouping and excess fractional precision rather than guessing.
+- Localized parsing validates digits, grouping, decimal separators and
+  currency affixes. It accepts ungrouped input, but rejects malformed
+  grouping and excess fractional precision.
+- Ordinary, nonbreaking and narrow nonbreaking spaces are interchangeable
+  where the selected locale expects currency spacing or a valid group
+  separator. At sign positions, either minus character (`-` or `−`) is
+  accepted. Expected direction marks may be omitted; arbitrary controls
+  and changes inside currency symbols or numeric tokens are rejected.
+- A bare amount without a currency symbol requires a matching explicit
+  pattern, such as `#,##0.##`.
 - A pattern such as `S#,##0.00` shows the currency symbol, grouped whole
   digits and two decimal places. The locale determines the actual digits
   and separators. Patterns that group digits after the decimal

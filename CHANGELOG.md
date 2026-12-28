@@ -1,3 +1,7 @@
+# Unreleased
+
+- Accept ordinary and nonbreaking spaces at expected currency or grouping boundaries, either minus character at sign positions, and omission of expected bidi marks in localized input. Keep formatting, strict grouping, currency identity and precision unchanged. Thanks to @Vermasaiyam for the review in #98.
+
 # 8.0.0-rc.1
 
 - Introduce generated, typed MoneyLocale constants and explicitly localized formatting and strict parsing using pinned CLDR 48. Keep currency identity, exact Fixed/BigInt ledger values and JSON unchanged.
