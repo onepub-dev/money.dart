@@ -21,7 +21,7 @@ predictability are essential — no floating-point rounding surprises.
 - Fixed-precision storage for accurate financial math  
 - Multi-currency support, including custom currencies  
 - Safe arithmetic using the [`Fixed`](https://pub.dev/packages/fixed) decimal type  
-- Typed CLDR locale formatting and strict localized parsing (see [locale guide](doc/locale-formatting.md))
+- Typed locale formatting and strict localized parsing (see [locale guide](doc/locale-formatting.md))
 - Simple parsing and formatting via a clear pattern syntax  
 - Common currencies generated from ISO data  
 - Configurable symbols, separators, and decimal digits  
@@ -343,13 +343,10 @@ When formatting, these are replaced by the currency’s actual separators.
 
 ### Upgrading to Money2 8
 
-Pass a typed currency to monetary constructors and parse methods with the
-`currency:` parameter, and use named `pattern:` in `Money.format`.
-Select a presentation locale explicitly when you need locale-specific display
-or input; it does not change currency identity or ledger precision.
+Use named `currency:` and `pattern:` arguments. Specify `locale:` only when
+you want localized formatting or parsing.
 
-See the [complete Money2 8 migration guide](doc/locale-formatting.md#breaking-call-migration)
-and [locale formatting guide](doc/locale-formatting.md).
+See the [Money2 8 migration guide](doc/locale-formatting.md#breaking-call-migration).
 
 ### Upgrading to Money2 7
 
