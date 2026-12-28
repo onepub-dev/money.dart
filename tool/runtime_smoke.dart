@@ -1,9 +1,15 @@
 import 'package:money2/money2.dart';
 
+import 'regression/cldr_alias_cases.dart';
 import 'regression/core_compatibility.dart' as core;
 
 void main() {
   core.main();
+  for (final (code, input, units) in cldrAliasFixtures) {
+    _check(
+        Currencies().find(code)!.parse(input).minorUnits == BigInt.from(units),
+        'CLDR alias $code');
+  }
   final usd = CommonCurrencies().usd;
   final units = BigInt.parse('123456789012345678901234567891');
   final amount = Money.fromBigIntWithCurrency(units, usd);

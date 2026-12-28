@@ -1,0 +1,229 @@
+{
+  "activeRegions": {
+    "AED": [
+      "AE"
+    ],
+    "AFN": [
+      "AF"
+    ],
+    "AUD": [
+      "CC"
+    ],
+    "BHD": [
+      "BH"
+    ],
+    "DZD": [
+      "DZ"
+    ],
+    "EGP": [
+      "EG"
+    ],
+    "ILS": [
+      "PS"
+    ],
+    "IQD": [
+      "IQ"
+    ],
+    "IRR": [
+      "IR"
+    ],
+    "JOD": [
+      "JO",
+      "PS"
+    ],
+    "KMF": [
+      "KM"
+    ],
+    "KWD": [
+      "KW"
+    ],
+    "LBP": [
+      "LB"
+    ],
+    "LYD": [
+      "LY"
+    ],
+    "MAD": [
+      "EH",
+      "MA"
+    ],
+    "MRU": [
+      "MR"
+    ],
+    "OMR": [
+      "OM"
+    ],
+    "PKR": [
+      "PK"
+    ],
+    "QAR": [
+      "QA"
+    ],
+    "SAR": [
+      "SA"
+    ],
+    "SDG": [
+      "SD"
+    ],
+    "SSP": [
+      "SS"
+    ],
+    "SYP": [
+      "SY"
+    ],
+    "TND": [
+      "TN"
+    ],
+    "XAF": [
+      "TD"
+    ],
+    "YER": [
+      "YE"
+    ]
+  },
+  "availableLocales": [
+    "ar",
+    "ar-AE",
+    "ar-BH",
+    "ar-DZ",
+    "ar-EG",
+    "ar-EH",
+    "ar-IQ",
+    "ar-JO",
+    "ar-KM",
+    "ar-KW",
+    "ar-LB",
+    "ar-LY",
+    "ar-MA",
+    "ar-MR",
+    "ar-OM",
+    "ar-PS",
+    "ar-QA",
+    "ar-SA",
+    "ar-SD",
+    "ar-SS",
+    "ar-SY",
+    "ar-TD",
+    "ar-TN",
+    "ar-YE",
+    "fa",
+    "fa-AF",
+    "ms",
+    "ur"
+  ],
+  "likelySubtags": {
+    "ar": "ar-Arab-EG",
+    "fa": "fa-Arab-IR",
+    "ms": "ms-Latn-MY",
+    "und-AE": "ar-Arab-AE",
+    "und-AF": "fa-Arab-AF",
+    "und-BH": "ar-Arab-BH",
+    "und-CC": "ms-Arab-CC",
+    "und-DZ": "ar-Arab-DZ",
+    "und-EG": "ar-Arab-EG",
+    "und-EH": "ar-Arab-EH",
+    "und-IQ": "ar-Arab-IQ",
+    "und-IR": "fa-Arab-IR",
+    "und-JO": "ar-Arab-JO",
+    "und-KM": "ar-Arab-KM",
+    "und-KW": "ar-Arab-KW",
+    "und-LB": "ar-Arab-LB",
+    "und-LY": "ar-Arab-LY",
+    "und-MA": "ar-Arab-MA",
+    "und-MR": "ar-Arab-MR",
+    "und-OM": "ar-Arab-OM",
+    "und-PK": "ur-Arab-PK",
+    "und-PS": "ar-Arab-PS",
+    "und-QA": "ar-Arab-QA",
+    "und-SA": "ar-Arab-SA",
+    "und-SD": "ar-Arab-SD",
+    "und-SS": "ar-Arab-SS",
+    "und-SY": "ar-Arab-SY",
+    "und-TD": "ar-Arab-TD",
+    "und-TN": "ar-Arab-TN",
+    "und-YE": "ar-Arab-YE",
+    "ur": "ur-Arab-PK"
+  },
+  "localeSymbols": {
+    "ar-AE": {
+      "AED": "د.إ.‏"
+    },
+    "ar-BH": {
+      "BHD": "د.ب.‏"
+    },
+    "ar-DZ": {
+      "DZD": "د.ج.‏"
+    },
+    "ar-EG": {
+      "EGP": "ج.م.‏"
+    },
+    "ar-EH": {
+      "MAD": "د.م.‏"
+    },
+    "ar-IQ": {
+      "IQD": "د.ع.‏"
+    },
+    "ar-JO": {
+      "JOD": "د.أ.‏"
+    },
+    "ar-KM": {
+      "KMF": "CF"
+    },
+    "ar-KW": {
+      "KWD": "د.ك.‏"
+    },
+    "ar-LB": {
+      "LBP": "ل.ل.‏"
+    },
+    "ar-LY": {
+      "LYD": "د.ل.‏"
+    },
+    "ar-MA": {
+      "MAD": "د.م.‏"
+    },
+    "ar-MR": {
+      "MRU": "أ.م."
+    },
+    "ar-OM": {
+      "OMR": "ر.ع.‏"
+    },
+    "ar-PS": {
+      "ILS": "₪",
+      "JOD": "د.أ.‏"
+    },
+    "ar-QA": {
+      "QAR": "ر.ق.‏"
+    },
+    "ar-SA": {
+      "SAR": "ر.س.‏"
+    },
+    "ar-SD": {
+      "SDG": "ج.س."
+    },
+    "ar-SS": {
+      "SSP": "£"
+    },
+    "ar-SY": {
+      "SYP": "ل.س.‏"
+    },
+    "ar-TD": {
+      "XAF": "FCFA"
+    },
+    "ar-TN": {
+      "TND": "د.ت.‏"
+    },
+    "ar-YE": {
+      "YER": "ر.ي.‏"
+    },
+    "fa": {
+      "IRR": "ریال"
+    },
+    "fa-AF": {
+      "AFN": "؋"
+    },
+    "ur": {
+      "PKR": "Rs"
+    }
+  },
+  "source": "unicode-org/cldr-json tag 48.0.0, cldr-core supplemental/currencyData.json, likelySubtags.json, availableLocales.json and cldr-numbers-full/main/<locale>/currencies.json; extracted standard symbols only"
+}

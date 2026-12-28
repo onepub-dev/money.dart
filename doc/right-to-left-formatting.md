@@ -78,9 +78,18 @@ assert(Money.parse('\u061C-\u200F١٬٠٥٠٫٥٠\u00A0ر.س.\u200F', isoCode: '
 ```
 
 Known CLDR symbol variants are recognized only for their corresponding
-currency and existing symbol: AED, EGP, IRR, LBP, MRU, QAR, SAR, SDG, SYP
-and YER. A symbol must still match at the pattern's symbol position. Unknown
-symbols and other currency symbols are not accepted.
+currency and existing symbol: AED, BHD, DZD, EGP, IQD, IRR, JOD, KWD, LBP,
+LYD, MRU, QAR, SAR, SDG, SYP, TND and YER. A symbol must still match at
+the pattern's symbol position. Unknown symbols and other currency symbols
+are not accepted.
+
+The alias catalogue is generated from pinned CLDR currency-symbol files
+for current tender territories with Arabic-script default locales. Only
+Arabic-letter abbreviations are added; existing aliases remain accepted for
+compatibility. New aliases do not change currency metadata or formatting
+output. Regenerate using
+`dart run tool/update_currencies.dart --aliases-only` (add `--cached-cldr`
+to use downloaded CLDR files without network access).
 
 This is input compatibility, not automatic locale selection. Formatting
 still uses Western digits by default and the currency's existing pattern.

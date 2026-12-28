@@ -6,15 +6,22 @@ import 'package:dcli/dcli.dart';
 class CldrData {
   final Map<String, String> currencyToRegion;
   final Map<String, String> likelySubtags;
+  final Map<String, List<String>> activeCurrencyRegions;
+  final Set<String> availableLocales;
+  final bool cachedOnly;
   final String numbersBaseUrl;
   final Directory cacheDir;
   final Map<String, LocaleNumbers> _numbersCache = {};
+  final Map<String, Map<String, String>> _symbolCache = {};
 
   CldrData({
     required this.currencyToRegion,
     required this.likelySubtags,
     required this.numbersBaseUrl,
     required this.cacheDir,
+    this.activeCurrencyRegions = const {},
+    this.availableLocales = const {},
+    this.cachedOnly = false,
   });
 
   String? localeForCurrency(String code) {
@@ -36,6 +43,51 @@ class CldrData {
     return null;
   }
 
+  /// Only current tender territories with an Arabic-script likely locale.
+  /// A base locale is accepted only when CLDR's available-locale manifest
+  /// lacks the regional document and likelySubtags identifies the exact
+  /// same language, script and region as that base locale's default.
+  List<String> aliasLocalesForCurrency(String code) {
+    final result = <String>{};
+    for (final region in activeCurrencyRegions[code] ?? const <String>[]) {
+      final likely = likelySubtags['und-$region'];
+      if (likely == null || !likely.contains('-Arab-')) {
+        continue;
+      }
+      final locale = _normalizeLocale(likely);
+      final language = likely.split('-').first;
+      if (availableLocales.contains(locale)) {
+        result.add(locale);
+      } else if (availableLocales.contains(language) &&
+          likelySubtags[language] == likely) {
+        result.add(language);
+      }
+    }
+    return result.toList()..sort();
+  }
+
+  Future<Map<String, String>?> symbolsForLocale(String locale) async {
+    final cached = _symbolCache[locale];
+    if (cached != null) {
+      return cached;
+    }
+    final path = '${cacheDir.path}/currencies-$locale.json';
+    if (!await _download('$numbersBaseUrl/$locale/currencies.json', path,
+        cachedOnly: cachedOnly)) {
+      return null;
+    }
+    final json = _readJsonFile(path);
+    if (json == null) {
+      return null;
+    }
+    final symbols = LocaleNumbers.readSymbols(json, locale);
+    if (symbols == null) {
+      return null;
+    }
+    _symbolCache[locale] = symbols;
+    return symbols;
+  }
+
   Future<LocaleNumbers?> numbersForCurrency(String code) async {
     final locale = localeForCurrency(code) ?? 'en';
     final primary = await _loadNumbers(locale);
@@ -55,7 +107,7 @@ class CldrData {
 
     final path = '${cacheDir.path}/numbers-$locale.json';
     final url = '$numbersBaseUrl/$locale/numbers.json';
-    final downloaded = await _download(url, path);
+    final downloaded = await _download(url, path, cachedOnly: cachedOnly);
     if (!downloaded) {
       return null;
     }
@@ -70,7 +122,13 @@ class CldrData {
     }
 
     final decoded = jsonDecode(content) as Map<String, dynamic>;
-    final localeNumbers = LocaleNumbers.fromJson(decoded, locale);
+    // CLDR splits number patterns and currency symbols into separate files.
+    final currencySymbols = await symbolsForLocale(locale);
+    if (currencySymbols == null) {
+      return null;
+    }
+    final localeNumbers =
+        LocaleNumbers.fromJson(decoded, locale, currencySymbols);
     if (localeNumbers == null) {
       return null;
     }
@@ -110,7 +168,8 @@ class LocaleNumbers {
 
   String? symbolFor(String code) => symbols[code];
 
-  static LocaleNumbers? fromJson(Map<String, dynamic> json, String locale) {
+  static LocaleNumbers? fromJson(Map<String, dynamic> json, String locale,
+      Map<String, String> currencySymbols) {
     final main = json['main'] as Map<String, dynamic>?;
     if (main == null || main.isEmpty) {
       return null;
@@ -139,35 +198,41 @@ class LocaleNumbers {
       return null;
     }
 
-    final currencyMap = numbers['currencies'] as Map<String, dynamic>?;
-    final symbolMap = <String, String>{};
-    if (currencyMap != null) {
-      for (final entry in currencyMap.entries) {
-        final data = entry.value as Map<String, dynamic>?;
-        if (data == null) {
-          continue;
-        }
-        final symbol =
-            data['symbol'] as String? ?? data['symbol-alt-narrow'] as String?;
-        if (symbol != null && symbol.isNotEmpty) {
-          symbolMap[entry.key] = symbol;
-        }
-      }
-    }
-
     return LocaleNumbers(
       locale: locale,
       groupSeparator: groupSeparator,
       decimalSeparator: decimalSeparator,
       pattern: pattern,
-      symbols: symbolMap,
+      symbols: currencySymbols,
     );
+  }
+
+  /// Read the standard (not narrow) CLDR currency symbol from currencies.json.
+  static Map<String, String>? readSymbols(
+      Map<String, dynamic> json, String locale) {
+    final main = json['main'] as Map<String, dynamic>?;
+    final localeData = main?[locale] as Map<String, dynamic>?;
+    final numbers = localeData?['numbers'] as Map<String, dynamic>?;
+    final currencies = numbers?['currencies'] as Map<String, dynamic>?;
+    if (currencies == null) {
+      return null;
+    }
+    final symbols = <String, String>{};
+    for (final entry in currencies.entries) {
+      final data = entry.value as Map<String, dynamic>?;
+      final symbol = data?['symbol'] as String?;
+      if (symbol != null && symbol.isNotEmpty) {
+        symbols[entry.key] = symbol;
+      }
+    }
+    return symbols;
   }
 }
 
 Future<CldrData?> loadCldrData({
   required String baseUrl,
   required Directory cacheDir,
+  bool cachedOnly = false,
 }) async {
   if (!cacheDir.existsSync()) {
     cacheDir.createSync(recursive: true);
@@ -175,23 +240,32 @@ Future<CldrData?> loadCldrData({
 
   final currencyPath = '${cacheDir.path}/currencyData.json';
   final subtagsPath = '${cacheDir.path}/likelySubtags.json';
+  final localesPath = '${cacheDir.path}/availableLocales.json';
 
   final currencyOk = await _download(
     '$baseUrl/cldr-core/supplemental/currencyData.json',
     currencyPath,
+    cachedOnly: cachedOnly,
   );
   final subtagsOk = await _download(
     '$baseUrl/cldr-core/supplemental/likelySubtags.json',
     subtagsPath,
+    cachedOnly: cachedOnly,
+  );
+  final localesOk = await _download(
+    '$baseUrl/cldr-core/availableLocales.json',
+    localesPath,
+    cachedOnly: cachedOnly,
   );
 
-  if (!currencyOk || !subtagsOk) {
+  if (!currencyOk || !subtagsOk || !localesOk) {
     return null;
   }
 
   final currencyJson = _readJsonFile(currencyPath);
   final subtagsJson = _readJsonFile(subtagsPath);
-  if (currencyJson == null || subtagsJson == null) {
+  final localesJson = _readJsonFile(localesPath);
+  if (currencyJson == null || subtagsJson == null || localesJson == null) {
     return null;
   }
 
@@ -203,6 +277,12 @@ Future<CldrData?> loadCldrData({
     likelySubtags: likelySubtags,
     numbersBaseUrl: '$baseUrl/cldr-numbers-full/main',
     cacheDir: cacheDir,
+    activeCurrencyRegions: _activeCurrencyRegions(currencyJson),
+    availableLocales: ((localesJson['availableLocales']
+            as Map<String, dynamic>)['full'] as List<dynamic>)
+        .cast<String>()
+        .toSet(),
+    cachedOnly: cachedOnly,
   );
 }
 
@@ -235,6 +315,24 @@ Map<String, String> _currencyToRegion(Map<String, dynamic> json) {
   return map;
 }
 
+Map<String, List<String>> _activeCurrencyRegions(Map<String, dynamic> json) {
+  final map = <String, List<String>>{};
+  final supplemental = json['supplemental'] as Map<String, dynamic>;
+  final data = supplemental['currencyData'] as Map<String, dynamic>;
+  final regions = data['region'] as Map<String, dynamic>;
+  for (final region in regions.entries) {
+    for (final entry in region.value as List<dynamic>) {
+      for (final currency in (entry as Map<String, dynamic>).entries) {
+        final dates = currency.value as Map<String, dynamic>;
+        if (!dates.containsKey('_to') && dates['_tender'] != 'false') {
+          map.putIfAbsent(currency.key, () => []).add(region.key);
+        }
+      }
+    }
+  }
+  return map;
+}
+
 Map<String, String> _likelySubtags(Map<String, dynamic> json) {
   final supplemental = json['supplemental'] as Map<String, dynamic>?;
   final subtags = supplemental?['likelySubtags'] as Map<String, dynamic>?;
@@ -255,8 +353,12 @@ String _normalizeLocale(String locale) {
   return locale;
 }
 
-Future<bool> _download(String url, String path) async {
+Future<bool> _download(String url, String path,
+    {bool cachedOnly = false}) async {
   final file = File(path);
+  if (cachedOnly) {
+    return file.existsSync() && file.lengthSync() > 0;
+  }
   if (file.existsSync()) {
     file.deleteSync();
   }

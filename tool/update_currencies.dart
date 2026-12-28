@@ -6,6 +6,7 @@
 //
 // Usage:
 //   dart tool/update_currencies.dart
+//   dart tool/update_currencies.dart --aliases-only [--cached-cldr]
 //
 // This script preserves symbol/pattern/formatting fields from existing
 // currencies.yaml where possible, while updating ISO-sourced fields.
@@ -34,9 +35,27 @@ const _extrasYamlPath = 'tool/currencies_extras.yaml';
 const _cldrCachePath = 'tool/cldr-cache';
 const _dartOutPath = 'lib/src/common_currencies.g.dart';
 const _mdOutPath = 'common_currencies.md';
+const _aliasOutPath = 'lib/src/currency_aliases.g.dart';
 
 Future<void> main(List<String> args) async {
   final yamlPath = _argValue(args, '--out') ?? _defaultYamlPath;
+
+  final cachedOnly = args.contains('--cached-cldr');
+  final cldr = await loadCldrData(
+    baseUrl: _cldrBaseUrl,
+    cacheDir: Directory(_cldrCachePath),
+    cachedOnly: cachedOnly,
+  );
+  if (cldr == null) {
+    throw StateError(
+        'CLDR data unavailable; existing outputs were not changed.');
+  }
+  if (args.contains('--aliases-only')) {
+    final defs = readCurrencyYaml(yamlPath);
+    File(_aliasOutPath).writeAsStringSync(await generateAliasCode(defs, cldr));
+    print('Currency aliases written to $_aliasOutPath');
+    return;
+  }
 
   final downloaded = await downloadIsoXml(_isoUrl, _defaultXmlPath);
   final existing = readExistingYaml(yamlPath);
@@ -53,28 +72,24 @@ Future<void> main(List<String> args) async {
   }
 
   final merged = mergeCurrencies(existing, isoEntries, extras);
-  final cldr = await loadCldrData(
-    baseUrl: _cldrBaseUrl,
-    cacheDir: Directory(_cldrCachePath),
-  );
-  if (cldr == null) {
-    print('WARNING: Failed to load CLDR data.');
-  }
   final formatted = await applyCldrFormatting(merged, cldr);
   final changes = diffCurrencies(existing, formatted);
   final isoCount = isoEntries.map((entry) => entry.code).toSet().length;
   reportChanges(existing.length, isoCount, extras.length, changes);
 
   final yaml = writeYaml(formatted);
+  final defs = parseCurrencyYaml(yaml);
+  // Resolve every source and validate all generated outputs before replacing
+  // the checked-in catalogue; missing alias data must not erase aliases.
+  final aliases = await generateAliasCode(defs, cldr);
+  final code = generateCode(defs);
+  final md = generateMarkdown(defs);
+
   File(yamlPath).writeAsStringSync(yaml);
   print('Updated $yamlPath with ${formatted.length} currencies');
-
-  final defs = readCurrencyYaml(yamlPath);
-  final code = generateCode(defs);
+  File(_aliasOutPath).writeAsStringSync(aliases);
   File(_dartOutPath).writeAsStringSync(code);
   print('Dart code written to $_dartOutPath');
-
-  final md = generateMarkdown(defs);
   File(_mdOutPath).writeAsStringSync(md);
   print('Markdown written to $_mdOutPath');
 }
