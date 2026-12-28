@@ -29,8 +29,11 @@ unsupported locale is an error; `tryLookup` returns null. Use `resolve(tag)`
 only when the caller explicitly wants a fallback for a changing device
 locale. The generated constants avoid stringly-typed locale arguments in
 application business logic. A requested numbering system is a distinct
-presentation selection; unsupported systems must not silently be presented
-as if supported.
+presentation selection; use a typed generated `MoneyNumberingSystem` value,
+e.g. `MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn)`.
+Unsupported systems must not silently be presented as if supported.
+A BCP 47 string such as `ar-LB-u-nu-latn` is accepted only at the explicit
+lookup boundary.
 
 For a screen or application-wide default, construct and pass an immutable
 `MoneyFormatter(locale)`, e.g. through dependency injection or Flutter
@@ -111,7 +114,16 @@ numbering, plural currency names or arbitrary user-defined locale patterns
 are introduced here. Tests verify logical Unicode output, not visual
 rendering in every font or platform; native-language visual review remains
 appropriate. CLDR and ICU versions may differ; comparison fixtures distinguish
-the raw CLDR rule from ICU-specific behaviour.
+the raw CLDR rule from ICU-specific behaviour. The pinned raw CLDR fr-CH
+currency grouping uses a narrow nonbreaking space (USD `1 050.50 $US`),
+while Node ICU 78.3 outputs the apostrophe (`1'050.50 $US`); likewise
+the raw CLDR en-DE EUR-specific override yields `€1.050,50` but the tested
+ICU yields `€1,050.50`. The explicit locale engine follows the pinned
+CLDR data rather than claiming byte-for-byte reproduction of every ICU
+tailoring. Money2 preserves actual ledger precision: for example the
+ar-LB Latin-digit input `1.051` denotes 1,051 major LBP, not 1.05, even
+when the locale reference display has zero fractional digits and the
+Money2 ledger currency retains scale two.
 
 ## Why this API and not a runtime Intl dependency?
 

@@ -3481,34 +3481,40 @@ final class MoneyLocale {
       ? _localeId
       : '$_localeId-u-nu-$_numberingOverride';
 
+  String get _numberingSystemName => _numberingOverride ?? _data.defaultSystem;
+
   /// Effective CLDR numeric numbering system.
-  String get numberingSystem => _numberingOverride ?? _data.defaultSystem;
+  MoneyNumberingSystem get numberingSystem =>
+      MoneyNumberingSystem.values.byName(_numberingSystemName);
 
   /// Numbering systems with an authoritative profile in this locale.
-  Iterable<String> get numberingSystems => _data.systems.keys;
+  Iterable<MoneyNumberingSystem> get numberingSystems =>
+      _data.systems.keys.map(MoneyNumberingSystem.values.byName);
 
   /// The selected immutable numeric and pattern data.
-  MoneyLocaleProfile get profile => _profiles[_data.systems[numberingSystem]!];
+  MoneyLocaleProfile get profile =>
+      _profiles[_data.systems[_numberingSystemName]!];
 
-  /// Selects a CLDR numeric numbering system explicitly.
+  /// Selects a typed CLDR numeric numbering system explicitly.
   ///
-  /// Throws [ArgumentError] for unknown, algorithmic or unavailable systems.
-  MoneyLocale withNumberingSystem(String system) {
-    final normalized = system.toLowerCase();
-    if (!_data.systems.containsKey(normalized)) {
+  /// Throws [ArgumentError] if this locale has no currency profile for it.
+  /// At string-based integration boundaries use [lookup] with a BCP 47 tag.
+  MoneyLocale withNumberingSystem(MoneyNumberingSystem system) {
+    final name = system.name;
+    if (!_data.systems.containsKey(name)) {
       throw ArgumentError.value(
         system,
         'system',
         'No numeric currency profile for $_localeId',
       );
     }
-    if (normalized == numberingSystem) {
+    if (name == _numberingSystemName) {
       return this;
     }
     return MoneyLocale._(
       _localeId,
       _dataIndex,
-      normalized == _data.defaultSystem ? null : normalized,
+      name == _data.defaultSystem ? null : name,
     );
   }
 
@@ -3688,7 +3694,9 @@ final class MoneyLocale {
     if (!locale._data.systems.containsKey(system)) {
       return null;
     }
-    return locale.withNumberingSystem(system);
+    return locale.withNumberingSystem(
+      MoneyNumberingSystem.values.byName(system),
+    );
   }
 
   static (String, String?)? _parse(String tag) {
@@ -3727,10 +3735,10 @@ final class MoneyLocale {
   bool operator ==(Object other) =>
       other is MoneyLocale &&
       other._localeId == _localeId &&
-      other.numberingSystem == numberingSystem;
+      other._numberingSystemName == _numberingSystemName;
 
   @override
-  int get hashCode => Object.hash(_localeId, numberingSystem);
+  int get hashCode => Object.hash(_localeId, _numberingSystemName);
 
   @override
   String toString() => tag;

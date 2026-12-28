@@ -10,7 +10,10 @@ void main() {
     test('normalizes POSIX encoding suffixes and valid browser BCP 47', () {
       expect(_detect(() => 'en_AU.UTF-8'), MoneyLocale.enAU);
       expect(_detect(() => 'de_DE.iso8859-1'), MoneyLocale.deDE);
-      expect(_detect(() => 'ar-LB-u-nu-latn')?.numberingSystem, 'latn');
+      expect(
+        _detect(() => 'ar-LB-u-nu-latn')?.numberingSystem,
+        MoneyNumberingSystem.latn,
+      );
       expect(_detect(() => 'fr-FR'), MoneyLocale.frFR);
       expect(_detect(() => 'zh-TW'), MoneyLocale.zhHantTW);
     });

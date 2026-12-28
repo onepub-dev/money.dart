@@ -22,7 +22,7 @@ void main() {
     _check(MoneyLocale.system(fallback: MoneyLocale.frFR), MoneyLocale.frFR);
     _check(
       MoneyLocale.trySystem(),
-      MoneyLocale.arLB.withNumberingSystem('latn'),
+      MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn),
     );
   } else {
     // Expected native value chosen explicitly by the shell harness's LANG.

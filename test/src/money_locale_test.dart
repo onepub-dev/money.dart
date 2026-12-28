@@ -11,6 +11,7 @@ void main() {
         expect(locales, hasLength(1121));
         expect(locales.map((l) => l.tag).toSet(), hasLength(1121));
         var systems = 0;
+        final distinctSystems = <MoneyNumberingSystem>{};
         for (final locale in locales) {
           expect(
             MoneyLocale.lookup(locale.tag.toUpperCase()),
@@ -20,6 +21,7 @@ void main() {
           expect(MoneyLocale.tryLookup(locale.tag), same(locale));
           expect(locale.numberingSystems, contains(locale.numberingSystem));
           for (final system in locale.numberingSystems) {
+            distinctSystems.add(system);
             final selected = locale.withNumberingSystem(system);
             final profile = selected.profile;
             systems++;
@@ -38,7 +40,8 @@ void main() {
             expect(MoneyLocale.lookup(selected.tag), selected);
           }
         }
-        expect(systems, greaterThan(1121));
+        expect(systems, 1330);
+        expect(distinctSystems, MoneyNumberingSystem.values.toSet());
       },
     );
 
@@ -93,7 +96,7 @@ void main() {
           );
         }
         expect(
-          () => MoneyLocale.enUS.withNumberingSystem('arab'),
+          () => MoneyLocale.enUS.withNumberingSystem(MoneyNumberingSystem.arab),
           throwsArgumentError,
         );
       },

@@ -136,6 +136,7 @@ void _generate(String root) {
   final symbolMaps = _Pool();
   final overrides = _Pool();
   final localeIndexes = <String, int>{};
+  final usedSystems = <String>{};
   final versionKeys = available.toList()..sort();
 
   // CLDR 48 currency-spacing data is uniform for monetary profiles. Reject
@@ -216,6 +217,7 @@ void _generate(String root) {
       ];
       final index = profiles.add('MoneyLocaleProfile._(${fields.join(', ')})');
       systems[system] = index.toString();
+      usedSystems.add(system);
     }
     if (!systems.containsKey(defaultSystem)) {
       throw StateError('Missing CLDR default currency profile: $locale');
@@ -438,7 +440,18 @@ void _generate(String root) {
     ..writeln('// Unicode CLDR $_version; see CLDR-LICENSE.')
     ..writeln('// Tender currency reference date: $_referenceDate.')
     ..writeln("part of 'money_locale.dart';")
+    ..writeln()
+    ..writeln('/// CLDR numeric systems with currency profiles in Money2.')
+    ..writeln('enum MoneyNumberingSystem {');
+  for (final system in usedSystems.toList()..sort()) {
+    output
+      ..writeln('  /// CLDR numeric numbering system $system.')
+      ..writeln('  $system,');
+  }
+  output
+    ..writeln('}')
     ..writeln();
+
   void pool(String type, String name, _Pool pool) {
     output
       ..writeln('const $name = <$type>[')

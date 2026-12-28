@@ -100,7 +100,9 @@ void main() {
     });
 
     test('Lebanon Latin-number separators have exact meaning', () {
-      final locale = MoneyLocale.arLB.withNumberingSystem('latn');
+      final locale = MoneyLocale.arLB.withNumberingSystem(
+        MoneyNumberingSystem.latn,
+      );
       const source = '\u200f1.051\u00a0ل.ل.\u200f';
       // ICU's LBP display scale is zero. Money2's built-in ledger scale is
       // independently two, so default parsing pads two zero minor digits.
@@ -155,7 +157,7 @@ void main() {
       for (final (locale, currency, units, output, scale) in [
         (MoneyLocale.esES, _currencies.usd, 1050050, r'10.500,50 US$', 2),
         (
-          MoneyLocale.arLB.withNumberingSystem('latn'),
+          MoneyLocale.arLB.withNumberingSystem(MoneyNumberingSystem.latn),
           _currencies.kwd,
           -1051123,
           '\u200f\u200e-1.051,123\u00a0د.ك.\u200f',
@@ -171,6 +173,11 @@ void main() {
         (MoneyLocale.bnBD, _currencies.bdt, 105050, '১,০৫০.৫০৳', 2),
         (MoneyLocale.myMM, _currencies.mmk, 105050, '၁,၀၅၀.၅၀ K', 2),
         (MoneyLocale.enAT, _currencies.euro, 105050, '€ 1.050,50', 2),
+        (MoneyLocale.jaJP, _currencies.jpy, -1050, '-￥1,050', 0),
+        (MoneyLocale.zhHansCN, _currencies.cny, 105050, '¥1,050.50', 2),
+        (MoneyLocale.koKR, _currencies.krw, -1050, '-₩1,050', 0),
+        (MoneyLocale.thTH, _currencies.thb, 105050, '฿1,050.50', 2),
+        (MoneyLocale.ruRU, _currencies.rub, -105050, '-1 050,50 ₽', 2),
       ]) {
         expect(
           formatLocalizedMoney(_money(currency, units, scale: scale), locale),
@@ -431,8 +438,12 @@ void main() {
           );
         }
         expect(localeCodecCacheSize, 2);
-        final arab = MoneyLocale.arLB.withNumberingSystem('arab');
-        final latn = MoneyLocale.arLB.withNumberingSystem('latn');
+        final arab = MoneyLocale.arLB.withNumberingSystem(
+          MoneyNumberingSystem.arab,
+        );
+        final latn = MoneyLocale.arLB.withNumberingSystem(
+          MoneyNumberingSystem.latn,
+        );
         final am = _money(_currencies.lbp, -105050);
         final ar = formatLocalizedMoney(am, arab);
         final la = formatLocalizedMoney(am, latn);

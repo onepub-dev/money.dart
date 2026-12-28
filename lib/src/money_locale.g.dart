@@ -5,6 +5,90 @@
 // Tender currency reference date: 2026-12-28.
 part of 'money_locale.dart';
 
+/// CLDR numeric systems with currency profiles in Money2.
+enum MoneyNumberingSystem {
+  /// CLDR numeric numbering system adlm.
+  adlm,
+
+  /// CLDR numeric numbering system arab.
+  arab,
+
+  /// CLDR numeric numbering system arabext.
+  arabext,
+
+  /// CLDR numeric numbering system beng.
+  beng,
+
+  /// CLDR numeric numbering system cakm.
+  cakm,
+
+  /// CLDR numeric numbering system deva.
+  deva,
+
+  /// CLDR numeric numbering system gujr.
+  gujr,
+
+  /// CLDR numeric numbering system guru.
+  guru,
+
+  /// CLDR numeric numbering system hanidec.
+  hanidec,
+
+  /// CLDR numeric numbering system hmnp.
+  hmnp,
+
+  /// CLDR numeric numbering system java.
+  java,
+
+  /// CLDR numeric numbering system khmr.
+  khmr,
+
+  /// CLDR numeric numbering system knda.
+  knda,
+
+  /// CLDR numeric numbering system laoo.
+  laoo,
+
+  /// CLDR numeric numbering system latn.
+  latn,
+
+  /// CLDR numeric numbering system mlym.
+  mlym,
+
+  /// CLDR numeric numbering system mong.
+  mong,
+
+  /// CLDR numeric numbering system mtei.
+  mtei,
+
+  /// CLDR numeric numbering system mymr.
+  mymr,
+
+  /// CLDR numeric numbering system nkoo.
+  nkoo,
+
+  /// CLDR numeric numbering system olck.
+  olck,
+
+  /// CLDR numeric numbering system orya.
+  orya,
+
+  /// CLDR numeric numbering system tamldec.
+  tamldec,
+
+  /// CLDR numeric numbering system telu.
+  telu,
+
+  /// CLDR numeric numbering system thai.
+  thai,
+
+  /// CLDR numeric numbering system tibt.
+  tibt,
+
+  /// CLDR numeric numbering system vaii.
+  vaii,
+}
+
 const _profiles = <MoneyLocaleProfile>[
   MoneyLocaleProfile._(
     ".",
