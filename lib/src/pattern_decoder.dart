@@ -37,7 +37,7 @@ class PatternDecoder implements MoneyDecoder<String> {
       // Keep the existing parser first, including custom symbols and patterns.
       return _decodePatterns(monetaryValue, patterns);
     } on MoneyParseException {
-      if (!hasLocalizedInput(monetaryValue, currencySymbolAlias(currency))) {
+      if (!hasLocalizedInput(monetaryValue, currency)) {
         rethrow;
       }
       return _decodePatterns(
@@ -120,9 +120,29 @@ class PatternDecoder implements MoneyDecoder<String> {
       currency.groupSeparator,
       decimalSeparator,
     );
-    final alias = localized ? currencySymbolAlias(currency) : null;
-    final symbols = [currency.symbol, if (alias != null) alias]
-      ..sort((a, b) => b.length.compareTo(a.length));
+    final symbols = [
+      currency.symbol,
+      if (localized) ...currencySymbolAliases(currency, monetaryValue),
+    ]..sort((a, b) => b.length.compareTo(a.length));
+
+    // For new aliases, verify each match at its original position. Legacy
+    // whitespace handling remains unchanged, even for repeated S tokens.
+    List<int>? originalPositions;
+    bool matchesSymbol(String symbol) {
+      if (!valueQueue.startsWith(symbol)) {
+        return false;
+      }
+      if (symbol == currency.symbol ||
+          compressedMonetaryValue.length == monetaryValue.length ||
+          !isGeneratedCurrencyAlias(currency, symbol)) {
+        return true;
+      }
+      originalPositions ??= _nonWhitespacePositions(monetaryValue);
+      return monetaryValue.startsWith(
+        symbol,
+        originalPositions![valueQueue.index],
+      );
+    }
 
     bool isMinus(String char) =>
         char == '-' || (localized && char == unicodeMinus);
@@ -160,7 +180,7 @@ class PatternDecoder implements MoneyDecoder<String> {
       switch (token) {
         case 'S':
           for (final symbol in symbols) {
-            if (valueQueue.startsWith(symbol)) {
+            if (matchesSymbol(symbol)) {
               valueQueue.takeN(symbol.length);
               break;
             }
@@ -448,6 +468,21 @@ class PatternDecoder implements MoneyDecoder<String> {
   String compressWhitespace(String value) {
     final regEx = RegExp(r'\s+');
     return value.replaceAll(regEx, '');
+  }
+
+  List<int> _nonWhitespacePositions(String value) {
+    final positions = <int>[];
+    var index = 0;
+    for (final whitespace in RegExp(r'\s+').allMatches(value)) {
+      while (index < whitespace.start) {
+        positions.add(index++);
+      }
+      index = whitespace.end;
+    }
+    while (index < value.length) {
+      positions.add(index++);
+    }
+    return positions;
   }
 
   bool isIsoCode(String value) {

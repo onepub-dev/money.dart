@@ -2,6 +2,7 @@
 // selection: these are unambiguous character mappings, not a locale resolver.
 
 import 'currency.dart';
+import 'currency_aliases.g.dart';
 import 'exceptions.dart';
 
 const directionMarks = '\u200e\u200f\u061c';
@@ -19,30 +20,34 @@ final _nativeWhitespace = RegExp(
   r'[\u0660-\u066c\u06f0-\u06f9]\s+[\u0660-\u066c\u06f0-\u06f9]',
 );
 
-// Alternate symbols verified against Intl.NumberFormat (ICU 78 / CLDR 48).
-// Only apply aliases to the matching existing symbol and ISO code; custom
-// currencies with different symbols must not acquire unexpected aliases.
-const _symbolAliases = <String, (String, String)>{
-  'AED': ('د.إ', 'د.إ.'),
-  'EGP': ('£', 'ج.م.'),
-  'IRR': ('﷼', 'ریال'),
-  'LBP': ('ل.ل', 'ل.ل.'),
-  'MRU': ('UM', 'أ.م.'),
-  'QAR': ('ر.ق', 'ر.ق.'),
-  'SAR': ('ر.س', 'ر.س.'),
-  'SDG': ('£', 'ج.س.'),
-  'SYP': ('£', 'ل.س.'),
-  'YER': ('﷼', 'ر.ي.'),
-};
-
-String? currencySymbolAlias(Currency currency) {
-  final alias = _symbolAliases[currency.isoCode];
-  return alias != null && alias.$1 == currency.symbol ? alias.$2 : null;
+// Match both ISO code and the existing catalogue symbol. Legacy aliases
+// retain their existing acceptance; new CLDR aliases must be present as
+// exact tokens before the decoder's existing whitespace compression.
+List<String> currencySymbolAliases(Currency currency, String value) {
+  final entry = currencyAliases[currency.isoCode];
+  if (entry == null || entry.$1 != currency.symbol) {
+    return const [];
+  }
+  if (!currency.isIso || currency.isDeprecated || entry.$3.isEmpty) {
+    return entry.$2;
+  }
+  if (entry.$2.isEmpty && entry.$3.length == 1) {
+    return value.contains(entry.$3.single) ? entry.$3 : entry.$2;
+  }
+  return [
+    ...entry.$2,
+    for (final alias in entry.$3)
+      if (value.contains(alias)) alias,
+  ];
 }
 
-bool hasLocalizedInput(String value, String? alias) =>
+/// Whether an alias is newly generated rather than retained for compatibility.
+bool isGeneratedCurrencyAlias(Currency currency, String symbol) =>
+    currencyAliases[currency.isoCode]?.$3.contains(symbol) ?? false;
+
+bool hasLocalizedInput(String value, Currency currency) =>
     _localizedCharacters.hasMatch(value) ||
-    (alias != null && value.contains(alias));
+    currencySymbolAliases(currency, value).any(value.contains);
 
 /// Unwrap only balanced isolates that surround the entire amount. Preserve
 /// all other characters so the pattern decoder can check token boundaries.

@@ -1,6 +1,8 @@
 import 'package:money2/money2.dart';
 import 'package:test/test.dart';
 
+import '../../tool/regression/cldr_alias_cases.dart';
+
 void main() {
   final sar = CommonCurrencies().sar;
   final usd = CommonCurrencies().usd;
@@ -60,6 +62,43 @@ void main() {
         final currency = Currencies().find(entry.key)!;
         expectAmount(currency, '١٬٠٥٠٫٥٠ ${entry.value}', 105050);
         expectAmount(currency, '-١٬٠٥٠٫٥٠ ${entry.value}', -105050);
+      }
+    });
+
+    test('CLDR-generated aliases: real Intl 78 Latin and Arabic fixtures', () {
+      for (final (code, text, units) in cldrAliasFixtures) {
+        expectAmount(Currencies().find(code)!, text, units);
+      }
+    });
+
+    test('new aliases require an exact currency identity and token', () {
+      final kwd = CommonCurrencies().kwd;
+      expectAmount(kwd, '10.500 د.ك.', 10500);
+      expectAmount(kwd, '۱۰٫۵۰۰ د.ك.', 10500);
+      expectAmount(kwd, '-۱۰٫۵۰۰ د.ك.', -10500);
+      for (final text in [
+        '١٠٫٥٠٠ د. ك.',
+        '١٠٫٥٠٠ د.\u200fك.',
+        '١٠٫٥٠٠ د.ك..',
+        '١٠٫٥٠٠ د.ب.',
+        '١٠٫٥٠٠ د.ك. extra',
+      ]) {
+        expect(() => kwd.parse(text), throwsA(isA<MoneyParseException>()),
+            reason: text);
+      }
+      expectAmount(kwd, 'د.ك. ١٠٫٥٠٠ د.ك.', 10500, pattern: 'S#,##0.000S');
+      expect(
+        () => kwd.parse('د.ك. ١٠٫٥٠٠ د. ك.', pattern: 'S#,##0.000S'),
+        throwsA(isA<MoneyParseException>()),
+      );
+      for (final currency in [
+        CommonCurrencies().usd,
+        Currency.create('KWD', 3, symbol: 'custom'),
+        Currency.create('XAA', 3, symbol: kwd.symbol),
+        Currency.create('KWD', 3, symbol: kwd.symbol, isIso: false),
+      ]) {
+        expect(() => currency.parse('١٠٫٥٠٠ د.ك.', pattern: '#,##0.000 S'),
+            throwsA(isA<MoneyParseException>()));
       }
     });
 
