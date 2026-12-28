@@ -2,7 +2,7 @@
 
 - Introduce generated, typed MoneyLocale constants and explicitly localized formatting and strict parsing using pinned CLDR 48. Keep currency identity, exact Fixed/BigInt ledger values and JSON unchanged.
 - Consolidate constructors, parsing, copyWith and currency predicates around typed Currency arguments. Add Currency.fromIsoCode and tryFromIsoCode to resolve stored strings. Use named format(pattern: ..., locale: ...) parameters.
-- Add `Money.tryParseFromIsoCode` for external text and currency codes, returning null for unknown codes or invalid input.
+- Add `Money.tryParseFromIsoCode` for external text and currency codes, returning null for unknown codes or invalid input. Add `Money.isInCurrencyWithIsoCode` for comparisons against registered currency codes, returning false when unknown.
 - Add immutable MoneyFormatter presentation contexts with no mutable global locale. See the locale-formatting guide for migration examples and current limitations.
 - Declare Dart 3.9, already required transitively by Fixed 7.
 

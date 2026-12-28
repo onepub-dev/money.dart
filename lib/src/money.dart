@@ -498,6 +498,15 @@ class Money implements Comparable<Money> {
   /// Returns `true` if this money value is in the specified [currency].
   bool isInCurrency(Currency currency) => this.currency == currency;
 
+  /// Returns true if this money matches the registered currency for [isoCode].
+  ///
+  /// Unknown codes return false. Currency equality includes decimal digits
+  /// as well as the code; the amount's own decimal precision is irrelevant.
+  bool isInCurrencyWithIsoCode(String isoCode) {
+    final currency = Currency.tryFromIsoCode(isoCode);
+    return currency != null && isInCurrency(currency);
+  }
+
   /// Returns `true` if this money value is in same currency as [other].
   bool isInSameCurrencyAs(Money other) => isInCurrency(other.currency);
 

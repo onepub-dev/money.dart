@@ -80,6 +80,8 @@ void main(List<String> args) {
     locale: system,
   );
   if (external != sample ||
+      !sample.isInCurrencyWithIsoCode(sample.currency.isoCode) ||
+      sample.isInCurrencyWithIsoCode('UNREGISTERED_SMOKE_CODE') ||
       Money.tryParseFromIsoCode('1', isoCode: 'UNREGISTERED_SMOKE_CODE') !=
           null) {
     throw StateError('External currency-code parsing failed.');

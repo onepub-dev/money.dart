@@ -4,11 +4,6 @@ import 'package:decimal/decimal.dart';
 import 'package:money2/money2.dart';
 import 'package:test/test.dart';
 
-bool isInCurrencyCode(Money money, String code) {
-  final currency = Currency.tryFromIsoCode(code);
-  return currency != null && money.isInCurrency(currency);
-}
-
 void main() {
   test('7-to-8 constructor and nullable migration examples', () {
     final usd = Currency.fromIsoCode('USD');
@@ -27,8 +22,8 @@ void main() {
     expect(expected.copyWith(), expected);
     expect(expected.copyWith(currency: usd), expected);
     expect(expected.isInCurrency(usd), isTrue);
-    expect(isInCurrencyCode(expected, 'USD'), isTrue);
-    expect(isInCurrencyCode(expected, 'NOT_REGISTERED'), isFalse);
+    expect(expected.isInCurrencyWithIsoCode('USD'), isTrue);
+    expect(expected.isInCurrencyWithIsoCode('NOT_REGISTERED'), isFalse);
     expect(Money.tryParseFromIsoCode(r'$10.50', isoCode: 'USD'), expected);
     expect(
       Money.tryParseFromIsoCode(r'$10.50', isoCode: 'NOT_REGISTERED'),

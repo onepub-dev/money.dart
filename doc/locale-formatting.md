@@ -60,18 +60,12 @@ typed currency, use `Money.tryParse(text, currency: usd)`.
 | `money.format()` or `money.toString()` | Unchanged |
 | `money.copyWith(isoCode: code)` | `money.copyWith(currency: Currency.fromIsoCode(code))` |
 | `money.copyWith(isoCode: null)` | `money.copyWith()` |
-| `money.isInCurrency(code)` | `money.isInCurrency(Currency.fromIsoCode(code))` |
+| `money.isInCurrency(code)` | `money.isInCurrencyWithIsoCode(code)` |
 | `money.isInCurrencyWithCurrency(usd)` | `money.isInCurrency(usd)` |
 | `money.isInSameCurrencyAs(other)` | Unchanged |
 
-If an unknown string code should return false rather than throw:
-
-```dart
-bool isInCurrencyCode(Money money, String code) {
-  final currency = Currency.tryFromIsoCode(code);
-  return currency != null && money.isInCurrency(currency);
-}
-```
+`isInCurrencyWithIsoCode(code)` returns false for an unknown code and
+compares the registered currency, including its decimal precision.
 
 For a nullable cloning code, use
 `money.copyWith(currency: code == null ? null : Currency.fromIsoCode(code))`.

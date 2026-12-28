@@ -506,7 +506,7 @@ void main() {
 - Replace string `isoCode:` arguments and the former `Money.*WithCurrency`
   constructors with a typed `currency:` argument.
 - Replace positional `Money.format(pattern)` with named `pattern:`; update
-  `copyWith` and both forms of `isInCurrency`.
+  `copyWith` and use `isInCurrencyWithIsoCode` for string-code comparisons.
 - Use `Money.tryParseFromIsoCode` for nullable parsing from external text
   and currency codes; opt into a presentation locale explicitly.
 - Existing currency patterns in non-localized calls and the Money JSON wire

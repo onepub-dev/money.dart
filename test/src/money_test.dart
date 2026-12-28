@@ -108,10 +108,7 @@ void main() {
       expect(oneDollars.isInCurrency(Currency.fromIsoCode('USD')), isTrue);
       expect(oneDollars.isInCurrency(Currency.fromIsoCode('EUR')), isFalse);
 
-      // Unknown codes are resolved at the string-to-Currency boundary.
-      final unknown = Currency.tryFromIsoCode('TYPED_TEST_UNKNOWN');
-      expect(unknown, isNull);
-      expect(unknown != null && oneDollars.isInCurrency(unknown), isFalse);
+      expect(oneDollars.isInCurrencyWithIsoCode('TYPED_TEST_UNKNOWN'), isFalse);
     });
 
     test('predicate of currency match', () {
