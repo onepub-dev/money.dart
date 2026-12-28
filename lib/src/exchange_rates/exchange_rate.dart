@@ -46,24 +46,29 @@ class ExchangeRate {
   /// The [toDecimalDigits] for the [exchangeRate] should normally be quoted to
   /// a high precision such as 8 decimal places.
   ///
-  factory ExchangeRate.fromFixed(Fixed exchangeRate,
-          {required CurrencyIsoCode fromIsoCode,
-          required CurrencyIsoCode toIsoCode,
-          int? toDecimalDigits}) =>
-      ExchangeRate.fromFixedWithCurrency(exchangeRate,
-          fromCurrency: _findCurrency(fromIsoCode),
-          toCurrency: _findCurrency(toIsoCode),
-          toDecimalDigits: toDecimalDigits);
+  factory ExchangeRate.fromFixed(
+    Fixed exchangeRate, {
+    required CurrencyIsoCode fromIsoCode,
+    required CurrencyIsoCode toIsoCode,
+    int? toDecimalDigits,
+  }) => ExchangeRate.fromFixedWithCurrency(
+    exchangeRate,
+    fromCurrency: _findCurrency(fromIsoCode),
+    toCurrency: _findCurrency(toIsoCode),
+    toDecimalDigits: toDecimalDigits,
+  );
 
   /// Create an exchange rate from a [Fixed] decimal.
   ///
   /// If supplied the [toDecimalDigits] sets the decimalDigits of the
   /// resulting [Money] amount. If not
   /// supplied then the [toCurrency]'s decimalDigits is used.
-  ExchangeRate.fromFixedWithCurrency(this.exchangeRate,
-      {required this.fromCurrency,
-      required this.toCurrency,
-      this.toDecimalDigits}) {
+  ExchangeRate.fromFixedWithCurrency(
+    this.exchangeRate, {
+    required this.fromCurrency,
+    required this.toCurrency,
+    this.toDecimalDigits,
+  }) {
     checkDecimalDigits(exchangeRate.decimalDigits);
     _checkTargetPrecision();
   }
@@ -74,16 +79,19 @@ class ExchangeRate {
   /// The [toDecimalDigits] is the number of decimals of the resulting [Money]
   ///  amount. If not supplied the decimalDigits of the [toIsoCode]'s currency
   /// is used.
-  factory ExchangeRate.fromMinorUnits(int exchangeRateMinorUnits,
-          {required int decimalDigits,
-          required CurrencyIsoCode fromIsoCode,
-          required CurrencyIsoCode toIsoCode,
-          int? toDecimalDigits}) =>
-      ExchangeRate.fromMinorUnitsWithCurrency(exchangeRateMinorUnits,
-          decimalDigits: decimalDigits,
-          fromCurrency: _findCurrency(fromIsoCode),
-          toCurrency: _findCurrency(toIsoCode),
-          toDecimalDigits: toDecimalDigits);
+  factory ExchangeRate.fromMinorUnits(
+    int exchangeRateMinorUnits, {
+    required int decimalDigits,
+    required CurrencyIsoCode fromIsoCode,
+    required CurrencyIsoCode toIsoCode,
+    int? toDecimalDigits,
+  }) => ExchangeRate.fromMinorUnitsWithCurrency(
+    exchangeRateMinorUnits,
+    decimalDigits: decimalDigits,
+    fromCurrency: _findCurrency(fromIsoCode),
+    toCurrency: _findCurrency(toIsoCode),
+    toDecimalDigits: toDecimalDigits,
+  );
 
   /// Create an exchange rate from an integer holding minor units
   /// to the provided [decimalDigits].
@@ -94,13 +102,16 @@ class ExchangeRate {
   /// [toDecimalDigits] is the number of digits to store in the
   /// [toCurrency].  If not supplied, the decimalDigits of the [toCurrency]'s
   /// currency is used.
-  ExchangeRate.fromMinorUnitsWithCurrency(int exchangeRateMinorUnits,
-      {required int decimalDigits,
-      required this.fromCurrency,
-      required this.toCurrency,
-      this.toDecimalDigits})
-      : exchangeRate = Fixed.fromInt(exchangeRateMinorUnits,
-            decimalDigits: checkDecimalDigits(decimalDigits)) {
+  ExchangeRate.fromMinorUnitsWithCurrency(
+    int exchangeRateMinorUnits, {
+    required int decimalDigits,
+    required this.fromCurrency,
+    required this.toCurrency,
+    this.toDecimalDigits,
+  }) : exchangeRate = Fixed.fromInt(
+         exchangeRateMinorUnits,
+         decimalDigits: checkDecimalDigits(decimalDigits),
+       ) {
     _checkTargetPrecision();
   }
 
@@ -117,12 +128,13 @@ class ExchangeRate {
     required CurrencyIsoCode fromIsoCode,
     required CurrencyIsoCode toIsoCode,
     int? toDecimalDigits,
-  }) =>
-      ExchangeRate.fromNumWithCurrency(exchangeRate,
-          decimalDigits: decimalDigits,
-          fromCurrency: _findCurrency(fromIsoCode),
-          toCurrency: _findCurrency(toIsoCode),
-          toDecimalDigits: toDecimalDigits);
+  }) => ExchangeRate.fromNumWithCurrency(
+    exchangeRate,
+    decimalDigits: decimalDigits,
+    fromCurrency: _findCurrency(fromIsoCode),
+    toCurrency: _findCurrency(toIsoCode),
+    toDecimalDigits: toDecimalDigits,
+  );
 
   /// Creates an [ExchangeRate] instance from a JSON representation.
   ///
@@ -154,8 +166,10 @@ class ExchangeRate {
     this.toDecimalDigits,
   }) {
     _checkTargetPrecision();
-    exchangeRate = Fixed.fromNum(rateAsNum,
-        decimalDigits: checkDecimalDigits(decimalDigits));
+    exchangeRate = Fixed.fromNum(
+      rateAsNum,
+      decimalDigits: checkDecimalDigits(decimalDigits),
+    );
   }
 
   /// Create an exchange rate from an BigInt holding minor units
@@ -166,14 +180,17 @@ class ExchangeRate {
   /// The [decimalDigits] is the number of decimal Digits of the resulting
   ///   [Money] amount. If not supplied the decimalDigits of the [toIsoCode]'s
   ///  currency is used.
-  factory ExchangeRate.fromBigInt(BigInt exchangeRateMinorUnits,
-          {required int decimalDigits,
-          required CurrencyIsoCode fromIsoCode,
-          required CurrencyIsoCode toIsoCode}) =>
-      ExchangeRate.fromBigIntWithCurrency(exchangeRateMinorUnits,
-          decimalDigits: decimalDigits,
-          fromCurrency: _findCurrency(fromIsoCode),
-          toCurrency: _findCurrency(toIsoCode));
+  factory ExchangeRate.fromBigInt(
+    BigInt exchangeRateMinorUnits, {
+    required int decimalDigits,
+    required CurrencyIsoCode fromIsoCode,
+    required CurrencyIsoCode toIsoCode,
+  }) => ExchangeRate.fromBigIntWithCurrency(
+    exchangeRateMinorUnits,
+    decimalDigits: decimalDigits,
+    fromCurrency: _findCurrency(fromIsoCode),
+    toCurrency: _findCurrency(toIsoCode),
+  );
 
   ExchangeRate.fromBigIntWithCurrency(
     BigInt exchangeRateMinorUnits, {
@@ -183,8 +200,10 @@ class ExchangeRate {
     this.toDecimalDigits,
   }) {
     _checkTargetPrecision();
-    exchangeRate = Fixed.fromBigInt(exchangeRateMinorUnits,
-        decimalDigits: checkDecimalDigits(decimalDigits));
+    exchangeRate = Fixed.fromBigInt(
+      exchangeRateMinorUnits,
+      decimalDigits: checkDecimalDigits(decimalDigits),
+    );
   }
 
   void _checkTargetPrecision() {
@@ -201,15 +220,22 @@ class ExchangeRate {
   Money applyRate(Money amount) {
     if (fromCurrency != amount.currency) {
       throw MismatchedCurrencyException(
-          expected: fromCurrency.isoCode, actual: amount.currency.isoCode);
+        expected: fromCurrency.isoCode,
+        actual: amount.currency.isoCode,
+      );
     }
 
-    final convertedUnits = multiplyAndRescale(amount.amount, exchangeRate,
-        toDecimalDigits ?? toCurrency.decimalDigits);
+    final convertedUnits = multiplyAndRescale(
+      amount.amount,
+      exchangeRate,
+      toDecimalDigits ?? toCurrency.decimalDigits,
+    );
 
-    return Money.fromFixed(convertedUnits,
-        isoCode: toCurrency.isoCode,
-        decimalDigits: toDecimalDigits ?? toCurrency.decimalDigits);
+    return Money.fromFixed(
+      convertedUnits,
+      currency: toCurrency,
+      decimalDigits: toDecimalDigits ?? toCurrency.decimalDigits,
+    );
   }
 
   /// Applies the exchange rate in the reverse direction.
@@ -218,22 +244,28 @@ class ExchangeRate {
   Money applyInverseRate(Money amount) {
     if (toCurrency != amount.currency) {
       throw MismatchedCurrencyException(
-          expected: toCurrency.isoCode, actual: amount.currency.isoCode);
+        expected: toCurrency.isoCode,
+        actual: amount.currency.isoCode,
+      );
     }
 
-    final targetDigits =
-        checkDecimalDigits(toDecimalDigits ?? toCurrency.decimalDigits);
+    final targetDigits = checkDecimalDigits(
+      toDecimalDigits ?? toCurrency.decimalDigits,
+    );
     checkDecimalDigits(amount.amount.decimalDigits);
     checkDecimalDigits(exchangeRate.decimalDigits);
 
-    final convertedUnits = amount.amount *
+    final convertedUnits =
+        amount.amount *
         Fixed.fromNum(1, decimalDigits: targetDigits) /
         exchangeRate;
     // Bounded inputs can leave an internal scale above the public limit.
     // Preserve the division precision, then round before constructing Money.
-    return Money.fromFixedWithCurrency(
-        convertedUnits.copyWith(decimalDigits: targetDigits), fromCurrency,
-        decimalDigits: targetDigits);
+    return Money.fromFixed(
+      convertedUnits.copyWith(decimalDigits: targetDigits),
+      currency: fromCurrency,
+      decimalDigits: targetDigits,
+    );
   }
 
   static Currency _findCurrency(String isoCode) {
@@ -257,10 +289,10 @@ class ExchangeRate {
   /// The JSON representation can be used to recreate this [ExchangeRate]
   /// instance using the [ExchangeRate.fromJson] factory.
   Map<String, dynamic> toJson() => {
-        'minorUnits': exchangeRate.minorUnits.toString(),
-        'decimals': exchangeRate.decimalDigits,
-        'fromIsoCode': fromCurrency.isoCode,
-        'toIsoCode': toCurrency.isoCode,
-        'toDecimals': toDecimalDigits,
-      };
+    'minorUnits': exchangeRate.minorUnits.toString(),
+    'decimals': exchangeRate.decimalDigits,
+    'fromIsoCode': fromCurrency.isoCode,
+    'toIsoCode': toCurrency.isoCode,
+    'toDecimals': toDecimalDigits,
+  };
 }

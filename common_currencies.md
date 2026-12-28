@@ -11,7 +11,7 @@ Each row represents a currency available via the `CommonCurrencies` class:
 ```dart
 final common = CommonCurrencies();
 final usd = common.usd;
-final amount = Money.fromIntWithCurrency(2500, usd);
+final amount = Money.fromInt(2500, currency: usd);
 print(amount); // $25.00
 ```
 

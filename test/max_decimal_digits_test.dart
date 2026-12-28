@@ -7,13 +7,18 @@ void main() {
   final usd = CommonCurrencies().usd;
 
   test('decimalDigits 0-$maxDecimalDigits test', () {
-    for (var decimalDigits = 0;
-        decimalDigits <= maxDecimalDigits;
-        decimalDigits++) {
+    for (
+      var decimalDigits = 0;
+      decimalDigits <= maxDecimalDigits;
+      decimalDigits++
+    ) {
       final str = decimalDigits == 0 ? '1' : '1.${'0' * (decimalDigits - 1)}1';
       final fmt = decimalDigits == 0 ? '#' : '#.${'#' * decimalDigits}';
-      expect(Fixed.parse(str, decimalDigits: decimalDigits).format(fmt), str,
-          reason: 'Failed with $decimalDigits decimal digits');
+      expect(
+        Fixed.parse(str, decimalDigits: decimalDigits).format(fmt),
+        str,
+        reason: 'Failed with $decimalDigits decimal digits',
+      );
     }
   });
 
@@ -21,15 +26,20 @@ void main() {
     for (var ints = 0; ints <= maxInts; ints++) {
       final str = ints == 0 ? '0' : '9' * ints;
       const fmt = '#';
-      expect(Fixed.parse(str, decimalDigits: 0).format(fmt), str,
-          reason: 'Failed with $ints ints');
+      expect(
+        Fixed.parse(str, decimalDigits: 0).format(fmt),
+        str,
+        reason: 'Failed with $ints ints',
+      );
     }
   });
 
   test('decimal digits 0-$maxDecimalDigits and integers 0-$maxInts test', () {
-    for (var decimalDigits = 0;
-        decimalDigits <= maxDecimalDigits;
-        decimalDigits++) {
+    for (
+      var decimalDigits = 0;
+      decimalDigits <= maxDecimalDigits;
+      decimalDigits++
+    ) {
       for (var ints = 0; ints <= maxInts; ints++) {
         final intsStr = ints == 0 ? '0' : '9' * ints;
         final str = decimalDigits == 0
@@ -39,11 +49,14 @@ void main() {
         final fmt = decimalDigits == 0 ? '#' : '#.${'#' * decimalDigits}';
 
         final fixed = Fixed.parse(str, decimalDigits: decimalDigits);
-        final money = Money.fromFixedWithCurrency(fixed, usd,
-            decimalDigits: decimalDigits);
+        final money = Money.fromFixed(
+          fixed,
+          currency: usd,
+          decimalDigits: decimalDigits,
+        );
         final reason = 'Failed with $decimalDigits decimal digits, $ints ints';
         expect(fixed.format(fmt), str, reason: reason);
-        expect(money.format(fmt), str, reason: reason);
+        expect(money.format(pattern: fmt), str, reason: reason);
       }
     }
   });

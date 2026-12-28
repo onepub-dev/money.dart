@@ -25,10 +25,20 @@ List<String> verifyCases() {
     CommonCurrencies().usd,
     CommonCurrencies().euro,
     CommonCurrencies().sar,
-    Currency.create('USD', 2,
-        symbol: '€', groupSeparator: '.', decimalSeparator: ','),
-    Currency.create('USD', 2,
-        symbol: r'XYZ$', groupSeparator: '__', decimalSeparator: '::'),
+    Currency.create(
+      'USD',
+      2,
+      symbol: '€',
+      groupSeparator: '.',
+      decimalSeparator: ',',
+    ),
+    Currency.create(
+      'USD',
+      2,
+      symbol: r'XYZ$',
+      groupSeparator: '__',
+      decimalSeparator: '::',
+    ),
     Currency.create('SAR', 2, symbol: 'custom'),
     Currency.create('MONEY', 2, symbol: 'e\u0301👩🏽‍💻'),
     Currency.create('MONEY', 2, symbol: '\r\nX1'),
@@ -57,7 +67,7 @@ List<String> verifyCases() {
     'S',
     'S0.${'0' * 30}',
     'S0.${'0' * 1000}',
-    'S.${'0' * 30}'
+    'S.${'0' * 30}',
   ];
   final units = [
     BigInt.zero,
@@ -68,14 +78,14 @@ List<String> verifyCases() {
     BigInt.from(123456),
     BigInt.from(-123456),
     BigInt.parse(
-        '999999999999999999999999999999999999999999999999999999999999'),
-    BigInt.parse('-123456789012345678901234567891')
+      '999999999999999999999999999999999999999999999999999999999999',
+    ),
+    BigInt.parse('-123456789012345678901234567891'),
   ];
   String check(Currency currency, String pattern, BigInt value, int scale) {
-    final m =
-        Money.fromBigIntWithCurrency(value, currency, decimalDigits: scale);
+    final m = Money.fromBigInt(value, currency: currency, decimalDigits: scale);
     try {
-      final text = m.format(pattern);
+      final text = m.format(pattern: pattern);
       try {
         final parsed = currency.parse(text, pattern: pattern);
         return '$text|${parsed.minorUnits}';
@@ -119,7 +129,7 @@ List<String> verifyCases() {
     '\u200f١\u200f٠٫٥٠ر.س.\u200f',
     '\u2067١٠٫٥٠ر.س.',
     '\u2067١٠٫٥٠ر.س.\u2069',
-    '-0.00'
+    '-0.00',
   ];
   for (var repeat = 0; repeat < 3; repeat++) {
     for (final c in currencies.reversed) {

@@ -38,9 +38,9 @@ List<IsoCurrency> readIsoXml(String path) {
     return [];
   }
   final document = XmlDocument.parse(xml);
-  final entries = document.descendants
-      .whereType<XmlElement>()
-      .where((element) => element.name.local == 'CcyNtry');
+  final entries = document.descendants.whereType<XmlElement>().where(
+    (element) => element.name.local == 'CcyNtry',
+  );
 
   final results = <IsoCurrency>[];
   for (final entry in entries) {
@@ -53,12 +53,14 @@ List<IsoCurrency> readIsoXml(String path) {
     final minorUnitsRaw = _childText(entry, 'CcyMnrUnts');
     final minorUnits = _parseMinorUnits(minorUnitsRaw);
 
-    results.add(IsoCurrency(
-      code: code,
-      name: name,
-      country: country,
-      decimalDigits: minorUnits,
-    ));
+    results.add(
+      IsoCurrency(
+        code: code,
+        name: name,
+        country: country,
+        decimalDigits: minorUnits,
+      ),
+    );
   }
   return results;
 }

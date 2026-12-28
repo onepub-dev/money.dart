@@ -12,7 +12,7 @@ void main() {
   group('common currency patterns', () {
     for (final currency in CommonCurrencies().asList()) {
       test('${currency.isoCode} formats with its pattern', () {
-        final money = Money.fromIntWithCurrency(1, currency);
+        final money = Money.fromInt(1, currency: currency);
 
         final formatted = money.toString();
         expect(formatted, isNotEmpty);

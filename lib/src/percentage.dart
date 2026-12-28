@@ -34,12 +34,14 @@ class Percentage extends Fixed {
   factory Percentage.fromInt(int? amount, {int decimalDigits = 2}) {
     final fixed = Fixed.fromInt(amount ?? 0, decimalDigits: decimalDigits);
 
-    return Percentage(fixed.minorUnits.toInt(),
-        decimalDigits: fixed.decimalDigits);
+    return Percentage(
+      fixed.minorUnits.toInt(),
+      decimalDigits: fixed.decimalDigits,
+    );
   }
 
   Percentage.fromFixed(Fixed fixed)
-      : super.fromBigInt(fixed.minorUnits, decimalDigits: fixed.decimalDigits);
+    : super.fromBigInt(fixed.minorUnits, decimalDigits: fixed.decimalDigits);
 
   /// Parses [amount] as a percentage returning null
   /// if [amount] is not a valid number.
@@ -60,8 +62,10 @@ class Percentage extends Fixed {
       return null;
     }
 
-    return Percentage(fixed.minorUnits.toInt(),
-        decimalDigits: fixed.decimalDigits);
+    return Percentage(
+      fixed.minorUnits.toInt(),
+      decimalDigits: fixed.decimalDigits,
+    );
   }
 
   /// Returns a new [Percentage] value from an existing one

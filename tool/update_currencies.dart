@@ -1,4 +1,5 @@
 #! /usr/bin/env dart
+
 // tool/update_currencies.dart
 //
 // Regenerates tool/currencies.yaml from ISO 4217 list-one.xml data and
@@ -48,7 +49,8 @@ Future<void> main(List<String> args) async {
   );
   if (cldr == null) {
     throw StateError(
-        'CLDR data unavailable; existing outputs were not changed.');
+      'CLDR data unavailable; existing outputs were not changed.',
+    );
   }
   if (args.contains('--aliases-only')) {
     final defs = readCurrencyYaml(yamlPath);

@@ -72,8 +72,11 @@ class CldrData {
       return cached;
     }
     final path = '${cacheDir.path}/currencies-$locale.json';
-    if (!await _download('$numbersBaseUrl/$locale/currencies.json', path,
-        cachedOnly: cachedOnly)) {
+    if (!await _download(
+      '$numbersBaseUrl/$locale/currencies.json',
+      path,
+      cachedOnly: cachedOnly,
+    )) {
       return null;
     }
     final json = _readJsonFile(path);
@@ -127,8 +130,11 @@ class CldrData {
     if (currencySymbols == null) {
       return null;
     }
-    final localeNumbers =
-        LocaleNumbers.fromJson(decoded, locale, currencySymbols);
+    final localeNumbers = LocaleNumbers.fromJson(
+      decoded,
+      locale,
+      currencySymbols,
+    );
     if (localeNumbers == null) {
       return null;
     }
@@ -168,14 +174,18 @@ class LocaleNumbers {
 
   String? symbolFor(String code) => symbols[code];
 
-  static LocaleNumbers? fromJson(Map<String, dynamic> json, String locale,
-      Map<String, String> currencySymbols) {
+  static LocaleNumbers? fromJson(
+    Map<String, dynamic> json,
+    String locale,
+    Map<String, String> currencySymbols,
+  ) {
     final main = json['main'] as Map<String, dynamic>?;
     if (main == null || main.isEmpty) {
       return null;
     }
 
-    final localeData = main[locale] as Map<String, dynamic>? ??
+    final localeData =
+        main[locale] as Map<String, dynamic>? ??
         main.values.first as Map<String, dynamic>;
     final numbers = localeData['numbers'] as Map<String, dynamic>?;
     if (numbers == null) {
@@ -189,7 +199,8 @@ class LocaleNumbers {
 
     final formats =
         numbers['currencyFormats-numberSystem-latn'] as Map<String, dynamic>?;
-    final pattern = formats?['standard'] as String? ??
+    final pattern =
+        formats?['standard'] as String? ??
         (formats?.values.isNotEmpty ?? false
             ? formats!.values.first as String
             : null);
@@ -209,7 +220,9 @@ class LocaleNumbers {
 
   /// Read the standard (not narrow) CLDR currency symbol from currencies.json.
   static Map<String, String>? readSymbols(
-      Map<String, dynamic> json, String locale) {
+    Map<String, dynamic> json,
+    String locale,
+  ) {
     final main = json['main'] as Map<String, dynamic>?;
     final localeData = main?[locale] as Map<String, dynamic>?;
     final numbers = localeData?['numbers'] as Map<String, dynamic>?;
@@ -278,10 +291,11 @@ Future<CldrData?> loadCldrData({
     numbersBaseUrl: '$baseUrl/cldr-numbers-full/main',
     cacheDir: cacheDir,
     activeCurrencyRegions: _activeCurrencyRegions(currencyJson),
-    availableLocales: ((localesJson['availableLocales']
-            as Map<String, dynamic>)['full'] as List<dynamic>)
-        .cast<String>()
-        .toSet(),
+    availableLocales:
+        ((localesJson['availableLocales'] as Map<String, dynamic>)['full']
+                as List<dynamic>)
+            .cast<String>()
+            .toSet(),
     cachedOnly: cachedOnly,
   );
 }
@@ -353,8 +367,11 @@ String _normalizeLocale(String locale) {
   return locale;
 }
 
-Future<bool> _download(String url, String path,
-    {bool cachedOnly = false}) async {
+Future<bool> _download(
+  String url,
+  String path, {
+  bool cachedOnly = false,
+}) async {
   final file = File(path);
   if (cachedOnly) {
     return file.existsSync() && file.lengthSync() > 0;

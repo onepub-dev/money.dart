@@ -21,10 +21,14 @@ void main() {
     );
     const pattern = 'S#,##0.00';
     for (var i = 0; i < 5; i++) {
-      expect(usd.parse(r'$1,234.56', pattern: pattern).minorUnits,
-          BigInt.from(123456));
-      expect(custom.parse('€1.234,56', pattern: pattern).minorUnits,
-          BigInt.from(123456));
+      expect(
+        usd.parse(r'$1,234.56', pattern: pattern).minorUnits,
+        BigInt.from(123456),
+      );
+      expect(
+        custom.parse('€1.234,56', pattern: pattern).minorUnits,
+        BigInt.from(123456),
+      );
     }
   });
 
@@ -33,23 +37,31 @@ void main() {
     for (var i = 0; i < 530; i++) {
       final pattern = 'S${' ' * (i ~/ 25)}${'#' * (i % 25 + 1)}.00';
       for (var repeat = 0; repeat < 3; repeat++) {
-        expect(usd.parse(r'$12.34', pattern: pattern).minorUnits,
-            BigInt.from(1234));
+        expect(
+          usd.parse(r'$12.34', pattern: pattern).minorUnits,
+          BigInt.from(1234),
+        );
       }
     }
     for (final pattern in ['S.00', 'S${'0' * 513}.00']) {
       expect(
-          usd.parse(r'$12.34', pattern: pattern).minorUnits, BigInt.from(1234));
+        usd.parse(r'$12.34', pattern: pattern).minorUnits,
+        BigInt.from(1234),
+      );
     }
   });
 
   test('custom decoder overrides do not share base-class cached plans', () {
     final usd = CommonCurrencies().usd;
     for (var repeat = 0; repeat < 4; repeat++) {
-      expect(PatternDecoder(usd, 'S0.00').decode(r'$12.34').getMinorUnits(),
-          BigInt.from(1234));
-      expect(_CustomDecoder(usd, 'S0.00').decode(r'12.34$').getMinorUnits(),
-          BigInt.from(1234));
+      expect(
+        PatternDecoder(usd, 'S0.00').decode(r'$12.34').getMinorUnits(),
+        BigInt.from(1234),
+      );
+      expect(
+        _CustomDecoder(usd, 'S0.00').decode(r'12.34$').getMinorUnits(),
+        BigInt.from(1234),
+      );
     }
   });
 }

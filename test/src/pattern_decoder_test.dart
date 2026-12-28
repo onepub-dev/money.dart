@@ -87,15 +87,19 @@ void main() {
   test('CCC consumes the complete custom currency code', () {
     final currency = Currency.create('MONEY', 2);
     for (final prefix in [true, false]) {
-      final decoder =
-          PatternDecoder(currency, prefix ? 'CCC 0.00' : '0.00 CCC');
+      final decoder = PatternDecoder(
+        currency,
+        prefix ? 'CCC 0.00' : '0.00 CCC',
+      );
       String amount(String code) => prefix ? '$code 1.25' : '1.25 $code';
 
       expect(decoder.decode(amount('MONEY')).amount, Fixed.parse('1.25'));
       expect(decoder.decode(amount('')).amount, Fixed.parse('1.25'));
       for (final code in ['M', 'MO', 'MON', 'MONE', 'MONEX', 'MONEYX']) {
-        expect(() => decoder.decode(amount(code)),
-            throwsA(isA<MoneyParseException>()));
+        expect(
+          () => decoder.decode(amount(code)),
+          throwsA(isA<MoneyParseException>()),
+        );
       }
     }
   });
@@ -125,23 +129,41 @@ void main() {
   });
 
   test('More optional tests', () {
-    expect(Money.parse('1.23', isoCode: 'USD', pattern: 'SCCC#.#').amount,
-        equals(Fixed.parse('1.23')));
-    expect(Money.parse(r'$12.34', isoCode: 'USD', pattern: 'SCCC#.#').amount,
-        equals(Fixed.parse('12.34')));
-    expect(Money.parse(r'$USD12.34', isoCode: 'USD', pattern: 'SCCC#.#').amount,
-        equals(Fixed.parse('12.34')));
+    expect(
+      Money.parse(
+        '1.23',
+        currency: Currency.fromIsoCode('USD'),
+        pattern: 'SCCC#.#',
+      ).amount,
+      equals(Fixed.parse('1.23')),
+    );
+    expect(
+      Money.parse(
+        r'$12.34',
+        currency: Currency.fromIsoCode('USD'),
+        pattern: 'SCCC#.#',
+      ).amount,
+      equals(Fixed.parse('12.34')),
+    );
+    expect(
+      Money.parse(
+        r'$USD12.34',
+        currency: Currency.fromIsoCode('USD'),
+        pattern: 'SCCC#.#',
+      ).amount,
+      equals(Fixed.parse('12.34')),
+    );
   });
 
   test('Issue #53', () {
-    final money = Money.parseWithCurrency('₿1.99', CommonCurrencies().btc);
-    expect(money.format('#.000'), '1.990');
+    final money = Money.parse('₿1.99', currency: CommonCurrencies().btc);
+    expect(money.format(pattern: '#.000'), '1.990');
   });
 
   test('separator heuristics', () {
     final euro = CommonCurrencies().euro;
-    final money = Money.parseWithCurrency('1.000', CommonCurrencies().euro);
-    expect(money.format(euro.pattern), '1.000,00€');
+    final money = Money.parse('1.000', currency: CommonCurrencies().euro);
+    expect(money.format(pattern: euro.pattern), '1.000,00€');
   });
 
   test('explicit sign patterns', () {
@@ -150,15 +172,23 @@ void main() {
     final leadingPlus = PatternDecoder(usd, 'S+#,##0.00');
     expect(leadingPlus.decode(r'$+10.25').amount, equals(Fixed.parse('10.25')));
     expect(
-        leadingPlus.decode(r'$-10.25').amount, equals(Fixed.parse('-10.25')));
-    expect(() => leadingPlus.decode(r'$10.25'),
-        throwsA(isA<MoneyParseException>()));
+      leadingPlus.decode(r'$-10.25').amount,
+      equals(Fixed.parse('-10.25')),
+    );
+    expect(
+      () => leadingPlus.decode(r'$10.25'),
+      throwsA(isA<MoneyParseException>()),
+    );
 
     final trailingPlus = PatternDecoder(usd, 'S#,##0.00+');
     expect(
-        trailingPlus.decode(r'$10.25+').amount, equals(Fixed.parse('10.25')));
+      trailingPlus.decode(r'$10.25+').amount,
+      equals(Fixed.parse('10.25')),
+    );
     expect(
-        trailingPlus.decode(r'$10.25-').amount, equals(Fixed.parse('-10.25')));
+      trailingPlus.decode(r'$10.25-').amount,
+      equals(Fixed.parse('-10.25')),
+    );
   });
 
   test('separate positive/negative patterns', () {
@@ -172,7 +202,9 @@ void main() {
     final usd = CommonCurrencies().usd;
     final decoder = PatternDecoder(usd, 'S#,##0.00;S-#,##0.00;S#,##0.00');
     expect(
-        () => decoder.decode(r'$10.25'), throwsA(isA<MoneyParseException>()));
+      () => decoder.decode(r'$10.25'),
+      throwsA(isA<MoneyParseException>()),
+    );
   });
 
   test('non-breaking space in pattern', () {
@@ -181,28 +213,44 @@ void main() {
 
     const leadingPattern = 'S$nbsp#,##0.00';
     expect(
-        Money.parseWithCurrency('€ 1.23', eur, pattern: leadingPattern).amount,
-        equals(Fixed.parse('1.23')));
+      Money.parse('€ 1.23', currency: eur, pattern: leadingPattern).amount,
+      equals(Fixed.parse('1.23')),
+    );
     expect(
-        Money.parseWithCurrency('€${nbsp}1.23', eur, pattern: leadingPattern)
-            .amount,
-        equals(Fixed.parse('1.23')));
+      Money.parse(
+        '€${nbsp}1.23',
+        currency: eur,
+        pattern: leadingPattern,
+      ).amount,
+      equals(Fixed.parse('1.23')),
+    );
 
     const trailingPattern = '#,##0.00${nbsp}S';
     expect(
-        Money.parseWithCurrency('1.23 €', eur, pattern: trailingPattern).amount,
-        equals(Fixed.parse('1.23')));
+      Money.parse('1.23 €', currency: eur, pattern: trailingPattern).amount,
+      equals(Fixed.parse('1.23')),
+    );
     expect(
-        Money.parseWithCurrency('1.23$nbsp€', eur, pattern: trailingPattern)
-            .amount,
-        equals(Fixed.parse('1.23')));
+      Money.parse('1.23$nbsp€', currency: eur, pattern: trailingPattern).amount,
+      equals(Fixed.parse('1.23')),
+    );
 
     const codePattern = 'CCC$nbsp#,##0.00';
-    expect(Money.parse('USD 1.23', isoCode: 'USD', pattern: codePattern).amount,
-        equals(Fixed.parse('1.23')));
     expect(
-        Money.parse('USD${nbsp}1.23', isoCode: 'USD', pattern: codePattern)
-            .amount,
-        equals(Fixed.parse('1.23')));
+      Money.parse(
+        'USD 1.23',
+        currency: Currency.fromIsoCode('USD'),
+        pattern: codePattern,
+      ).amount,
+      equals(Fixed.parse('1.23')),
+    );
+    expect(
+      Money.parse(
+        'USD${nbsp}1.23',
+        currency: Currency.fromIsoCode('USD'),
+        pattern: codePattern,
+      ).amount,
+      equals(Fixed.parse('1.23')),
+    );
   });
 }

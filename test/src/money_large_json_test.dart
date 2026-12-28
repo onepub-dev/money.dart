@@ -8,7 +8,7 @@ void main() {
   test('Money serialization', () {
     final c = Currency.create('c100', 100, symbol: '=100=');
     Currencies().register(c);
-    final m0 = Money.parseWithCurrency(amount, c);
+    final m0 = Money.parse(amount, currency: c);
     final json = m0.toJson();
     final m1 = Money.fromJson(json);
     expect(m0.integerPart, m1.integerPart);

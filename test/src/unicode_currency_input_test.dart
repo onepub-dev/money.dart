@@ -7,25 +7,40 @@ void main() {
   final sar = CommonCurrencies().sar;
   final usd = CommonCurrencies().usd;
 
-  void expectAmount(Currency currency, String input, int units,
-      {String? pattern}) {
+  void expectAmount(
+    Currency currency,
+    String input,
+    int units, {
+    String? pattern,
+  }) {
     expect(
-        currency.parse(input, pattern: pattern).minorUnits, BigInt.from(units),
-        reason: input);
+      currency.parse(input, pattern: pattern).minorUnits,
+      BigInt.from(units),
+      reason: input,
+    );
     expect(
-        Money.parseWithCurrency(input, currency, pattern: pattern).minorUnits,
-        BigInt.from(units),
-        reason: input);
+      Money.parse(input, currency: currency, pattern: pattern).minorUnits,
+      BigInt.from(units),
+      reason: input,
+    );
     expect(
-        Money.parse(input, isoCode: currency.isoCode, pattern: pattern)
-            .minorUnits,
-        BigInt.from(units),
-        reason: input);
+      Money.parse(
+        input,
+        currency: Currency.fromIsoCode(currency.isoCode),
+        pattern: pattern,
+      ).minorUnits,
+      BigInt.from(units),
+      reason: input,
+    );
     expect(
-        Money.tryParse(input, isoCode: currency.isoCode, pattern: pattern)
-            ?.minorUnits,
-        BigInt.from(units),
-        reason: input);
+      Money.tryParse(
+        input,
+        currency: Currency.fromIsoCode(currency.isoCode),
+        pattern: pattern,
+      )?.minorUnits,
+      BigInt.from(units),
+      reason: input,
+    );
   }
 
   group('CLDR 48 currency input fixtures (Node 24, ICU 78)', () {
@@ -40,10 +55,16 @@ void main() {
     });
 
     test('AED and EGP CLDR symbols and Arabic digits', () {
-      expectAmount(CommonCurrencies().aed,
-          '\u061c-\u200f١٬٠٥٠٫٥٠\u00a0د.إ.\u200f', -105050);
-      expectAmount(CommonCurrencies().egp,
-          '\u061c-\u200f١٬٠٥٠٫٥٠\u00a0ج.م.\u200f', -105050);
+      expectAmount(
+        CommonCurrencies().aed,
+        '\u061c-\u200f١٬٠٥٠٫٥٠\u00a0د.إ.\u200f',
+        -105050,
+      );
+      expectAmount(
+        CommonCurrencies().egp,
+        '\u061c-\u200f١٬٠٥٠٫٥٠\u00a0ج.م.\u200f',
+        -105050,
+      );
     });
 
     test('all verified alias symbols in existing pattern positions', () {
@@ -83,8 +104,11 @@ void main() {
         '١٠٫٥٠٠ د.ب.',
         '١٠٫٥٠٠ د.ك. extra',
       ]) {
-        expect(() => kwd.parse(text), throwsA(isA<MoneyParseException>()),
-            reason: text);
+        expect(
+          () => kwd.parse(text),
+          throwsA(isA<MoneyParseException>()),
+          reason: text,
+        );
       }
       expectAmount(kwd, 'د.ك. ١٠٫٥٠٠ د.ك.', 10500, pattern: 'S#,##0.000S');
       expect(
@@ -97,21 +121,31 @@ void main() {
         Currency.create('XAA', 3, symbol: kwd.symbol),
         Currency.create('KWD', 3, symbol: kwd.symbol, isIso: false),
       ]) {
-        expect(() => currency.parse('١٠٫٥٠٠ د.ك.', pattern: '#,##0.000 S'),
-            throwsA(isA<MoneyParseException>()));
+        expect(
+          () => currency.parse('١٠٫٥٠٠ د.ك.', pattern: '#,##0.000 S'),
+          throwsA(isA<MoneyParseException>()),
+        );
       }
     });
 
-    test('Hebrew suffix pattern can be explicitly supplied without locale API',
-        () {
-      expectAmount(
-          CommonCurrencies().ils, '\u200f\u200e-1,050.50\u00a0\u200f₪', -105050,
-          pattern: '-#,##0.00 S');
-    });
+    test(
+      'Hebrew suffix pattern can be explicitly supplied without locale API',
+      () {
+        expectAmount(
+          CommonCurrencies().ils,
+          '\u200f\u200e-1,050.50\u00a0\u200f₪',
+          -105050,
+          pattern: '-#,##0.00 S',
+        );
+      },
+    );
 
     test('Persian digits and Unicode minus', () {
-      expectAmount(CommonCurrencies().irr,
-          '\u200e\u2212\u200eریال\u00a0۱٬۰۵۰٫۵۰', -105050);
+      expectAmount(
+        CommonCurrencies().irr,
+        '\u200e\u2212\u200eریال\u00a0۱٬۰۵۰٫۵۰',
+        -105050,
+      );
       expectAmount(CommonCurrencies().irr, '\u200eریال\u00a0۱٬۰۵۰٫۵۰', 105050);
     });
   });
@@ -121,8 +155,12 @@ void main() {
       for (final mark in ['\u200e', '\u200f', '\u061c']) {
         expectAmount(sar, '$mark-${mark}10.50$markر.س$mark', -1050);
         expectAmount(usd, '$mark\$$mark-${mark}10.50$mark', -1050);
-        expectAmount(usd, '${mark}USD${mark}10.50$mark', 1050,
-            pattern: 'CCC0.00');
+        expectAmount(
+          usd,
+          '${mark}USD${mark}10.50$mark',
+          1050,
+          pattern: 'CCC0.00',
+        );
       }
     });
 
@@ -130,7 +168,10 @@ void main() {
       for (final opener in ['\u2066', '\u2067', '\u2068']) {
         expectAmount(sar, '$opener\u200e-10.50ر.س\u2069', -1050);
         expectAmount(
-            sar, '\u200e$opener\u2067١٠٫٥٠ر.س.\u2069\u2069\u200f', 1050);
+          sar,
+          '\u200e$opener\u2067١٠٫٥٠ر.س.\u2069\u2069\u200f',
+          1050,
+        );
       }
     });
 
@@ -138,17 +179,23 @@ void main() {
       expectAmount(usd, '\u221210.50', -1050);
       expectAmount(usd, '10.50\u2212', -1050, pattern: '0.00+');
       expectAmount(usd, '\u200e+10.50', 1050, pattern: '+0.00;-0.00');
-      expect(() => usd.parse('\u200e10.50', pattern: '+0.00;-0.00'),
-          throwsA(isA<MoneyParseException>()));
+      expect(
+        () => usd.parse('\u200e10.50', pattern: '+0.00;-0.00'),
+        throwsA(isA<MoneyParseException>()),
+      );
     });
 
     test('existing custom symbol tokens still match exactly', () {
       final custom = Currency.create('XAA', 2, symbol: '\u200fد.إ.\u200f');
-      expect(custom.parse('\u2066\u200fد.إ.\u200f١٠٫٥٠\u2069').minorUnits,
-          BigInt.from(1050));
+      expect(
+        custom.parse('\u2066\u200fد.إ.\u200f١٠٫٥٠\u2069').minorUnits,
+        BigInt.from(1050),
+      );
       final foreign = Currency.create('SAR', 2, symbol: 'custom');
-      expect(() => foreign.parse('ر.س.١٠٫٥٠'),
-          throwsA(isA<MoneyParseException>()));
+      expect(
+        () => foreign.parse('ر.س.١٠٫٥٠'),
+        throwsA(isA<MoneyParseException>()),
+      );
     });
   });
 
@@ -173,21 +220,30 @@ void main() {
     test('native digit sets preserve every common currency precision', () {
       for (final currency in CommonCurrencies().asList()) {
         final factor = currency.decimalDigitsFactor;
-        final units = BigInt.from(1234) * factor +
+        final units =
+            BigInt.from(1234) * factor +
             BigInt.from(56) * factor ~/ BigInt.from(100);
         for (final value in ['١٬٢٣٤٫٥٦', '۱٬۲۳۴٫۵۶']) {
-          expect(currency.parse(value).minorUnits, units,
-              reason: currency.isoCode);
-          expect(currency.parse('-$value').minorUnits, -units,
-              reason: currency.isoCode);
+          expect(
+            currency.parse(value).minorUnits,
+            units,
+            reason: currency.isoCode,
+          );
+          expect(
+            currency.parse('-$value').minorUnits,
+            -units,
+            reason: currency.isoCode,
+          );
         }
       }
     });
 
     test('large native numeric strings never go through double', () {
       final currency = Currency.create('XAA', 6);
-      expect(currency.parse('١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦٧٨٩٠٫١٢٣٤٥٦').minorUnits,
-          BigInt.parse('12345678901234567890123456'));
+      expect(
+        currency.parse('١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦٧٨٩٠٫١٢٣٤٥٦').minorUnits,
+        BigInt.parse('12345678901234567890123456'),
+      );
     });
   });
 
@@ -228,37 +284,46 @@ void main() {
     ]) {
       test('rejects ${invalid.codeUnits}', () {
         expect(() => sar.parse(invalid), throwsA(isA<MoneyParseException>()));
-        expect(() => Money.parse(invalid, isoCode: 'SAR'),
-            throwsA(isA<MoneyParseException>()));
-        expect(Money.tryParse(invalid, isoCode: 'SAR'), isNull);
+        expect(
+          () => Money.parse(invalid, currency: Currency.fromIsoCode('SAR')),
+          throwsA(isA<MoneyParseException>()),
+        );
+        expect(
+          Money.tryParse(invalid, currency: Currency.fromIsoCode('SAR')),
+          isNull,
+        );
       });
     }
   });
 
-  test('Latin digit RTL formats position LRM before minus; old output parses',
-      () {
-    for (final code in [
-      'AED',
-      'EGP',
-      'LBP',
-      'MAD',
-      'MRU',
-      'QAR',
-      'SAR',
-      'SDG',
-      'SSP',
-      'SYP',
-      'YER',
-    ]) {
-      final currency = Currencies().find(code)!;
-      final money = Money.fromIntWithCurrency(-1050, currency);
-      final formatted = money.toString();
-      expect(formatted, startsWith('\u200f\u200e-'), reason: code);
-      expect(currency.parse(formatted), money);
-      expect(currency.parse(formatted.replaceAll('\u200e', '')), money);
-      expect(Money.fromIntWithCurrency(1050, currency).toString(),
+  test(
+    'Latin digit RTL formats position LRM before minus; old output parses',
+    () {
+      for (final code in [
+        'AED',
+        'EGP',
+        'LBP',
+        'MAD',
+        'MRU',
+        'QAR',
+        'SAR',
+        'SDG',
+        'SSP',
+        'SYP',
+        'YER',
+      ]) {
+        final currency = Currencies().find(code)!;
+        final money = Money.fromInt(-1050, currency: currency);
+        final formatted = money.toString();
+        expect(formatted, startsWith('\u200f\u200e-'), reason: code);
+        expect(currency.parse(formatted), money);
+        expect(currency.parse(formatted.replaceAll('\u200e', '')), money);
+        expect(
+          Money.fromInt(1050, currency: currency).toString(),
           startsWith('\u200f10'),
-          reason: code);
-    }
-  });
+          reason: code,
+        );
+      }
+    },
+  );
 }

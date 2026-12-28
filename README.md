@@ -16,6 +16,7 @@ predictability are essential — no floating-point rounding surprises.
 - Fixed-precision storage for accurate financial math  
 - Multi-currency support, including custom currencies  
 - Safe arithmetic using the [`Fixed`](https://pub.dev/packages/fixed) decimal type  
+- Typed CLDR locale formatting and strict localized parsing (see [locale guide](doc/locale-formatting.md))
 - Simple parsing and formatting via a clear pattern syntax  
 - Common currencies generated from ISO data  
 - Configurable symbols, separators, and decimal digits  
@@ -59,7 +60,7 @@ Money2 will recognize ISO currency codes (e.g. `USD`) from the registered Common
 and automatically use the correct currency.
 
 ```dart
-Money amount = Currencies.parse(r'$USD10.00');
+Money amount = Currencies().parse(r'$USD10.00');
 ```
 
 #### Explicit
@@ -67,10 +68,10 @@ Money amount = Currencies.parse(r'$USD10.00');
 Each of the following methods produces a `Money` object containing 10 US dollars:
 
 ```dart
-Money amount = Money.parseWithCurrency(r'$USD10.00', CommonCurrencies().usd);
-Money amount = Money.parseWithCurrency(r'$10.00', CommonCurrencies().usd);
-Money amount = Money.parse(r'$USD10.00', isoCode: 'USD');
-Money amount = Money.parse(r'$10.00', isoCode: 'USD');
+Money amount = Money.parse(r'$USD10.00', currency: CommonCurrencies().usd);
+Money amount = Money.parse(r'$10.00', currency: CommonCurrencies().usd);
+Money amount = Money.parse(r'$USD10.00', currency: Currency.fromIsoCode('USD'));
+Money amount = Money.parse(r'$10.00', currency: Currency.fromIsoCode('USD'));
 ```
 
 ---
@@ -101,7 +102,7 @@ final usd = Currency.create(
 );
 
 // Now use your custom currency
-Money amount = Money.parseWithCurrency(r'$10.000', usd);
+Money amount = Money.parse(r'$10.000', currency: usd);
 ```
 
 ---
@@ -147,7 +148,7 @@ final rate = ExchangeRate.fromNum(
 // Register one or more exchange rates.
 final platform = ExchangePlatform()..register(rate);
 
-final audAmount = Money.fromNum(100, isoCode: 'AUD');
+final audAmount = Money.fromNum(100, currency: Currency.fromIsoCode('AUD'));
 final usdAmount = platform.exchangeTo(audAmount, 'USD');
 print(usdAmount); // $65.00
 ```
@@ -163,7 +164,7 @@ floating-point drift.
 Each `Money` value retains the precision defined by its `Currency`.
 
 ```dart
-final m = Money.parse(r'$0.10', isoCode: 'USD');
+final m = Money.parse(r'$0.10', currency: Currency.fromIsoCode('USD'));
 print(m.amount);     // Fixed(0.10)
 print(m.minorUnits); // 10 (cents)
 ```
@@ -177,23 +178,26 @@ print(m.minorUnits); // 10 (cents)
 Money2 provides multiple constructors for creating `Money` objects, depending
 on your data source and precision requirements.
 
-All constructors require either a `Currency` instance or an ISO code
-that matches a registered currency (e.g. from `CommonCurrencies`).
+Monetary constructors and parsing of known currencies require a typed `Currency` instance. Resolve an ISO
+code from storage or input with `Currency.fromIsoCode(code)` (throws if unknown)
+or `Currency.tryFromIsoCode(code)` (returns null if unknown). A custom currency
+can also be passed directly without registration. JSON deserialization resolves the
+stored currency code through the registry.
 
 ## 1. From integer minor units
 
-Use `Money.fromIntWithCurrency()` or `Money.fromInt()` when you already
+Use `Money.fromInt()` when you already
 have amounts in minor units (e.g. cents, pence).
 
 ```dart
 final usd = CommonCurrencies().usd;
-final amount = Money.fromIntWithCurrency(1050, usd);
+final amount = Money.fromInt(1050, currency: usd);
 print(amount); // $10.50
 ```
 
 If you have an ISO code instead of a `Currency`:
 ```dart
-final amount = Money.fromInt(1050, isoCode: 'USD');
+final amount = Money.fromInt(1050, currency: Currency.fromIsoCode('USD'));
 print(amount); // $10.50
 ```
 
@@ -206,7 +210,7 @@ Use `Money.fromNum()` when your source value is in major units (e.g. 10.50 dolla
 Money2 converts this into the correct minor units internally using the currency’s scale.
 
 ```dart
-final amount = Money.fromNum(10.50, isoCode: 'USD');
+final amount = Money.fromNum(10.50, currency: Currency.fromIsoCode('USD'));
 print(amount); // $10.50
 ```
 
@@ -217,14 +221,14 @@ Always prefer integer minor units when persisting data.
 
 ## 3. From strings (parsing)
 
-Use `Money.parse()` or `Money.parseWithCurrency()` to create money from formatted strings.
+Use `Money.parse()` to create money from formatted strings with a known currency.
 
 ```dart
-final amount = Money.parse(r'$USD10.50');
+final amount = Money.parse(r'$USD10.50', currency: Currency.fromIsoCode('USD'));
 print(amount); // $10.50
 
 final usd = CommonCurrencies().usd;
-final parsed = Money.parseWithCurrency(r'$10.50', usd);
+final parsed = Money.parse(r'$10.50', currency: usd);
 print(parsed); // $10.50
 ```
 
@@ -239,8 +243,8 @@ Create a `Currency` once, then use it to create multiple `Money` instances.
 ```dart
 final aud = Currency.create('AUD', 2, symbol: r'$', country: 'Australia');
 
-final price = Money.fromIntWithCurrency(1999, aud);
-final discount = Money.fromNum(5.50, isoCode: 'AUD');
+final price = Money.fromInt(1999, currency: aud);
+final discount = Money.fromNum(5.50, currency: Currency.fromIsoCode('AUD'));
 ```
 
 ---
@@ -269,7 +273,7 @@ Because `Money` is immutable, you can’t modify an existing instance directly.
 Instead, use simple arithmetic or the copyWith method.
 
 ```dart
-final price = Money.fromInt(1000, isoCode: 'USD');
+final price = Money.fromInt(1000, currency: Currency.fromIsoCode('USD'));
 final discounted = price * 0.9; // $9.00
 
 final  highPrecision =  price.copyWith(decimalDigits: 4);
@@ -281,10 +285,9 @@ final  highPrecision =  price.copyWith(decimalDigits: 4);
 
 | Method | Description | Example |
 |--------|--------------|----------|
-| `fromIntWithCurrency()` | From integer minor units with a `Currency` | `Money.fromIntWithCurrency(1050, usd)` |
-| `fromInt()` | From integer minor units using ISO code | `Money.fromInt(1050, isoCode: 'USD')` |
-| `fromNum()` | From numeric (major units) | `Money.fromNum(10.50, isoCode: 'USD')` |
-| `parse()` / `parseWithCurrency()` | From formatted string | `Money.parse(r'$USD10.50')` |
+| `fromInt()` | From integer minor units with a `Currency` | `Money.fromInt(1050, currency: Currency.fromIsoCode('USD'))` |
+| `fromNum()` | From numeric (major units) | `Money.fromNum(10.50, currency: Currency.fromIsoCode('USD'))` |
+| `parse()` | From formatted string | `Money.parse(r'$USD10.50', currency: Currency.fromIsoCode('USD'))` |
 | `fromJson()` | From serialized JSON | `Money.fromJson(json)` |
 
 ## Math Operations
@@ -299,7 +302,7 @@ currency, scale, and rounding rules automatically.
 | `+` / `-` | Add or subtract Money values    | `m1 + m2`, `m1 - m2`        |
 | `*` / `/` | Multiply or divide by numbers   | `m1 * 1.1`, `m1 / 2`        |
 | `~/`      | Integer division (truncating)   | `m1 ~/ 3`                   |
-| `%`       | Remainder (modulo)              | `m1 % Money.fromInt(100, m1.currency)` |
+| `%`       | Remainder (modulo)              | `m1 % Money.fromInt(100, currency: m1.currency)` |
 | `compareTo` / `<`, `>`, `<=`, `>=` | Comparison operators | `if (m1 > m2) print('More')` |
 | `==`      | Value equality (same currency + amount) | `if (m1 == m2)` |
 
@@ -312,7 +315,7 @@ currency — otherwise a `MoneyException` is thrown.
 ```dart
 final usd = CommonCurrencies().usd;
 
-final price = Money.fromIntWithCurrency(1000, usd); // $10.00
+final price = Money.fromInt(1000, currency: usd); // $10.00
 final tax   = price * 0.1;                          // $1.00
 final total = price + tax;                          // $11.00
 final split = total / 3;                            // $3.67 (rounded)
@@ -321,7 +324,7 @@ print(total); // $11.00
 print(split); // $3.67
 
 // Comparison
-final discount = Money.fromIntWithCurrency(200, usd); // $2.00
+final discount = Money.fromInt(200, currency: usd); // $2.00
 if (discount < total) {
   print('Discount is less than total');
 }
@@ -332,6 +335,15 @@ if (discount < total) {
 Money2 uses simple patterns for parsing and formatting.
 Patterns are **locale-agnostic** — they always use `,` for grouping and `.` for decimals.
 When formatting, these are replaced by the currency’s actual separators.
+
+### Upgrading to Money2 8
+
+Pass a typed currency to monetary constructors and parse methods with the
+`currency:` parameter, and use named `pattern:` in `Money.format`.
+Select a presentation locale explicitly when you need locale-specific display
+or input; it does not change currency identity or ledger precision.
+
+See [locale formatting and migration](doc/locale-formatting.md).
 
 ### Upgrading to Money2 7
 
@@ -359,18 +371,18 @@ for optional ones. See the [migration notes](CHANGELOG.md).
 
 ```dart
 final parsed = usd.parse(r'$10.00');
-print(parsed.format('SCCC 0.00')); // $USD 10.00
+print(parsed.format(pattern: 'SCCC 0.00')); // $USD 10.00
 
-final parsedEur = eur.parse(r'$10.00');
-// The decimal separator is based on the currency, not the pattern.
-print(parsedEur.format('SCCC 0.00+')); // €EUR 10,00+
+final parsedEur = eur.parse('€10,00');
+// Without a locale, the decimal separator is based on the currency.
+print(parsedEur.format(pattern: 'SCCC 0.00+')); // €EUR 10,00+
 
 // Separate positive/negative patterns.
 final clf = Currency.create('CLF', 2,
   symbol: 'UF',
   pattern: 'S#,##0.00;S-#,##0.00',
 );
-final value = Money.fromIntWithCurrency(1234, clf);
+final value = Money.fromInt(1234, currency: clf);
 print(value.toString());    // UF12.34
 print((-value).toString()); // UF-12.34
 ```
@@ -386,7 +398,7 @@ For Arabic and Hebrew text, see [right-to-left currency formatting and parsing](
 for deterministic math.
 
 ```dart
-final cost = Money.fromIntWithCurrency(1000, CommonCurrencies().usd);
+final cost = Money.fromInt(1000, currency: CommonCurrencies().usd);
 print(cost); // $10.00
 
 final taxInclusive = cost * 1.1;
@@ -460,21 +472,21 @@ import 'package:test/test.dart';
 void main() {
   final usd = Currency.create('USD', 2);
 
-  final costPrice = Money.fromIntWithCurrency(1000, usd);
+  final costPrice = Money.fromInt(1000, currency: usd);
   expect(costPrice.toString(), equals(r'$10.00'));
 
   final taxInclusive = costPrice * 1.1;
   expect(taxInclusive.toString(), equals(r'$11.00'));
 
-  expect(taxInclusive.format('SCC #.00'), equals(r'$US 11.00'));
+  expect(taxInclusive.format(pattern: 'SCC #.00'), equals(r'$US 11.00'));
 
   final parsed = usd.parse(r'$10.00');
-  expect(parsed.format('SCCC 0.00'), equals(r'$USD 10.00'));
+  expect(parsed.format(pattern: 'SCCC 0.00'), equals(r'$USD 10.00'));
 
-  final buyPrice = Money.fromNum(10, isoCode: 'AUD');
+  final buyPrice = Money.fromNum(10, currency: Currency.fromIsoCode('AUD'));
   expect(buyPrice.toString(), equals(r'$10.00'));
 
-  final sellPrice = Money.fromNum(10.50, isoCode: 'AUD');
+  final sellPrice = Money.fromNum(10.50, currency: Currency.fromIsoCode('AUD'));
   expect(sellPrice.toString(), equals(r'$10.50'));
 }
 ```

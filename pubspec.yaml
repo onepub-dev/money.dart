@@ -1,5 +1,5 @@
 name: money2
-version: 7.0.2
+version: 8.0.0-dev.1
 homepage: https://money2.onepub.dev
 documentation: https://money2.onepub.dev
 description: >-
@@ -10,7 +10,7 @@ repository: https://github.com/onepub-dev/money.dart
 
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.9.0 <4.0.0'
 dependencies:
   characters: ^1.4.0
   decimal: ^3.0.0

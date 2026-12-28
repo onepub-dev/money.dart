@@ -23,43 +23,51 @@ void main() {
       (-5, 2, '.00', '-0.05'),
       (0, 2, '#,###.##', '0'),
     ]) {
-      final value = Money.fromIntWithCurrency(units, usd, decimalDigits: scale);
-      expect(value.format(pattern), expected, reason: pattern);
+      final value = Money.fromInt(units, currency: usd, decimalDigits: scale);
+      expect(value.format(pattern: pattern), expected, reason: pattern);
       expect(value.amount.format(pattern), expected, reason: pattern);
     }
   });
 
   test('optional zeros are removed after truncating a sub-cent value', () {
-    final tiny = Money.fromIntWithCurrency(1, usd, decimalDigits: 8);
-    expect(tiny.format('S.##'), r'$0');
-    expect(tiny.format('S.0#'), r'$0.0');
-    expect(tiny.format('S.00'), r'$0.00');
-    expect((-tiny).format('S.##'), r'$-0');
+    final tiny = Money.fromInt(1, currency: usd, decimalDigits: 8);
+    expect(tiny.format(pattern: 'S.##'), r'$0');
+    expect(tiny.format(pattern: 'S.0#'), r'$0.0');
+    expect(tiny.format(pattern: 'S.00'), r'$0.00');
+    expect((-tiny).format(pattern: 'S.##'), r'$-0');
     expect(tiny.minorUnits, BigInt.one);
   });
 
   test('INR default keeps Indian grouping after the shorthand changes', () {
     final inr = CommonCurrencies().inr;
-    final amount = Money.fromIntWithCurrency(12345678950, inr);
+    final amount = Money.fromInt(12345678950, currency: inr);
     expect(amount.toString(), '₹12,34,56,789.50');
     expect(inr.parse(amount.toString()), amount);
-    expect(amount.format('S##,###.00'), '₹123,456,789.50');
+    expect(amount.format(pattern: 'S##,###.00'), '₹123,456,789.50');
   });
 
   test('currency affixes and multi-character separators', () {
-    final currency = Currency.create('XYZ', 2,
-        symbol: 'S.0', decimalSeparator: '::', groupSeparator: '<>');
-    final value = Money.fromIntWithCurrency(-12345678950, currency);
-    final text = value.format('S#,##,##0.00;S-#,##,##0.00');
+    final currency = Currency.create(
+      'XYZ',
+      2,
+      symbol: 'S.0',
+      decimalSeparator: '::',
+      groupSeparator: '<>',
+    );
+    final value = Money.fromInt(-12345678950, currency: currency);
+    final text = value.format(pattern: 'S#,##,##0.00;S-#,##,##0.00');
     expect(text, 'S.0-12<>34<>56<>789::50');
-    expect(value.format('#,##,##0.00- CCC'), '12<>34<>56<>789::50- XYZ');
+    expect(
+      value.format(pattern: '#,##,##0.00- CCC'),
+      '12<>34<>56<>789::50- XYZ',
+    );
   });
 
   test('invalid grouping uses the Money2 exception type', () {
-    final value = Money.fromIntWithCurrency(123, usd);
+    final value = Money.fromInt(123, currency: usd);
     for (final pattern in ['S#,,###', 'S0.0,', '0.0,#0', 'S0.,0']) {
       final invalid = throwsA(isA<IllegalPatternException>());
-      expect(() => value.format(pattern), invalid);
+      expect(() => value.format(pattern: pattern), invalid);
     }
   });
 }

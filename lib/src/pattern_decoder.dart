@@ -61,7 +61,8 @@ class PatternDecoder implements MoneyDecoder<String> {
       );
     }
 
-    final preferNegative = monetaryValue.contains('-') ||
+    final preferNegative =
+        monetaryValue.contains('-') ||
         (localized && monetaryValue.contains(unicodeMinus));
     final ordered = preferNegative ? [1, 0] : [0, 1];
 
@@ -95,8 +96,9 @@ class PatternDecoder implements MoneyDecoder<String> {
     final isoCode = currency.isoCode;
 
     final plan = _getDecodePlan(localPattern);
-    final compressedPattern =
-        localized ? plan.localizedPattern : plan.compressedPattern;
+    final compressedPattern = localized
+        ? plan.localizedPattern
+        : plan.compressedPattern;
 
     final compressedMonetaryValue = compressWhitespace(monetaryValue);
 
@@ -196,8 +198,9 @@ class PatternDecoder implements MoneyDecoder<String> {
 
           // Like the encoder, the third C represents the rest of the code,
           // including custom currency codes longer than three characters.
-          final expectedCode =
-              codeIndex == 2 ? isoCode.substring(2) : isoCode[codeIndex];
+          final expectedCode = codeIndex == 2
+              ? isoCode.substring(2)
+              : isoCode[codeIndex];
           final char = valueQueue.peek();
 
           if (valueQueue.peekN(expectedCode.length) != expectedCode) {
@@ -343,7 +346,8 @@ class PatternDecoder implements MoneyDecoder<String> {
 
   _DecodePlan _getDecodePlan(String localPattern) {
     // Preserve custom overrides for callers subclassing this internal type.
-    final cacheable = runtimeType == PatternDecoder &&
+    final cacheable =
+        runtimeType == PatternDecoder &&
         localPattern.length <= _maxPatternLength;
     if (cacheable) {
       final cached = _plans[localPattern];
@@ -447,12 +451,14 @@ class PatternDecoder implements MoneyDecoder<String> {
       final decimalLocation = result.indexOf(patternDecimalSeparator);
       if (decimalLocation == -1) {
         final majorLocation = result.indexOf('#');
-        result = '${result.substring(0, majorLocation + 1)}.'
+        result =
+            '${result.substring(0, majorLocation + 1)}.'
             '#${result.substring(majorLocation + 1)}';
       } else {
         // decimal but no minor units
         // e.g. #.
-        result = '${result.substring(0, decimalLocation + 1)}'
+        result =
+            '${result.substring(0, decimalLocation + 1)}'
             '#${result.substring(decimalLocation + 1)}';
       }
     } else if (match.group(2) != null) {
@@ -541,8 +547,10 @@ class _DecodePlan {
   _DecodePlan(this.compressedPattern, this.signCount);
   final String compressedPattern;
   final int signCount;
-  late final String localizedPattern =
-      compressedPattern.replaceAll(RegExp('[$directionMarks]'), '');
+  late final String localizedPattern = compressedPattern.replaceAll(
+    RegExp('[$directionMarks]'),
+    '',
+  );
 }
 
 /// Takes a monetary value and turns it into a queue
@@ -583,14 +591,18 @@ class ValueQueue {
   /// symbol. Native digits use their own unambiguous separators. Mixing
   /// digit sets or separator families is not locale inference.
   void selectNativeNumberingSystem() {
-    final match = RegExp('[0-9\u0660-\u0669\u06f0-\u06f9.,\u066b\u066c]+')
-        .matchAsPrefix(monetaryValue, index);
+    final match = RegExp(
+      '[0-9\u0660-\u0669\u06f0-\u06f9.,\u066b\u066c]+',
+    ).matchAsPrefix(monetaryValue, index);
     if (match == null) {
       return;
     }
     final numeric = match.group(0)!;
-    final zeroes =
-        numeric.split('').map(nativeZeroDigit).whereType<int>().toSet();
+    final zeroes = numeric
+        .split('')
+        .map(nativeZeroDigit)
+        .whereType<int>()
+        .toSet();
     if (zeroes.isEmpty) {
       return;
     }
@@ -609,8 +621,9 @@ class ValueQueue {
             : code,
       ),
     );
-    if (!RegExp(r'^(?:[0-9]+|[0-9]{1,3}(?:\u066c[0-9]{3})+)?(?:\u066b[0-9]+)?$')
-        .hasMatch(ascii)) {
+    if (!RegExp(
+      r'^(?:[0-9]+|[0-9]{1,3}(?:\u066c[0-9]{3})+)?(?:\u066b[0-9]+)?$',
+    ).hasMatch(ascii)) {
       throw MoneyParseException('Invalid Arabic numeral grouping or decimal.');
     }
   }

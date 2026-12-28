@@ -25,3 +25,4 @@ jobs:
           node-version: 24
 
       - run: bash tool/run_runtime_smoke.sh
+      - run: bash tool/run_system_locale_smoke.sh

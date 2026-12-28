@@ -26,8 +26,11 @@ class ExchangePlatform {
 
   /// Register an exchange rate with this platform.
   void register(ExchangeRate exchangeRate) {
-    exchangeMap[_generate(exchangeRate.fromCurrency.isoCode,
-        exchangeRate.toCurrency.isoCode)] = exchangeRate;
+    exchangeMap[_generate(
+          exchangeRate.fromCurrency.isoCode,
+          exchangeRate.toCurrency.isoCode,
+        )] =
+        exchangeRate;
   }
 
   /// Converts [from] to the [to] currency using
@@ -46,10 +49,7 @@ class ExchangePlatform {
     }
 
     /// try the inverse isoCode pair
-    exchangeRate = exchangeMap[_generate(
-      to,
-      from.currency.isoCode,
-    )];
+    exchangeRate = exchangeMap[_generate(to, from.currency.isoCode)];
 
     if (exchangeRate != null && useInversion) {
       return exchangeRate.applyInverseRate(from);

@@ -5,8 +5,13 @@ void main() {
   final usd = CommonCurrencies().usd;
   final eur = CommonCurrencies().euro;
   final sar = CommonCurrencies().sar;
-  final custom = Currency.create('MONEY', 2,
-      symbol: r'XYZ$', groupSeparator: '__', decimalSeparator: '::');
+  final custom = Currency.create(
+    'MONEY',
+    2,
+    symbol: r'XYZ$',
+    groupSeparator: '__',
+    decimalSeparator: '::',
+  );
 
   group('Leading-decimal pattern formatting', () {
     // Assert concrete display strings without depending on the normalizer or
@@ -46,10 +51,12 @@ void main() {
     ];
     for (final (pattern, units, expected) in usdCases) {
       test('USD $pattern; $units minor units', () {
-        final amount = Money.fromIntWithCurrency(units, usd);
-        expect(amount.format(pattern), expected);
-        expect(usd.parse(expected, pattern: pattern).minorUnits,
-            BigInt.from(units));
+        final amount = Money.fromInt(units, currency: usd);
+        expect(amount.format(pattern: pattern), expected);
+        expect(
+          usd.parse(expected, pattern: pattern).minorUnits,
+          BigInt.from(units),
+        );
       });
     }
 
@@ -69,10 +76,12 @@ void main() {
     ];
     for (final (pattern, units, expected) in euroCases) {
       test('EUR $pattern; $units minor units', () {
-        final amount = Money.fromIntWithCurrency(units, eur);
-        expect(amount.format(pattern), expected);
-        expect(eur.parse(expected, pattern: pattern).minorUnits,
-            BigInt.from(units));
+        final amount = Money.fromInt(units, currency: eur);
+        expect(amount.format(pattern: pattern), expected);
+        expect(
+          eur.parse(expected, pattern: pattern).minorUnits,
+          BigInt.from(units),
+        );
       });
     }
   });
@@ -143,17 +152,24 @@ void main() {
       for (final (pattern, explicit) in patterns) {
         test('${currency.isoCode}: $pattern matches $explicit', () {
           for (final units in amounts) {
-            final amount = Money.fromBigIntWithCurrency(units, currency);
-            final text = amount.format(pattern);
+            final amount = Money.fromBigInt(units, currency: currency);
+            final text = amount.format(pattern: pattern);
             final reason = '${currency.isoCode}, $pattern, $units ($text)';
-            expect(text, amount.format(explicit), reason: reason);
-            expect(currency.parse(text, pattern: pattern).minorUnits, units,
-                reason: reason);
+            expect(text, amount.format(pattern: explicit), reason: reason);
             expect(
-                Money.parseWithCurrency(text, currency, pattern: pattern)
-                    .minorUnits,
-                units,
-                reason: reason);
+              currency.parse(text, pattern: pattern).minorUnits,
+              units,
+              reason: reason,
+            );
+            expect(
+              Money.parse(
+                text,
+                currency: currency,
+                pattern: pattern,
+              ).minorUnits,
+              units,
+              reason: reason,
+            );
           }
         });
       }
@@ -182,13 +198,13 @@ void main() {
         sar,
         '\u200f.00 S;\u200f\u200e-.00 S',
         '\u200f١٬٠٥٠٫٥٠\u00a0ر.س.\u200f',
-        105050
+        105050,
       ),
       (
         sar,
         '\u200f.00 S;\u200f\u200e-.00 S',
         '\u061c-\u200f١٬٠٥٠٫٥٠\u00a0ر.س.\u200f',
-        -105050
+        -105050,
       ),
       (sar, '.00+ S', '\u200f١٠٫٥٠−\u00a0ر.س.\u200f', -1050),
       (CommonCurrencies().irr, 'S.00', '\u200eریال\u00a0۱٬۰۵۰٫۵۰', 105050),
@@ -199,7 +215,9 @@ void main() {
         final amount = currency.parse(input, pattern: pattern);
         expect(amount.minorUnits, BigInt.from(units));
         expect(
-            currency.parse(amount.format(pattern), pattern: pattern), amount);
+          currency.parse(amount.format(pattern: pattern), pattern: pattern),
+          amount,
+        );
       });
     }
   });
@@ -238,10 +256,14 @@ void main() {
     ];
     for (final (currency, pattern, input) in cases) {
       test('${currency.isoCode}: reject $input with $pattern', () {
-        expect(() => currency.parse(input, pattern: pattern),
-            throwsA(isA<MoneyParseException>()));
-        expect(() => Money.parseWithCurrency(input, currency, pattern: pattern),
-            throwsA(isA<MoneyParseException>()));
+        expect(
+          () => currency.parse(input, pattern: pattern),
+          throwsA(isA<MoneyParseException>()),
+        );
+        expect(
+          () => Money.parse(input, currency: currency, pattern: pattern),
+          throwsA(isA<MoneyParseException>()),
+        );
       });
     }
   });

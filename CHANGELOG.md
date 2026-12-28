@@ -1,3 +1,10 @@
+# 8.0.0-dev.1 (review candidate)
+
+- Introduce generated, typed MoneyLocale constants and explicitly localized formatting and strict parsing using pinned CLDR 48. Keep currency identity, exact Fixed/BigInt ledger values and JSON unchanged.
+- Consolidate constructors, parsing, copyWith and currency predicates around typed Currency arguments. Add Currency.fromIsoCode and tryFromIsoCode to resolve stored strings. Use named format(pattern: ..., locale: ...) parameters.
+- Add immutable MoneyFormatter presentation contexts with no mutable global locale. See the locale-formatting guide for migration examples and current limitations.
+- Declare Dart 3.9, already required transitively by Fixed 7.
+
 # 7.0.2
 
 - Generate verified, currency-scoped input aliases from CLDR 48 currency-symbol data for BHD, DZD, IQD, JOD, KWD, LYD and TND, preserving all existing formatting and aliases (#119). Thanks to @hasntezcan for the RTL input review.

@@ -44,9 +44,11 @@ class PatternEncoder implements MoneyEncoder<String> {
     final value = explicitSign ? data.amount.abs : data.amount;
     final String digits;
     try {
-      digits = value.format(match?[0] ?? '#',
-          decimalSeparator: currency.decimalSeparator,
-          groupSeparator: currency.groupSeparator);
+      digits = value.format(
+        match?[0] ?? '#',
+        decimalSeparator: currency.decimalSeparator,
+        groupSeparator: currency.groupSeparator,
+      );
     } on IllegalFixedPatternException catch (error) {
       throw IllegalPatternException(error.message);
     }

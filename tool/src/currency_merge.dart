@@ -4,7 +4,9 @@
 import 'currency_models.dart';
 
 CurrencyDiff diffCurrencies(
-    Map<String, ExistingCurrency> existing, List<Map<String, dynamic>> merged) {
+  Map<String, ExistingCurrency> existing,
+  List<Map<String, dynamic>> merged,
+) {
   final mergedByCode = <String, Map<String, dynamic>>{};
   for (final entry in merged) {
     mergedByCode[entry['code'] as String] = entry;
@@ -36,7 +38,11 @@ CurrencyDiff diffCurrencies(
 }
 
 void reportChanges(
-    int originalCount, int isoCount, int extrasCount, CurrencyDiff diff) {
+  int originalCount,
+  int isoCount,
+  int extrasCount,
+  CurrencyDiff diff,
+) {
   print('Existing currencies: $originalCount');
   print('ISO currencies: $isoCount');
   print('Extras currencies: $extrasCount');
@@ -79,17 +85,19 @@ List<Map<String, dynamic>> mergeCurrencies(
     final country = _pickCountry(entries, existingEntry);
     final unit = existingEntry?.unit ?? name;
 
-    merged.add(_buildEntry(
-      code: code,
-      decimalDigits: decimalDigits,
-      country: country,
-      unit: unit,
-      name: name,
-      existing: existingEntry,
-      isIso: true,
-      isDeprecated: false,
-      replacedBy: null,
-    ));
+    merged.add(
+      _buildEntry(
+        code: code,
+        decimalDigits: decimalDigits,
+        country: country,
+        unit: unit,
+        name: name,
+        existing: existingEntry,
+        isIso: true,
+        isDeprecated: false,
+        replacedBy: null,
+      ),
+    );
   }
 
   final extraCodes =
@@ -101,8 +109,12 @@ List<Map<String, dynamic>> mergeCurrencies(
   return merged;
 }
 
-Map<String, dynamic> _buildExtraEntry(String code, List<IsoCurrency> entries,
-    ExistingCurrency? existingEntry, ExistingCurrency extraEntry) {
+Map<String, dynamic> _buildExtraEntry(
+  String code,
+  List<IsoCurrency> entries,
+  ExistingCurrency? existingEntry,
+  ExistingCurrency extraEntry,
+) {
   final name = _pickName(entries) ?? extraEntry.name ?? '';
   final decimalDigits = _pickDecimalDigits(entries, existingEntry);
   final country = _pickCountry(entries, existingEntry);
@@ -122,9 +134,10 @@ Map<String, dynamic> _buildExtraEntry(String code, List<IsoCurrency> entries,
 }
 
 Map<String, dynamic> _buildEntryFromExtra(
-    String code,
-    Map<String, ExistingCurrency> existing,
-    Map<String, ExistingCurrency> extras) {
+  String code,
+  Map<String, ExistingCurrency> existing,
+  Map<String, ExistingCurrency> extras,
+) {
   final existingEntry = existing[code];
   final extraEntry = extras[code]!;
   final decimalDigits = extraEntry.data['decimalDigits'] as int? ?? 2;
@@ -199,7 +212,9 @@ String? _pickName(List<IsoCurrency> entries) {
 }
 
 int _pickDecimalDigits(
-    List<IsoCurrency> entries, ExistingCurrency? existingEntry) {
+  List<IsoCurrency> entries,
+  ExistingCurrency? existingEntry,
+) {
   final digits = <int>{};
   for (final entry in entries) {
     digits.add(entry.decimalDigits);
@@ -211,7 +226,9 @@ int _pickDecimalDigits(
 }
 
 String _pickCountry(
-    List<IsoCurrency> entries, ExistingCurrency? existingEntry) {
+  List<IsoCurrency> entries,
+  ExistingCurrency? existingEntry,
+) {
   if (existingEntry?.country != null && existingEntry!.country!.isNotEmpty) {
     return existingEntry.country!;
   }

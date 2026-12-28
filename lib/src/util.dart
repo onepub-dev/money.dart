@@ -16,7 +16,11 @@ bool isDigit(String char) {
 int checkDecimalDigits(int decimalDigits) {
   if (decimalDigits < 0 || decimalDigits > Currency.maxDecimalDigits) {
     throw RangeError.range(
-        decimalDigits, 0, Currency.maxDecimalDigits, 'decimalDigits');
+      decimalDigits,
+      0,
+      Currency.maxDecimalDigits,
+      'decimalDigits',
+    );
   }
   return decimalDigits;
 }
@@ -31,8 +35,12 @@ Fixed multiplyAndRescale(Fixed amount, Fixed multiplier, int decimalDigits) {
   final product = amount * multiplier;
   if (product.decimalDigits < 0 ||
       product.decimalDigits > 2 * Currency.maxDecimalDigits) {
-    throw RangeError.range(product.decimalDigits, 0,
-        2 * Currency.maxDecimalDigits, 'product.decimalDigits');
+    throw RangeError.range(
+      product.decimalDigits,
+      0,
+      2 * Currency.maxDecimalDigits,
+      'product.decimalDigits',
+    );
   }
   return product.copyWith(decimalDigits: decimalDigits);
 }

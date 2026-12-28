@@ -36,7 +36,7 @@ void main() {
           'pattern': 'S#,##0.00',
           'groupSeparator': ',',
           'decimalSeparator': ',',
-        }
+        },
       ], null),
       throwsStateError,
     );
@@ -50,10 +50,16 @@ void main() {
       final currency = Currencies().find(def.code)!;
       expect(currency.decimalDigits, def.decimalDigits, reason: def.code);
       expect(currency.pattern, def.pattern ?? 'S#,##0.00', reason: def.code);
-      expect(currency.groupSeparator, def.groupSeparator ?? ',',
-          reason: def.code);
-      expect(currency.decimalSeparator, def.decimalSeparator ?? '.',
-          reason: def.code);
+      expect(
+        currency.groupSeparator,
+        def.groupSeparator ?? ',',
+        reason: def.code,
+      );
+      expect(
+        currency.decimalSeparator,
+        def.decimalSeparator ?? '.',
+        reason: def.code,
+      );
     }
   });
 
@@ -61,11 +67,13 @@ void main() {
     final cache = Directory.systemTemp.createTempSync('money2-cldr-test-');
     addTearDown(() => cache.deleteSync(recursive: true));
     void write(String name, Map<String, dynamic> data) {
-      File('${cache.path}/$name').writeAsStringSync(jsonEncode({
-        'main': {
-          'ar-KW': {'numbers': data}
-        },
-      }));
+      File('${cache.path}/$name').writeAsStringSync(
+        jsonEncode({
+          'main': {
+            'ar-KW': {'numbers': data},
+          },
+        }),
+      );
     }
 
     write('numbers-ar-KW.json', {
@@ -125,63 +133,68 @@ void main() {
     }
   });
 
-  test('reproduces checked-in aliases from pinned CLDR 48 symbol subset',
-      () async {
-    final snapshot = jsonDecode(
-      File('test/fixtures/cldr_aliases_48.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
-    final cache = Directory.systemTemp.createTempSync('money2-cldr-alias-');
-    addTearDown(() => cache.deleteSync(recursive: true));
-    final locales = snapshot['localeSymbols'] as Map<String, dynamic>;
-    for (final entry in locales.entries) {
-      final currencies = (entry.value as Map<String, dynamic>).map(
-        (code, symbol) => MapEntry(code, {'symbol': symbol}),
+  test(
+    'reproduces checked-in aliases from pinned CLDR 48 symbol subset',
+    () async {
+      final snapshot =
+          jsonDecode(
+                File('test/fixtures/cldr_aliases_48.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final cache = Directory.systemTemp.createTempSync('money2-cldr-alias-');
+      addTearDown(() => cache.deleteSync(recursive: true));
+      final locales = snapshot['localeSymbols'] as Map<String, dynamic>;
+      for (final entry in locales.entries) {
+        final currencies = (entry.value as Map<String, dynamic>).map(
+          (code, symbol) => MapEntry(code, {'symbol': symbol}),
+        );
+        File('${cache.path}/currencies-${entry.key}.json').writeAsStringSync(
+          jsonEncode({
+            'main': {
+              entry.key: {
+                'numbers': {'currencies': currencies},
+              },
+            },
+          }),
+        );
+      }
+      final cldr = CldrData(
+        currencyToRegion: {},
+        likelySubtags: (snapshot['likelySubtags'] as Map<String, dynamic>)
+            .cast<String, String>(),
+        activeCurrencyRegions:
+            (snapshot['activeRegions'] as Map<String, dynamic>).map(
+              (code, regions) =>
+                  MapEntry(code, (regions as List<dynamic>).cast<String>()),
+            ),
+        availableLocales: (snapshot['availableLocales'] as List<dynamic>)
+            .cast<String>()
+            .toSet(),
+        cacheDir: cache,
+        numbersBaseUrl: 'unused',
+        cachedOnly: true,
       );
-      File('${cache.path}/currencies-${entry.key}.json')
-          .writeAsStringSync(jsonEncode({
-        'main': {
-          entry.key: {
-            'numbers': {'currencies': currencies},
-          },
-        },
-      }));
-    }
-    final cldr = CldrData(
-      currencyToRegion: {},
-      likelySubtags: (snapshot['likelySubtags'] as Map<String, dynamic>)
-          .cast<String, String>(),
-      activeCurrencyRegions:
-          (snapshot['activeRegions'] as Map<String, dynamic>).map(
-        (code, regions) =>
-            MapEntry(code, (regions as List<dynamic>).cast<String>()),
-      ),
-      availableLocales: (snapshot['availableLocales'] as List<dynamic>)
-          .cast<String>()
-          .toSet(),
-      cacheDir: cache,
-      numbersBaseUrl: 'unused',
-      cachedOnly: true,
-    );
-    final defs = readCurrencyYaml('tool/currencies.yaml');
-    expect(
-      await generateAliasCode(defs, cldr),
-      File('lib/src/currency_aliases.g.dart').readAsStringSync(),
-    );
-    expect(cldr.aliasLocalesForCurrency('JOD'), ['ar-JO', 'ar-PS']);
-    expect(cldr.aliasLocalesForCurrency('IRR'), ['fa']);
-    expect(cldr.aliasLocalesForCurrency('AUD'), isEmpty);
+      final defs = readCurrencyYaml('tool/currencies.yaml');
+      expect(
+        await generateAliasCode(defs, cldr),
+        File('lib/src/currency_aliases.g.dart').readAsStringSync(),
+      );
+      expect(cldr.aliasLocalesForCurrency('JOD'), ['ar-JO', 'ar-PS']);
+      expect(cldr.aliasLocalesForCurrency('IRR'), ['fa']);
+      expect(cldr.aliasLocalesForCurrency('AUD'), isEmpty);
 
-    // Missing source must not silently erase aliases on regeneration.
-    File('${cache.path}/currencies-ar-KW.json').deleteSync();
-    final fresh = CldrData(
-      currencyToRegion: {},
-      likelySubtags: cldr.likelySubtags,
-      activeCurrencyRegions: cldr.activeCurrencyRegions,
-      availableLocales: cldr.availableLocales,
-      cacheDir: cache,
-      numbersBaseUrl: 'unused',
-      cachedOnly: true,
-    );
-    await expectLater(generateAliasCode(defs, fresh), throwsStateError);
-  });
+      // Missing source must not silently erase aliases on regeneration.
+      File('${cache.path}/currencies-ar-KW.json').deleteSync();
+      final fresh = CldrData(
+        currencyToRegion: {},
+        likelySubtags: cldr.likelySubtags,
+        activeCurrencyRegions: cldr.activeCurrencyRegions,
+        availableLocales: cldr.availableLocales,
+        cacheDir: cache,
+        numbersBaseUrl: 'unused',
+        cachedOnly: true,
+      );
+      await expectLater(generateAliasCode(defs, fresh), throwsStateError);
+    },
+  );
 }

@@ -1,371 +1,205 @@
-# Locale-Aware Formatting for money2
+# Money2 8: typed locale formatting and parsing
 
-## Overview
-Money2 currently treats formatting patterns as part of `Currency`, but locale-specific formatting is a locale concern. The goal is to introduce locale-aware formatting while preserving the existing value-object model and keeping currency data in money2.
+**Draft implementation for review, not a released API.** This supersedes the
+earlier design discussion in [#98](https://github.com/onepub-dev/money.dart/issues/98).
 
-## Motivation
-- Formatting should adapt to user locale (e.g., separators and symbol placement) rather than be fixed per currency.
-- Heuristic parsing has diminishing returns and is inherently fragile.
-- Maintaining a full set of locales gives is greater control providing
-we can identify a reliable parsable source of locales.
-- Locale formatting data should be sourced from CLDR/ICU (via `intl` or other
-locale-capable libraries) rather than maintained in money2.
+Currency is monetary identity and precision; locale is presentation. A change
+in presentation must not change the stored amount, currency, exchange rate,
+JSON representation, equality or hash code. Explicit locale parsing does not
+guess whether a punctuation mark is a decimal or grouping separator.
 
-## Goals
-- Locale-aware formatting by default, with explicit locale overrides.
-- Preserve `Money` and `Currency` as value objects, with formatting resolved externally.
-- Provide a detailed migration guide where we break the api.
-- provide a definitive source of currencies/locales that we pull from 
-authoritive source where available and create ourselves when necessary.
-- define the location of the -ve symbol.
-- Source locale-specific formatting and symbols from CLDR/ICU.
-- the intl package should only be a dev dependency
-
-
-## Non-goals
-- money2 will not become a general localization library.
-- backwards compatibility is a nice to have but not if it compromises
-the new API.
-
-## Proposed API Changes (Draft)
-
-### 1) New Locale-Aware Formatter Abstraction
-Introduce a formatter interface to decouple formatting engine from core types.
+## API and application integration
 
 ```dart
-abstract class MoneyFormatter {
-  String format(Money money, {Locale? locale});
-  Money parse(String input, Currency currency, {Locale? locale});
-}
+final usd = Currency.fromIsoCode('USD'); // e.g. ISO code from the database
+final amount = Money.fromInt(105050, currency: usd);
+final a = amount.format(locale: MoneyLocale.enUS);
+final b = amount.format(locale: MoneyLocale.deDE);
+final same = Money.parse(b, currency: usd, locale: MoneyLocale.deDE);
+
+final fromDevice = MoneyLocale.resolve('ar-LB-u-nu-latn');
+final formatter = MoneyFormatter(fromDevice);
+final lbp = Currency.fromIsoCode('LBP');
+final copied = formatter.format(Money.fromInt(105100, currency: lbp));
+final input = formatter.parse(copied, currency: lbp);
 ```
 
-### 2) Global Config for Locale and Formatter
-Provide a configurable entry point.
+Use `MoneyLocale.lookup(tag)` for a strict boundary where an invalid or
+unsupported locale is an error; `tryLookup` returns null. Use `resolve(tag)`
+only when the caller explicitly wants a fallback for a changing device
+locale. The generated constants avoid stringly-typed locale arguments in
+application business logic. A requested numbering system is a distinct
+presentation selection; unsupported systems must not silently be presented
+as if supported.
+
+For a screen or application-wide default, construct and pass an immutable
+`MoneyFormatter(locale)`, e.g. through dependency injection or Flutter
+inherited state. When the user's locale changes, replace that formatter.
+There is no mutable process-global locale and no ambient platform dependency.
+`Money.toString()` is deterministic, using the currency's existing default
+pattern. Without a locale, explicit `format(pattern: ...)` and parsing use
+the existing currency pattern engine. This preserves custom currency
+presentation and gives callers a migration path without hiding a guessed
+locale.
+
+The region of a locale can suggest a default currency only if it explicitly
+identifies one unambiguous tender currency. Even then, the caller must
+explicitly use `locale.defaultCurrency` to construct or parse money;
+language-only locales and multiple-tender territories return null. The
+registry provides a separate boundary for registered custom currency codes,
+including non-ISO codes.
+
+## Breaking-call migration
+
+| 7.x | 8.x |
+| --- | --- |
+| `Money.fromInt(100, isoCode: code)` | `Money.fromInt(100, currency: Currency.fromIsoCode(code))` |
+| `Money.fromIntWithCurrency(100, usd)` | `Money.fromInt(100, currency: usd)` |
+| `Money.parseWithCurrency(text, usd)` | `Money.parse(text, currency: usd)` |
+| `Money.tryParse(text, isoCode: code)` | `final c = Currency.tryFromIsoCode(code); final m = c == null ? null : Money.tryParse(text, currency: c);` |
+| `money.format('S0.00')` | `money.format(pattern: 'S0.00')` |
+| `money.copyWith(isoCode: code)` | `money.copyWith(currency: Currency.fromIsoCode(code))` |
+| `money.isInCurrencyWithCurrency(usd)` | `money.isInCurrency(usd)` |
+
+All numerical constructors (`fromNum`, `fromInt`, `fromBigInt`,
+`fromFixed`, `fromDecimal`) require a named Currency. `fromNum` takes
+major units; `fromInt` and `fromBigInt` take minor units as before. Explicit
+locale is only for text parse/format. `Currency.fromIsoCode` throws
+UnknownCurrencyException; its try variant returns null. Both preserve
+case-sensitive registry semantics, including explicitly registered non-ISO
+codes. Serialized input still uses the string ISO code and exact minor units.
 
 ```dart
-class MoneyConfig {
-  static Locale? defaultLocale;
-  static MoneyFormatter formatter = IntlMoneyFormatter(); // optional package
-  static void acknowledgeLocaleMigration();
-}
+String format({String? pattern, MoneyLocale? locale, bool accounting = false});
+factory Money.parse(String amount, {
+  required Currency currency, MoneyLocale? locale, String? pattern,
+  int? decimalDigits, bool accounting = false,
+});
 ```
 
-### 3) Money.format() Signature
-Allow locale to be specified explicitly.
+`tryParse` and `Currency.parse/tryParse` use the same named options.
+`accounting: true` requires an explicit locale.
+
+## Locale data and correctness contract
+
+Version-pinned Unicode CLDR 48 data is generated into compact typed Dart
+data tables. The generator reads number-format and currency-symbol files
+separately, honours numbering-system selection, monetary separator
+overrides, grouping widths, minimum grouping digits, currency/accounting
+patterns, sign placement, native digits (including supplementary-plane
+Unicode characters) and symbol positioning. The runtime does not fetch
+locales or call `intl` to format or parse amounts. Currency-specific precision
+remains Money2's exact Fixed/BigInt precision, not an ICU floating-point
+default. The user can choose display precision with a pattern without
+changing the ledger.
+
+Localized input must match the declared currency's localized affix, grouping
+and decimal separator and a single digit system. Ungrouped input is valid;
+ambiguous input is not tried against another locale. A default localized parse
+rejects excess fractional digits rather than silently truncating a value.
+An explicit locale pattern uses Money2's familiar placeholders (`S`,
+`CCC`, `0`, `#`, `,`, `.`), with decimal and grouping marks interpreted as
+pattern tokens, not hard-coded output punctuation. In the initial implementation
+unsupported pattern structures (including fractional grouping and multiple
+disjoint numeric runs) fail explicitly in localized mode; the legacy engine
+remains available when locale is omitted. The exact input and formatting
+contract is documented by the tests. Accounting is an explicit presentation
+choice, never a sign inferred from a negative-looking currency label.
+
+No automatic currency conversion, cash rounding, spell-out/algorithmic
+numbering, plural currency names or arbitrary user-defined locale patterns
+are introduced here. Tests verify logical Unicode output, not visual
+rendering in every font or platform; native-language visual review remains
+appropriate. CLDR and ICU versions may differ; comparison fixtures distinguish
+the raw CLDR rule from ICU-specific behaviour.
+
+## Why this API and not a runtime Intl dependency?
+
+- [JavaMoney](https://javamoney.github.io/apidocs/java.money/javax/money/format/MonetaryFormats.html)
+  chooses typed locales through reusable formatting objects; amount identity
+  does not carry locale. Money2 additionally offers direct methods for usability.
+- [NodaMoney](https://github.com/RemyDuijkeren/NodaMoney) exposes explicit
+  culture and typed currency selection. A reusable MoneyFormatter is similarly
+  convenient when many operations share presentation preferences.
+- [Ruby Money](https://rubymoney.github.io/money/) deprecated implicit
+  locale-to-currency fallback and extracted heuristic parsing. Money2 makes
+  the exact locale path explicit rather than trying ambiguous alternatives.
+- [Dart intl parser](https://github.com/dart-lang/i18n/blob/main/pkgs/intl/lib/src/intl/number_parser.dart)
+  returns a Dart number, using integer or double conversion. It is valuable
+  for general localization, but cannot guarantee arbitrary-precision exact
+  monetary parsing across native and web. Its locale data as a development
+  reference is useful, but direct pinned [CLDR number data](https://unicode.org/reports/tr35/tr35-numbers.html)
+  gives Money2 precise source provenance and control over exact amounts.
+
+No runtime dependency on an external locale formatter is introduced.
+
+### Runtime locale changes and Flutter integration
+
+To use the platform locale deliberately, choose a fallback:
 
 ```dart
-String format({Locale? locale, String? pattern});
+final system = MoneyLocale.system(fallback: MoneyLocale.enAU);
+final presentation = MoneyFormatter(system);
+final optional = MoneyLocale.trySystem(); // null if unavailable or unsupported
 ```
 
-Notes:
-- If `locale` is supplied, use locale-aware formatting even when `pattern` is not.
-- If `pattern` is supplied, it should still work for backward compatibility.
+The locale is read each call (native OS locale or browser language); a platform
+getter can throw or return empty, malformed, C/POSIX or unsupported values.
+Neither accessor requires successful system initialization; `system` returns
+the caller's chosen fallback and `trySystem` returns null. Valid POSIX
+encoding suffixes are normalized before strict lookup. No system locale
+lookup runs implicitly during money construction or formatting. The fallback
+is for deliberate presentation, not automatic reinterpretation of externally
+supplied financial input.
 
-### 4) Currency Formatting Data
-- Keep currency metadata (ISO, symbol, decimal digits) in money2.
-- Deprecate using `Currency.pattern`, `groupSeparator`, `decimalSeparator` as the primary formatting source (keep for legacy compatibility).
-
-### 5) Split Formatting from Currency
-We will move formatting concerns out of `Currency` and into a dedicated locale model. Locale data will include separators, symbol/code placement, and sign placement rules. Currency remains ISO metadata (code, symbol, decimals, name, unit). Locale selection is user/caller-driven.
-
-Locale responsibilities:
-- group separator (thousands)
-- decimal separator
-- currency symbol/code placement (prefix/suffix) and spacing
-- sign placement (+/‑) for positive/negative values
-- digit grouping pattern (e.g. `#,##0` vs `##,##0`)
-- optional rounding/display rules for minor units (e.g. always show 2 vs trim trailing zeros)
-
-Currency responsibilities:
-- ISO code (e.g. USD)
-- default symbol (e.g. $)
-- decimal digits (minor units)
-- name/unit metadata
-
-## Locale Model (Draft)
+A Flutter application can adapt the selected device locale without importing
+Flutter into Money2:
 
 ```dart
-class MoneyLocale {
-  final String localeTag; // e.g. en-US
-  final String groupSeparator; // e.g. ','
-  final String decimalSeparator; // e.g. '.'
-  final String groupingPattern; // e.g. '#,##0' or '##,##0'
-
-  // Symbol/code placement
-  final CurrencyPlacement currencyPlacement; // prefix/suffix
-  final bool spaceBetween; // true => "1 234,56 €"
-  final CurrencyDisplay currencyDisplay; // symbol/code/name
-
-  // Sign placement rules
-  final SignPlacement negativeSign; // leading/trailing/parentheses
-  final SignPlacement positiveSign; // leading/trailing/omit
-
-  // Digit display rules
-  final bool trimTrailingZeros; // e.g. 1.20 -> 1.2
-  final int? minFractionDigits; // optional override
-  final int? maxFractionDigits; // optional override
-
-  const MoneyLocale({
-    required this.localeTag,
-    required this.groupSeparator,
-    required this.decimalSeparator,
-    required this.groupingPattern,
-    required this.currencyPlacement,
-    required this.spaceBetween,
-    required this.currencyDisplay,
-    required this.negativeSign,
-    required this.positiveSign,
-    required this.trimTrailingZeros,
-    this.minFractionDigits,
-    this.maxFractionDigits,
-  });
-}
-
-enum CurrencyPlacement { prefix, suffix }
-enum CurrencyDisplay { symbol, code, name }
-enum SignPlacement { leading, trailing, parentheses, omit }
+// In Flutter code (outside Money2):
+final tag = Localizations.localeOf(context).toLanguageTag();
+final presentation = MoneyFormatter(MoneyLocale.resolve(tag));
+final displayed = presentation.format(amount);
 ```
 
-## Locale YAML Format (Draft)
+Rebuild this context when Flutter's locale changes; the same Money instance
+can then be presented in a new locale. For parsing financial data supplied
+with a locale identifier, use strict `MoneyLocale.lookup` rather than
+`resolve`: an explicit display fallback is not evidence that the input
+actually uses that fallback's separators. If the app does use a fallback
+for its input field, display that fallback's format to the user first.
+Malformed tags and unsupported numbering requests remain explicit errors;
+they must not silently change the interpretation of money.
 
-```yaml
-# tool/locales.yaml
-- locale: "en-US"
-  groupSeparator: ","
-  decimalSeparator: "."
-  groupingPattern: "#,##0"
-  currencyPlacement: "prefix"
-  spaceBetween: false
-  currencyDisplay: "symbol"
-  negativeSign: "leading"
-  positiveSign: "omit"
-  trimTrailingZeros: false
-  minFractionDigits: 2
-  maxFractionDigits: 2
+### Concrete Intl comparison
 
-- locale: "de-DE"
-  groupSeparator: "."
-  decimalSeparator: ","
-  groupingPattern: "#,##0"
-  currencyPlacement: "suffix"
-  spaceBetween: true
-  currencyDisplay: "symbol"
-  negativeSign: "leading"
-  positiveSign: "omit"
-  trimTrailingZeros: false
-  minFractionDigits: 2
-  maxFractionDigits: 2
+A disposable Dart consumer using Intl 0.20.3 reproduced substantial input
+loss: parsing `USD123,456,789,012,345,678,901,234,567,891.01` returned
+`1.2345678901234568e+29`, then formatting returned
+`USD123,456,789,012,345,676,800,000,000,000.00` on native and
+`USD123,456,789,012,345,600,000,000,000,000.00` on JS. Passing BigInt
+directly to its number formatter failed with a type error on both.
+The Intl locale-symbol table describes en-IN's correct Indian grouping but
+for ar-LB reports generic comma grouping/period decimal (unlike pinned CLDR
+48's latn monetary separators). In fr-CH it similarly supplies the generic
+decimal comma rather than the currency-specific decimal dot. Its published
+data could be consumed at build time, but cannot substitute for the complete
+CLDR numbering, monetary separator, currency symbol, parent alias and
+accounting datasets. Intl's compact currency output (e.g. `USD1.23M`) is
+useful display functionality but is intentionally lossy and not suitable
+as an exact monetary parse or persistence format. Locale-specific compact
+M/B and locale abbreviations should be separately designed as opt-in
+display-only support; they are not implemented in this review. Existing
+custom patterns without a locale continue to behave as before.
 
-- locale: "en-IN"
-  groupSeparator: ","
-  decimalSeparator: "."
-  groupingPattern: "##,##0"
-  currencyPlacement: "prefix"
-  spaceBetween: false
-  currencyDisplay: "symbol"
-  negativeSign: "leading"
-  positiveSign: "omit"
-  trimTrailingZeros: false
-  minFractionDigits: 2
-  maxFractionDigits: 2
-```
+### Open review questions
 
-## CLDR as Source of Truth (Generated Dart)
-We will use CLDR directly as the authoritative source for locale formatting data. We will not ship locale YAML in the package; instead, we will generate Dart classes for locales (and any related currency formatting metadata) at build-time from CLDR.
-
-Rationale:
-- Avoid a runtime dependency on `intl`.
-- Ensure consistent, deterministic locale formatting across platforms.
-- Keep money2’s formatting data in strongly-typed Dart code, generated from CLDR.
-
-Implications:
-- Add a build-time generator that pulls CLDR data and emits locale classes.
-- Locale selection uses generated `MoneyLocale` definitions (no external YAML at runtime).
-
-## Migration Strategy
-- Add a one-time warning at initialization or on first formatting call to indicate locale-first behavior is coming.
-- Provide `MoneyConfig.acknowledgeLocaleMigration()` to silence warnings.
-- Phase rollout:
-  - Phase 1: locale support is opt-in and coexists with currency patterns.
-  - Phase 2: locale support becomes default; currency patterns become fallback.
-  - Phase 3: legacy formatting flagged as deprecated with explicit opt-in.
-
-## Fallback Behavior
-If locale cannot be resolved:
-- Option A: throw (strict mode).
-- Option B: neutral formatting fallback (e.g., `USD 1,234.56`).
-- Option C: require `MoneyConfig.defaultLocale` or use system default if available.
-
-## Parsing
-- Parsing should also be locale-aware to avoid ambiguous separators (e.g., `1,234` vs `1.234`).
-- Provide a parse API with locale hint: `Money.parse(value, currency: usd, locale: Locale('de'))`.
-
-## Compatibility Risks
-- Existing applications expect currency-level separators and patterns.
-- Some apps depend on custom patterns (e.g., crypto or no-symbol formats).
-- Need opt-out or explicit pattern override.
-
-## Testing Strategy
-- Golden tests for locale formatting across common locales (en_US, de_DE, fr_FR).
-- Legacy tests for existing currency-based formatting to ensure compatibility.
-- Parse/format round-trip tests per locale.
-
-## Worked Examples (Now vs After)
-
-### Money.format
-Now
-```dart
-final usd = Currency.create('USD', 2);
-final price = Money.fromIntWithCurrency(123456, usd);
-print(price.format('S#,##0.00')); // $1,234.56
-```
-
-After
-```dart
-MoneyConfig.defaultLocale = const Locale('en', 'US');
-print(price.format(locale: const Locale('en', 'US'))); // $1,234.56
-print(price.format(locale: const Locale('de', 'DE'))); // 1.234,56 $
-// Legacy pattern still works:
-print(price.format(pattern: 'S#,##0.00')); // $1,234.56
-// Patterns can include separate positive/negative sections:
-print(price.format(pattern: 'S#,##0.00;S-#,##0.00')); // $1,234.56
-```
-
-### Money.toString
-Now
-```dart
-final usd = Currency.create('USD', 2);
-final price = Money.fromIntWithCurrency(123456, usd);
-print(price.toString()); // uses currency.pattern, e.g. $1,234.56
-```
-
-After
-```dart
-MoneyConfig.defaultLocale = const Locale('fr', 'FR');
-print(price.toString()); // 1 234,56 $
-```
-
-### Money.parse
-Now
-```dart
-final money = Money.parse(r'$10.50', isoCode: 'USD');
-```
-
-After
-```dart
-final money = Money.parse('10,50 €',
-    isoCode: 'EUR',
-    locale: const Locale('de', 'DE'));
-```
-
-### Money.parseWithCurrency
-Now
-```dart
-final eur = Currency.create('EUR', 2);
-final money = Money.parseWithCurrency('€10.50', eur, pattern: 'S#,##0.00');
-```
-
-After
-```dart
-final eur = Currency.create('EUR', 2);
-final money = Money.parseWithCurrency('10,50 €',
-    eur,
-    locale: const Locale('de', 'DE'));
-```
-
-### Money.tryParse
-Now
-```dart
-final money = Money.tryParse(r'$11.50', isoCode: 'USD');
-```
-
-After
-```dart
-final money = Money.tryParse('11,50 €',
-    isoCode: 'EUR',
-    locale: const Locale('de', 'DE'));
-```
-
-### Currencies.parse
-Now
-```dart
-Currencies().register(Currency.create('USD', 2));
-final money = Currencies().parse(r'$USD1500.0');
-```
-
-After
-```dart
-Currencies().register(Currency.create('USD', 2));
-final money = Currencies().parse('USD 1 500,0',
-    locale: const Locale('fr', 'FR'));
-```
-
-### Currency.create
-Now
-```dart
-final eur = Currency.create('EUR', 2,
-    symbol: '€',
-    pattern: '#,##0.00S',
-    groupSeparator: '.',
-    decimalSeparator: ',');
-```
-
-After
-```dart
-// Still supported but treated as legacy defaults
-final eur = Currency.create('EUR', 2, symbol: '€');
-// Locale-aware formatting handled by MoneyConfig/formatter.
-```
-
-### New APIs
-```dart
-MoneyConfig.defaultLocale = const Locale('en', 'US');
-MoneyConfig.formatter = IntlMoneyFormatter();
-MoneyConfig.acknowledgeLocaleMigration();
-```
-
-## Comparison: money2 vs Java Money (JSR 354) Locale API
-
-### High-level approach
-- money2 (today): currency-driven formatting using `Currency.pattern`, `groupSeparator`, and `decimalSeparator`; locale is not part of the API surface.
-- Java Money (JSR 354): locale-driven formatting via `MonetaryFormats.getAmountFormat(Locale, ...)` returning a `MonetaryAmountFormat`, with provider-based extensibility.
-
-### Core formatting entry points
-money2 (today)
-```dart
-final usd = Currency.create('USD', 2, pattern: r'$0.00');
-final price = Money.fromIntWithCurrency(123456, usd);
-print(price.format('S#,##0.00')); // $1,234.56
-```
-
-Java Money (JSR 354)
-```java
-MonetaryAmount amount = Monetary.getDefaultAmountFactory()
-    .setCurrency("USD").setNumber(1234.56).create();
-MonetaryAmountFormat format = MonetaryFormats.getAmountFormat(Locale.US);
-String out = format.format(amount); // locale-driven
-```
-
-### Parsing
-- money2 (today): `Money.parse(...)` and `Money.parseWithCurrency(...)` use pattern + currency separators.
-- Java Money: `MonetaryAmountFormat.parse(...)` parses using a locale-specific format instance.
-
-### Locale coverage and discovery
-- money2 (today): no locale discovery API; locales would be external.
-- Java Money: `MonetaryFormats.getAvailableLocales(...)` returns available locales and `getFormatProviderNames()` lists registered providers.
-
-### Extensibility
-- money2 (today): patterns are part of `Currency` instances and generated lists.
-- Java Money: formatting is provider-based via `MonetaryAmountFormatProviderSpi` and query-driven formats.
-
-### Thread-safety considerations
-- money2 (today): formatting is pure and stateless.
-- Java Money: `MonetaryAmountFormat` instances are not required to be thread-safe; consumers should not share instances across threads without synchronization.
-
-### Implications for money2 locale support
-- Align with Java Money’s model: a locale-first formatter service (`MoneyFormatter`) with a global provider (`MoneyConfig`) is closest to JSR 354’s `MonetaryFormats` factory + provider SPI.
-
-## Open Questions
-- Should `intl` be required or optional via an adapter package?
-- How should we define precedence when both `pattern` and `locale` are supplied?
-- Do we need to add locale-specific symbol placement customization for edge cases?
+- Confirm the typed surface, strict localized parse rules and incremental
+  migration of no-locale pattern consumers. Explicit supplied patterns
+  take precedence over standard/accounting defaults.
+- Review logical RTL output with native speakers and render real examples in
+  both directions in Flutter/web UI; automated Unicode fixtures alone do not
+  establish natural display in each font.
+- Review compact and custom locale-pattern scope. A major release is appropriate
+  for the breaking signatures; do not merge or publish until the API and
+  migration are accepted. Community review under #98 is welcome.

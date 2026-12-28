@@ -12,13 +12,13 @@ import 'package:decimal/decimal.dart';
 import 'package:fixed/fixed.dart';
 import 'package:meta/meta.dart';
 
-import 'common_currencies.g.dart';
-import 'currencies.dart';
 import 'currency.dart';
 import 'encoders.dart';
-import 'exceptions.dart' show MoneyParseException, UnknownCurrencyException;
+import 'exceptions.dart' show MoneyParseException;
 import 'exchange_rates/exchange_rate.dart';
+import 'locale_codec.dart';
 import 'money_data.dart';
+import 'money_locale.dart';
 import 'pattern_decoder.dart';
 import 'pattern_encoder.dart';
 import 'percentage.dart';
@@ -36,7 +36,7 @@ import 'util.dart';
 ///
 /// ```dart
 /// Currency aud = Currency.create('AUD', 2, pattern:r'$0.00');
-/// Money costPrice = Money.fromInt(1000, aud);
+/// Money costPrice = Money.fromInt(1000, currency: aud);
 /// costPrice.toString();
 /// > $10.00
 ///
@@ -44,10 +44,10 @@ import 'util.dart';
 /// taxInclusive.toString();
 /// > $11.00
 ///
-/// taxInclusive.format('SCCC0.00');
+/// taxInclusive.format(pattern: 'SCCC0.00');
 /// > $AUD11.00
 ///
-/// taxInclusive.format('SCCC0');
+/// taxInclusive.format(pattern: 'SCCC0');
 /// > $AUD11
 /// ```
 ///
@@ -71,301 +71,141 @@ class Money implements Comparable<Money> {
   /// Money.from
   /// ******************************************
 
-  /// Creates an instance of [Money] from a [num] holding the monetary value.
-  /// Unlike [Money.fromBigInt] the amount is in dollars and cents
-  ///   (not just cents).
-  ///
-  /// This means that you can intiate a Money value from a double or int
-  /// as follows:
-  /// ```dart
-  /// Money buyPrice = Money.from(10);
-  /// print(buyPrice.toString());
-  ///  > $10.00
-  /// Money sellPrice = Money.from(10.50);
-  /// print(sellPrice.toString());
-  ///  > $10.50
-  /// ```
-  /// NOTE: be very careful using doubles to transport money as you are
-  /// guarenteed to get rounding errors!!!  You should use a [String]
-  /// with [Money.parse()].
-  ///
-  /// [amount] - the monetary value.
-  /// [isoCode] - the currency isoCode of the [amount]. This must be either one
-  /// of the [CommonCurrencies] or a currency you have registered
-  /// via [Currencies.register].
-  /// If the [decimalDigits] is provided then the [Money] instance is
-  /// created with the supplied number of [decimalDigits].
-  /// If [decimalDigits] isn't provided then the [decimalDigits] is taken
-  /// from the [Currency] associated with the [isoCode].
-  /// Throws an [UnknownCurrencyException] if the [isoCode] is not a registered
-  /// isoCode.
-  factory Money.fromNum(num amount,
-      {required String isoCode, int? decimalDigits}) {
-    final currency = Currencies().find(isoCode);
-
-    if (currency == null) {
-      throw UnknownCurrencyException(isoCode);
-    }
-
-    return Money.fromNumWithCurrency(amount, currency,
-        decimalDigits: decimalDigits ?? currency.decimalDigits);
-  }
-
-  /// Creates an instance of [Money] from a num holding the monetary value.
-  ///
-  /// Unlike [Money.fromBigInt] the amount is in dollars and cents
-  ///   (not just cents).
-  /// This means that you can intiate a Money value from a double or int
-  /// as follows:
-  /// ```dart
-  /// Money buyPrice = Money.from(10);
-  /// print(buyPrice.toString());
-  ///  > $10.00
-  /// Money sellPrice = Money.from(10.50);
-  /// print(sellPrice.toString());
-  ///  > $10.50
-  /// ```
-  /// NOTE: be very careful using doubles to transport money as you are
-  /// guarenteed to get rounding errors!!!  You should use a [String]
-  /// and [Money.parse()].
-  ///
-  /// [amount] - the monetary value.
-  /// [currency] - the currency of the [amount].
-  /// [decimalDigits] - allows you to set an alternate number of [decimalDigits]
-  ///     If not provided then [currency]'s [decimalDigits] are used.
-  factory Money.fromNumWithCurrency(num amount, Currency currency,
-          {int? decimalDigits}) =>
-      Money._from(
-          Fixed.fromNum(amount,
-              decimalDigits:
-                  checkDecimalDigits(decimalDigits ?? currency.decimalDigits)),
-          currency);
+  /// Creates an amount in major units; prefer exact inputs over doubles.
+  factory Money.fromNum(
+    num amount, {
+    required Currency currency,
+    int? decimalDigits,
+  }) => Money._from(
+    Fixed.fromNum(
+      amount,
+      decimalDigits: checkDecimalDigits(
+        decimalDigits ?? currency.decimalDigits,
+      ),
+    ),
+    currency,
+  );
 
   /// ******************************************
   /// Money.fromBigInt
   /// ******************************************
 
-  /// Creates an instance of [Money] from an amount represented by
-  /// [minorUnits] which is in the minorUnits of the [currency], e.g (cents).
-  ///
-  /// e.g.
-  /// USA dollars with 2 decimal places.
-  ///
-  /// final usd = Currency.create('USD', 2);
-  ///
-  /// 500 cents is $5 USD.
-  /// let fiveDollars = Money.fromBigInt(BigInt.from(500), usd);
-  ///
-  /// [isoCode] - the currency isoCode of the [minorUnits]. This must be
-  /// either one of the [CommonCurrencies] or a currency you have
-  /// registered via [Currencies.register].
-  /// Throws an [UnknownCurrencyException] if the [isoCode] is not a registered
-  /// isoCode.
-  factory Money.fromBigInt(BigInt minorUnits,
-      {required String isoCode, int? decimalDigits}) {
-    final currency = Currencies().find(isoCode);
-    if (currency == null) {
-      throw UnknownCurrencyException(isoCode);
-    }
-
-    return Money.fromBigIntWithCurrency(minorUnits, currency,
-        decimalDigits: decimalDigits);
-  }
-
-  /// Creates an instance of [Money] from an amount represented by
-  /// [minorUnits] which is in the minorUnits of the [currency], e.g (cents).
-  ///
-  /// e.g.
-  /// USA dollars with 2 decimal places.
-  ///
-  /// final usd = Currency.create('USD', 2);
-  ///
-  /// 500 cents is $5 USD.
-  /// let fiveDollars = Money.fromBigIntWithCurrency(BigInt.from(500), usd);
-  ///
-  factory Money.fromBigIntWithCurrency(BigInt minorUnits, Currency currency,
-          {int? decimalDigits}) =>
-      Money._from(
-          Fixed.fromBigInt(minorUnits,
-              decimalDigits:
-                  checkDecimalDigits(decimalDigits ?? currency.decimalDigits)),
-          currency);
+  /// Creates an exact amount from minor units.
+  factory Money.fromBigInt(
+    BigInt minorUnits, {
+    required Currency currency,
+    int? decimalDigits,
+  }) => Money._from(
+    Fixed.fromBigInt(
+      minorUnits,
+      decimalDigits: checkDecimalDigits(
+        decimalDigits ?? currency.decimalDigits,
+      ),
+    ),
+    currency,
+  );
 
   /// ******************************************
   /// Money.fromInt
   /// ******************************************
 
-  /// Creates an instance of [Money] from an integer.
-  ///
-  /// [minorUnits] - the no. minorUnits of the [currency], e.g (cents).
-  /// [isoCode] - the currency isoCode of the [minorUnits].
-  ///     This must be either one of the [CommonCurrencies] or a currency
-  /// you have registered via [Currencies.register].
-  /// [decimalDigits] - the number of decimal digits to store.
-  ///
-  /// Throws an [UnknownCurrencyException] if the [isoCode] is not a registered
-  /// isoCode.
-  factory Money.fromInt(int minorUnits,
-      {required String isoCode, int? decimalDigits}) {
-    final currency = Currencies().find(isoCode);
-    if (currency == null) {
-      throw UnknownCurrencyException(isoCode);
-    }
+  /// Creates an amount from integer minor units.
+  factory Money.fromInt(
+    int minorUnits, {
+    required Currency currency,
+    int? decimalDigits,
+  }) => Money._from(
+    Fixed.fromInt(
+      minorUnits,
+      decimalDigits: checkDecimalDigits(
+        decimalDigits ?? currency.decimalDigits,
+      ),
+    ),
+    currency,
+  );
 
-    return Money.fromIntWithCurrency(minorUnits, currency,
-        decimalDigits: decimalDigits);
-  }
-
-  /// Creates an instance of [Money] from an integer.
-  ///
-  /// [minorUnits] - the no. minorUnits of the [currency], e.g (cents).
-  factory Money.fromIntWithCurrency(int minorUnits, Currency currency,
-          {int? decimalDigits}) =>
-      Money._from(
-          Fixed.fromInt(minorUnits,
-              decimalDigits:
-                  checkDecimalDigits(decimalDigits ?? currency.decimalDigits)),
-          currency);
-
-  /// Creates a Money from a [Fixed] [amount].
-  ///
-  /// The [amount]'s decimal Digits are adjusted to match
-  /// the currency selected via [isoCode].
-  /// If [isoCode] isn't a valid currency then an [UnknownCurrencyException]
-  /// is thrown.
-  factory Money.fromFixed(Fixed amount,
-      {required String isoCode, int? decimalDigits}) {
-    final currency = Currencies().find(isoCode);
-    if (currency == null) {
-      throw UnknownCurrencyException(isoCode);
-    }
-
-    return Money.fromFixedWithCurrency(amount, currency,
-        decimalDigits: decimalDigits);
-  }
-
-  /// Creates a Money from a [Fixed] [amount].
-  ///
-  /// The [amount]'s decimal digits are adjusted to match the
-  /// currency selected via [currency].
-  factory Money.fromFixedWithCurrency(Fixed amount, Currency currency,
-      {int? decimalDigits}) {
+  /// Creates an amount from Fixed, rescaling to the selected precision.
+  factory Money.fromFixed(
+    Fixed amount, {
+    required Currency currency,
+    int? decimalDigits,
+  }) {
     checkDecimalDigits(amount.decimalDigits);
     return Money._from(
-        amount.copyWith(
-            decimalDigits:
-                checkDecimalDigits(decimalDigits ?? currency.decimalDigits)),
-        currency);
+      amount.copyWith(
+        decimalDigits: checkDecimalDigits(
+          decimalDigits ?? currency.decimalDigits,
+        ),
+      ),
+      currency,
+    );
   }
 
-  /// Creates a Money from a [Decimal] [amount].
-  ///
-  /// The [amount]'s decimal digits are adjusted
-  /// to match the currency selected via [isoCode].
-  /// If [isoCode] isn't a valid currency then an [UnknownCurrencyException]
-  /// is thrown.
-  factory Money.fromDecimal(Decimal amount,
-      {required String isoCode, int? decimalDigits}) {
-    final currency = Currencies().find(isoCode);
-    if (currency == null) {
-      throw UnknownCurrencyException(isoCode);
-    }
-
-    return Money.fromDecimalWithCurrency(amount, currency,
-        decimalDigits: decimalDigits);
-  }
-
-  factory Money.fromDecimalWithCurrency(Decimal amount, Currency currency,
-          {int? decimalDigits}) =>
-      Money._from(
-          Fixed.fromDecimal(amount,
-              decimalDigits:
-                  checkDecimalDigits(decimalDigits ?? currency.decimalDigits)),
-          currency);
+  /// Creates an amount from Decimal, rescaling to the selected precision.
+  factory Money.fromDecimal(
+    Decimal amount, {
+    required Currency currency,
+    int? decimalDigits,
+  }) => Money._from(
+    Fixed.fromDecimal(
+      amount,
+      decimalDigits: checkDecimalDigits(
+        decimalDigits ?? currency.decimalDigits,
+      ),
+    ),
+    currency,
+  );
 
   /// ******************************************
   /// Money.parse
   /// ******************************************
 
-  /// Parses the passed [amount] and returns a [Money] instance.
+  /// Parses an amount in an explicitly selected currency.
   ///
-  /// The passed [amount] must match the given [pattern] or
-  /// if no pattern is supplied the the default pattern of the
-  /// currency indicated by the [isoCode]. The S and C characters
-  /// in the pattern are optional.
-  /// If the pattern contains ';' then it is treated as
-  /// 'positivePattern;negativePattern'.
-  ///
-  /// See [format] for details on how to construct a [pattern].
-  ///
-  /// Throws an MoneyParseException if the [amount] doesn't
-  /// match the pattern.
-  ///
-  /// If the number of decimals in [amount] exceeds the [Currency]'s
-  /// decimalDigits then excess digits will be ignored.
-  ///
-  /// [isoCode] - the currency isoCode of the [amount]. This must be either one
-  /// of the [CommonCurrencies] or a currency you have
-  /// registered via [Currencies.register].
-  ///
-  /// Throws an [UnknownCurrencyException] if the [isoCode] is not a registered
-  /// isoCode.
-  factory Money.parse(String amount,
-      {required String isoCode, String? pattern, int? decimalDigits}) {
+  /// With [locale], parsing uses its exact numbering system and separators,
+  /// never guessing a locale or changing currency identity. Without a locale,
+  /// the existing currency pattern parser is used for migrated applications.
+  /// [pattern] overrides presentation; [decimalDigits] selects ledger scale.
+  factory Money.parse(
+    String amount, {
+    required Currency currency,
+    MoneyLocale? locale,
+    String? pattern,
+    int? decimalDigits,
+    bool accounting = false,
+  }) {
     if (amount.isEmpty) {
       throw MoneyParseException('Empty amount passed.');
     }
-
-    final currency = Currencies().find(isoCode);
-    if (currency == null) {
-      throw UnknownCurrencyException(isoCode);
-    }
-
     try {
-      return Money.parseWithCurrency(amount, currency,
-          decimalDigits: decimalDigits, pattern: pattern);
-    } catch (e) {
-      throw MoneyParseException(e.toString());
-    }
-  }
-
-  /// Parses the passed [amount] and returns a [Money] instance.
-  ///
-  /// The passed [amount] must match the given [pattern] or
-  /// if no pattern is supplied the the default pattern of the
-  /// currency indicated by the [currency]. The S and C characters
-  /// in the pattern are optional.
-  /// If the pattern contains ';' then it is treated as
-  /// 'positivePattern;negativePattern'.
-  ///
-  /// See [format] for details on how to construct a pattern.
-  ///
-  /// Throws an MoneyParseException if the [amount] doesn't
-  /// match the pattern.
-  ///
-  /// If the number of decimals in [amount] exceeds the [Currency]'s
-  /// decimalDigits then excess digits will be ignored.
-  ///
-  /// [currency] - the currency of the [amount].
-  factory Money.parseWithCurrency(String amount, Currency currency,
-      {String? pattern, int? decimalDigits}) {
-    if (amount.isEmpty) {
-      throw MoneyParseException('Empty amount passed.');
-    }
-
-    try {
-      pattern ??= currency.pattern;
-
-      final decoder = PatternDecoder(currency, pattern);
-
+      if (locale != null) {
+        final data = parseLocalizedMoney(
+          amount,
+          currency,
+          locale,
+          pattern: pattern,
+          decimalDigits: decimalDigits,
+          accounting: accounting,
+        );
+        return Money._from(data.amount, data.currency);
+      }
+      if (accounting) {
+        throw MoneyParseException('Accounting format requires a locale.');
+      }
+      final decoder = PatternDecoder(currency, pattern ?? currency.pattern);
       final data = decoder.decode(amount);
-
       return Money._from(
-          data.amount.copyWith(
-              decimalDigits:
-                  checkDecimalDigits(decimalDigits ?? currency.decimalDigits)),
-          currency);
+        data.amount.copyWith(
+          decimalDigits: checkDecimalDigits(
+            decimalDigits ?? currency.decimalDigits,
+          ),
+        ),
+        currency,
+      );
     } catch (e) {
+      if (e is MoneyParseException) {
+        rethrow;
+      }
       throw MoneyParseException(e.toString());
     }
   }
@@ -383,8 +223,11 @@ class Money implements Comparable<Money> {
     final decimals = json['decimals'] as int;
     final isoCode = json['isoCode'] as String;
 
-    return Money.fromBigInt(BigInt.parse(minorUnits),
-        decimalDigits: decimals, isoCode: isoCode);
+    return Money.fromBigInt(
+      BigInt.parse(minorUnits),
+      decimalDigits: decimals,
+      currency: Currency.fromIsoCode(isoCode),
+    );
   }
 
   /* Instantiation ************************************************************/
@@ -393,22 +236,16 @@ class Money implements Comparable<Money> {
   /// for [amount], [currency] and [decimalDigits].
   /// Changing the [currency] does NOT do an exchange calculation the
   /// [amount] is copied across verbatium (e.g. $1.00 AUD > $1.00 USD).
-  /// If you pass an [isoCode] and it is invalid then a
-  /// [UnknownCurrencyException] is thrown.
-  Money copyWith({Fixed? amount, String? isoCode, int? decimalDigits}) {
+  Money copyWith({Fixed? amount, Currency? currency, int? decimalDigits}) {
     checkDecimalDigits((amount ?? this.amount).decimalDigits);
-    Currency? currency = this.currency;
-    if (isoCode != null) {
-      currency = Currencies().find(isoCode);
-      if (currency == null) {
-        throw UnknownCurrencyException(isoCode);
-      }
-    }
     return Money._from(
-        (amount ?? this.amount).copyWith(
-            decimalDigits:
-                checkDecimalDigits(decimalDigits ?? this.amount.decimalDigits)),
-        currency);
+      (amount ?? this.amount).copyWith(
+        decimalDigits: checkDecimalDigits(
+          decimalDigits ?? this.amount.decimalDigits,
+        ),
+      ),
+      currency ?? this.currency,
+    );
   }
 
   /// Returns the underlying minorUnits
@@ -436,20 +273,32 @@ class Money implements Comparable<Money> {
   /// ```dart
   /// Currency aud = Currency.create('AUD', 2);
   /// Currency usd = Currency.create('USD', 2);
-  /// Money invoiceAmount = Money.fromInt(1000, aud);
-  /// Money auToUsExchangeRate = Money.fromInt(68, usd);
+  /// Money invoiceAmount = Money.fromInt(1000, currency: aud);
+  /// Money auToUsExchangeRate = Money.fromInt(68, currency: usd);
   /// Money usdAmount = invoiceAmount.exchangeTo(auToUsExchangeRate);
   /// ```
   Money exchangeTo(ExchangeRate exchangeRate) => exchangeRate.applyRate(this);
 
   /// The same as [Money.parse]  but returns null if we are unable to
   /// [Money.parse] the [monetaryAmount]
-  static Money? tryParse(String monetaryAmount,
-      {required String isoCode, String? pattern, int? decimalDigits}) {
+  static Money? tryParse(
+    String monetaryAmount, {
+    required Currency currency,
+    MoneyLocale? locale,
+    String? pattern,
+    int? decimalDigits,
+    bool accounting = false,
+  }) {
     try {
-      return Money.parse(monetaryAmount,
-          isoCode: isoCode, pattern: pattern, decimalDigits: decimalDigits);
-    } catch (_) {
+      return Money.parse(
+        monetaryAmount,
+        currency: currency,
+        locale: locale,
+        pattern: pattern,
+        decimalDigits: decimalDigits,
+        accounting: accounting,
+      );
+    } on MoneyParseException {
       return null;
     }
   }
@@ -501,7 +350,7 @@ class Money implements Comparable<Money> {
   /// Example:
   /// ```dart
   /// Currency aud = Currency.create('AUD', 2, pattern:r'$0.00');
-  /// Money costPrice = Money.fromInt(1000, aud);
+  /// Money costPrice = Money.fromInt(1000, currency: aud);
   /// costPrice.toString();
   /// > $10.00
   ///
@@ -509,15 +358,31 @@ class Money implements Comparable<Money> {
   /// taxInclusive.toString();
   /// > $11.00
   ///
-  /// taxInclusive.format('SCCC0.00');
+  /// taxInclusive.format(pattern: 'SCCC0.00');
   /// > $AUD11.00
   ///
-  /// taxInclusive.format('SCCC0');
+  /// taxInclusive.format(pattern: 'SCCC0');
   /// > $AUD11
   /// ```
   ///
-  String format([String? pattern]) =>
-      encodedBy(PatternEncoder(pattern ?? currency.pattern));
+  String format({
+    String? pattern,
+    MoneyLocale? locale,
+    bool accounting = false,
+  }) {
+    if (locale != null) {
+      return formatLocalizedMoney(
+        this,
+        locale,
+        pattern: pattern,
+        accounting: accounting,
+      );
+    }
+    if (accounting) {
+      throw ArgumentError('Accounting format requires a locale.');
+    }
+    return encodedBy(PatternEncoder(pattern ?? currency.pattern));
+  }
 
   @override
   String toString() => encodedBy(PatternEncoder(currency.pattern));
@@ -527,10 +392,10 @@ class Money implements Comparable<Money> {
   /// The JSON representation can be used to recreate this [Money] instance
   /// using the [Money.fromJson] factory.
   Map<String, dynamic> toJson() => {
-        'minorUnits': amount.minorUnits.toString(),
-        'decimals': amount.decimalDigits,
-        'isoCode': currency.isoCode,
-      };
+    'minorUnits': amount.minorUnits.toString(),
+    'decimals': amount.decimalDigits,
+    'isoCode': currency.isoCode,
+  };
 
   /// The component of the number before the decimal point
   BigInt get integerPart => amount.integerPart;
@@ -554,7 +419,7 @@ class Money implements Comparable<Money> {
   static Money decoding<T>(T value, MoneyDecoder<T> decoder) {
     final data = decoder.decode(value);
 
-    return Money.fromFixedWithCurrency(data.amount, data.currency);
+    return Money.fromFixed(data.amount, currency: data.currency);
   }
 
   /// Encodes a [Money] instance as a `<T>`.
@@ -605,12 +470,10 @@ class Money implements Comparable<Money> {
   /* Comparison ***************************************************************/
 
   /// Returns `true` if this money value is in the specified [currency].
-  bool isInCurrency(String isoCode) => currency == Currencies().find(isoCode);
-  bool isInCurrencyWithCurrency(Currency other) => currency == other;
+  bool isInCurrency(Currency currency) => this.currency == currency;
 
   /// Returns `true` if this money value is in same currency as [other].
-  bool isInSameCurrencyAs(Money other) =>
-      isInCurrencyWithCurrency(other.currency);
+  bool isInSameCurrencyAs(Money other) => isInCurrency(other.currency);
 
   /// Compares this to [other].
   ///
@@ -636,7 +499,9 @@ class Money implements Comparable<Money> {
   /// otherwise.
   bool operator <(Money other) {
     _preconditionThatCurrencyTheSameFor(
-        other, () => 'Cannot compare money in different currencies.');
+      other,
+      () => 'Cannot compare money in different currencies.',
+    );
 
     return amount < other.amount;
   }
@@ -647,7 +512,9 @@ class Money implements Comparable<Money> {
   /// otherwise.
   bool operator <=(Money other) {
     _preconditionThatCurrencyTheSameFor(
-        other, () => 'Cannot compare money in different currencies.');
+      other,
+      () => 'Cannot compare money in different currencies.',
+    );
 
     return amount <= other.amount;
   }
@@ -658,7 +525,9 @@ class Money implements Comparable<Money> {
   /// otherwise.
   bool operator >(Money other) {
     _preconditionThatCurrencyTheSameFor(
-        other, () => 'Cannot compare money in different currencies.');
+      other,
+      () => 'Cannot compare money in different currencies.',
+    );
 
     return amount > other.amount;
   }
@@ -669,7 +538,9 @@ class Money implements Comparable<Money> {
   /// otherwise.
   bool operator >=(Money other) {
     _preconditionThatCurrencyTheSameFor(
-        other, () => 'Cannot compare money in different currencies.');
+      other,
+      () => 'Cannot compare money in different currencies.',
+    );
 
     return amount >= other.amount;
   }
@@ -703,10 +574,11 @@ class Money implements Comparable<Money> {
   List<Money> allocationTo(int targets) {
     if (targets < 1) {
       throw ArgumentError.value(
-          targets,
-          'targets',
-          'Number of targets must not be less than one, '
-              'cannot allocate to nothing.');
+        targets,
+        'targets',
+        'Number of targets must not be less than one, '
+            'cannot allocate to nothing.',
+      );
     }
 
     return allocationAccordingTo(List<int>.filled(targets, 1));
@@ -742,21 +614,27 @@ class Money implements Comparable<Money> {
   /// we treated it as if it has 16 decimal places.
   /// Use [multiplyByNum] if want to explicitly control the number of
   /// decimal places considered in [multiplier].
-  Money operator *(num multiplier) => _withAmount(amount
-      .multiply(multiplier, decimalDigits: 16)
-      .copyWith(decimalDigits: decimalDigits));
+  Money operator *(num multiplier) => _withAmount(
+    amount
+        .multiply(multiplier, decimalDigits: 16)
+        .copyWith(decimalDigits: decimalDigits),
+  );
 
-  Money multiplyByNum(num multiplier, [int? decimalDigits = 16]) =>
-      _withAmount(amount
-          .multiply(multiplier,
-              decimalDigits: decimalDigits == null
-                  ? null
-                  : checkDecimalDigits(decimalDigits))
-          .copyWith(decimalDigits: decimalDigits));
+  Money multiplyByNum(num multiplier, [int? decimalDigits = 16]) => _withAmount(
+    amount
+        .multiply(
+          multiplier,
+          decimalDigits: decimalDigits == null
+              ? null
+              : checkDecimalDigits(decimalDigits),
+        )
+        .copyWith(decimalDigits: decimalDigits),
+  );
 
   /// Returns [Money] divided by [divisor], using schoolbook rounding.
   Money operator /(num divisor) => _withAmount(
-      amount.divide(divisor).copyWith(decimalDigits: currency.decimalDigits));
+    amount.divide(divisor).copyWith(decimalDigits: currency.decimalDigits),
+  );
 
   /// Calculates the percentage that this is of [base].
   /// So this:10, base: 100 yeilds 0.1 which is 10%.
@@ -764,15 +642,16 @@ class Money implements Comparable<Money> {
   Percentage percentageOf(Money base) {
     final scale = max(decimalDigits, base.decimalDigits);
     return Percentage.fromFixed(
-        (toFixed() / base.toFixed() * Fixed.fromInt(100, decimalDigits: 0))
-            .copyWith(decimalDigits: scale));
+      (toFixed() / base.toFixed() * Fixed.fromInt(100, decimalDigits: 0))
+          .copyWith(decimalDigits: scale),
+    );
   }
 
   /// Multiples this by the given percentage
   /// $1 * 20% = $0.20
-  Money multipliedByPercentage(Percentage percentage) =>
-      multiplyByFixed(percentage)
-          .divideByFixed(Fixed.fromInt(100, decimalDigits: 0));
+  Money multipliedByPercentage(Percentage percentage) => multiplyByFixed(
+    percentage,
+  ).divideByFixed(Fixed.fromInt(100, decimalDigits: 0));
 
   /// Divides this by [divisor] and returns the result as a double
   double dividedBy(Money divisor) {
@@ -784,17 +663,19 @@ class Money implements Comparable<Money> {
     return numerator / denominator;
   }
 
-  Money multiplyByFixed(Fixed multiplier) => Money.fromFixedWithCurrency(
-      multiplyAndRescale(amount, multiplier, currency.decimalDigits), currency);
+  Money multiplyByFixed(Fixed multiplier) => Money.fromFixed(
+    multiplyAndRescale(amount, multiplier, currency.decimalDigits),
+    currency: currency,
+  );
 
   Money divideByFixed(Fixed divisor) {
     checkDecimalDigits(divisor.decimalDigits);
-    return Money.fromFixedWithCurrency(amount / divisor, currency);
+    return Money.fromFixed(amount / divisor, currency: currency);
   }
 
   Money modulusFixed(Fixed other) {
     checkDecimalDigits(other.decimalDigits);
-    return Money.fromFixedWithCurrency(amount % other, currency);
+    return Money.fromFixed(amount % other, currency: currency);
   }
 
   /* ************************************************************************ */
@@ -802,8 +683,10 @@ class Money implements Comparable<Money> {
   /// Creates new instance with the same currency and given [amount].
   Money _withAmount(Fixed amount) => Money._from(amount, currency);
 
-  void _preconditionThatCurrencyTheSameFor(Money other,
-      [String Function()? message]) {
+  void _preconditionThatCurrencyTheSameFor(
+    Money other, [
+    String Function()? message,
+  ]) {
     String defaultMessage() =>
         'Cannot operate with money values in different currencies.';
 

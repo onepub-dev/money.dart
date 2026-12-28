@@ -35,7 +35,7 @@ final sar = Currency.create(
   pattern: '\u200F#,##0.00\u00A0S;\u200F\u200E-#,##0.00\u00A0S',
 );
 
-final amount = Money.fromIntWithCurrency(-1050, sar);
+final amount = Money.fromInt(-1050, currency: sar);
 final displayed = amount.toString();
 
 // Logical character order (not necessarily visual order on screen):
@@ -71,9 +71,9 @@ where the pattern allows a minus sign.
 These inputs illustrate compatibility with copied text:
 
 ```dart
-assert(Money.parse('\u200F1,050.50\u00A0ر.س.\u200F', isoCode: 'SAR')
+assert(Money.parse('\u200F1,050.50\u00A0ر.س.\u200F', currency: Currency.fromIsoCode('SAR'))
         .minorUnits == BigInt.from(105050));
-assert(Money.parse('\u061C-\u200F١٬٠٥٠٫٥٠\u00A0ر.س.\u200F', isoCode: 'SAR')
+assert(Money.parse('\u061C-\u200F١٬٠٥٠٫٥٠\u00A0ر.س.\u200F', currency: Currency.fromIsoCode('SAR'))
         .minorUnits == BigInt.from(-105050));
 ```
 

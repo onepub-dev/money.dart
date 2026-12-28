@@ -27,8 +27,9 @@ void main() {
 
     test('returns all currencies correctly', () {
       expect(Currencies().getRegistered(), [...CommonCurrencies().asList()]);
-      expect(Currencies().getRegistered().map((c) => c.isoCode),
-          [...CommonCurrencies().asList().map((currency) => currency.isoCode)]);
+      expect(Currencies().getRegistered().map((c) => c.isoCode), [
+        ...CommonCurrencies().asList().map((currency) => currency.isoCode),
+      ]);
     });
 
     test('operators', () {
