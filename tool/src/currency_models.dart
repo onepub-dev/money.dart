@@ -2,10 +2,7 @@ class ExistingCurrency {
   final String code;
   final Map<String, dynamic> data;
 
-  ExistingCurrency({
-    required this.code,
-    required this.data,
-  });
+  ExistingCurrency({required this.code, required this.data});
 
   String? get symbol => data['symbol'] as String?;
   String? get pattern => data['pattern'] as String?;

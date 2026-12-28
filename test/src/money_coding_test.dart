@@ -41,40 +41,41 @@ void main() {
 
   group('Money', () {
     test('encoding', () {
-      final fiveDollars = Money.fromIntWithCurrency(500, usd);
+      final fiveDollars = Money.fromInt(500, currency: usd);
 
       expect(fiveDollars.encodedBy(_TestEncoder()), equals('USD 500'));
     });
 
     test('decoding', () {
       final money = Money.decoding(
-          MoneyData.from(Fixed.fromNum(500, decimalDigits: 2), usd),
-          _TestDecoder());
+        MoneyData.from(Fixed.fromNum(500, decimalDigits: 2), usd),
+        _TestDecoder(),
+      );
 
-      expect(money, equals(Money.fromIntWithCurrency(50000, usd)));
+      expect(money, equals(Money.fromInt(50000, currency: usd)));
     });
 
     group('round trip', () {
       test('single-character symbol', () {
-        final m1 = Money.fromNumWithCurrency(0, CommonCurrencies().aud);
-        final m2 =
-            Money.parseWithCurrency(m1.toString(), CommonCurrencies().aud);
+        final m1 = Money.fromNum(0, currency: CommonCurrencies().aud);
+        final m2 = Money.parse(m1.toString(), currency: CommonCurrencies().aud);
 
         expect(m1, m2);
       });
 
       test('multi-character symbol', () {
-        final m1 = Money.fromIntWithCurrency(0, CommonCurrencies().brl);
-        final m2 =
-            Money.parseWithCurrency(m1.toString(), CommonCurrencies().brl);
+        final m1 = Money.fromInt(0, currency: CommonCurrencies().brl);
+        final m2 = Money.parse(m1.toString(), currency: CommonCurrencies().brl);
 
         expect(m1, m2);
       });
     });
 
     test('decoding exception', () {
-      expect(() => Money.decoding('invalid data', _FailingDecoder()),
-          throwsFormatException);
+      expect(
+        () => Money.decoding('invalid data', _FailingDecoder()),
+        throwsFormatException,
+      );
     });
   });
 }

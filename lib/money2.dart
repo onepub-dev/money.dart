@@ -52,11 +52,11 @@
 /// ```dart
 /// import 'money2.dart';
 /// Currency aud = Currency.create('AUD', 2, pattern:r'$0.00');
-/// Money costPrice = Money.fromInt(1000, aud);
+/// Money costPrice = Money.fromInt(1000, currency: aud);
 /// print(costPrice.toString());
 ///   > $10.00
 ///
-/// Money spareChange = Money.parse('$10.50', aud);
+/// Money spareChange = Money.parse(r'$10.50', currency: aud);
 ///
 /// Money lunchMoney = aud.parse('$11.50');
 ///
@@ -64,10 +64,10 @@
 /// print(taxInclusive.toString());
 ///   > $11.00
 ///
-/// print(taxInclusive.format('SCCC0.00'));
+/// print(taxInclusive.format(pattern: 'SCCC0.00'));
 ///   > $AUD11.00
 ///
-/// print(taxInclusive.format('SCCC0'));
+/// print(taxInclusive.format(pattern: 'SCCC0'));
 ///   > $AUD11
 /// ```
 
@@ -88,4 +88,6 @@ export 'src/exchange_rates/exchange_platform.dart';
 export 'src/exchange_rates/exchange_rate.dart';
 export 'src/money.dart';
 export 'src/money_data.dart';
+export 'src/money_formatter.dart';
+export 'src/money_locale.dart';
 export 'src/percentage.dart';

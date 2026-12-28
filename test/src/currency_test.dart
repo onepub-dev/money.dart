@@ -21,6 +21,34 @@ void main() {
       expect(currency.decimalDigits, equals(2));
     });
 
+    test('typed currency lookup resolves built-in and registered codes', () {
+      final usd = CommonCurrencies().usd;
+      expect(Currency.fromIsoCode('USD'), same(usd));
+      expect(Currency.tryFromIsoCode('USD'), same(usd));
+
+      final custom = Currency.create(
+        'TYPED_TEST_CUSTOM',
+        4,
+        symbol: 'TTC',
+        isIso: false,
+      );
+      expect(Currency.tryFromIsoCode(custom.isoCode), isNull);
+      expect(
+        () => Currency.fromIsoCode(custom.isoCode),
+        throwsA(isA<UnknownCurrencyException>()),
+      );
+
+      final unregistered = Money.fromInt(12345, currency: custom);
+      expect(unregistered.currency, same(custom));
+      expect(unregistered.minorUnits, BigInt.from(12345));
+      expect(unregistered.decimalDigits, 4);
+
+      Currencies().register(custom);
+      expect(Currency.fromIsoCode(custom.isoCode), same(custom));
+      expect(Currency.tryFromIsoCode(custom.isoCode), same(custom));
+      expect(Money.fromJson(unregistered.toJson()), unregistered);
+    });
+
     test('cannot be instantiated with empty isoCode', () {
       expect(() => Currency.create('', 0), throwsArgumentError);
     });
@@ -49,10 +77,10 @@ void main() {
       /// proposed
       final t2 = Currency.create('BTC', 8, symbol: '₿', pattern: 'S0.########');
 
-      expect(Money.parseWithCurrency('1', t2).toString(), equals('₿1'));
-      expect(Money.parseWithCurrency('1.1', t2).toString(), equals('₿1.1'));
-      expect(Money.parseWithCurrency('1.11', t2).toString(), equals('₿1.11'));
-      expect(Money.parseWithCurrency('1.01', t2).toString(), equals('₿1.01'));
+      expect(Money.parse('1', currency: t2).toString(), equals('₿1'));
+      expect(Money.parse('1.1', currency: t2).toString(), equals('₿1.1'));
+      expect(Money.parse('1.11', currency: t2).toString(), equals('₿1.11'));
+      expect(Money.parse('1.01', currency: t2).toString(), equals('₿1.01'));
     });
 
     group('JSON serialization', () {
@@ -80,7 +108,7 @@ void main() {
         'name': 'US Dollar',
         'isIso': true,
         'isDeprecated': false,
-        'replacedBy': null
+        'replacedBy': null,
       };
 
       test('works correctly', () {

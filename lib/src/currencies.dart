@@ -127,8 +127,9 @@ class Currencies {
 
       if (codeLength < 2) {
         throw MoneyParseException(
-            'The Country IsoCode length (e.g. CC) must be at '
-            'least 2 characters long');
+          'The Country IsoCode length (e.g. CC) must be at '
+          'least 2 characters long',
+        );
       }
 
       final isoCode = _extractIsoCode(monetaryAmountWithIsoCode, codeLength);
@@ -154,7 +155,7 @@ class Currencies {
     final decoder = PatternDecoder(currency, pattern);
     final moneyData = decoder.decode(monetaryAmount);
 
-    return Money.fromFixedWithCurrency(moneyData.amount, currency);
+    return Money.fromFixed(moneyData.amount, currency: currency);
   }
 
   /// Searches the list of registered [Currency]s.
@@ -228,8 +229,10 @@ class Currencies {
   String _stripCode(Currency? currency, String monetaryAmountWithIsoCode) {
     String monetaryAmount;
     if (currency != null && !_containsCode(currency.pattern)) {
-      final isoCode =
-          _extractIsoCode(monetaryAmountWithIsoCode, currency.isoCode.length);
+      final isoCode = _extractIsoCode(
+        monetaryAmountWithIsoCode,
+        currency.isoCode.length,
+      );
 
       /// Remove the currency isoCode
       monetaryAmount = monetaryAmountWithIsoCode.replaceFirst(isoCode, '');
@@ -258,12 +261,14 @@ class Currencies {
     final matches = regEx.allMatches(monetaryValue);
     if (matches.isEmpty) {
       throw MoneyParseException(
-          'No currency isoCode found in the pattern: $monetaryValue');
+        'No currency isoCode found in the pattern: $monetaryValue',
+      );
     }
 
     if (matches.length > 1) {
       throw MoneyParseException(
-          '''More than one currency isoCode found in the pattern: $monetaryValue''');
+        '''More than one currency isoCode found in the pattern: $monetaryValue''',
+      );
     }
 
     return monetaryValue.substring(matches.first.start, matches.first.end);

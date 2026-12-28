@@ -4,10 +4,11 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 # A real compile and execution, not just a platform annotation or import test.
-dart run tool/runtime_smoke.dart
-dart compile js tool/runtime_smoke.dart -o "$work/runtime.js"
+for file in runtime_smoke locale_runtime_smoke; do
+dart run "tool/$file.dart"
+dart compile js "tool/$file.dart" -o "$work/runtime.js"
 node "$work/runtime.js"
-dart compile wasm tool/runtime_smoke.dart -o "$work/runtime.wasm"
+dart compile wasm "tool/$file.dart" -o "$work/runtime.wasm"
 cat > "$work/run.mjs" <<'JS'
 import {readFile} from 'node:fs/promises';
 import {compile} from './runtime.mjs';
@@ -16,4 +17,5 @@ const app = await (await compile(wasm)).instantiate({});
 app.invokeMain();
 JS
 node "$work/run.mjs"
+done
 echo 'Native, JavaScript and WebAssembly runtime checks passed.'

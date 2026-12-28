@@ -1,0 +1,4 @@
+# This fixture is analyzed with the Flutter SDK, not the standalone Dart SDK.
+analyzer:
+  exclude:
+    - build/**

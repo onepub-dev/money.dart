@@ -44,7 +44,8 @@ String generateCode(List<CurrencyDef> defs) {
     ..writeln(' *')
     ..writeln(' * This file is part of the “Money2” project.')
     ..writeln(
-        ' * See the LICENSE file in the project root for full license text.')
+      ' * See the LICENSE file in the project root for full license text.',
+    )
     ..writeln(' */')
     ..writeln()
     ..writeln("import 'currency.dart';")
@@ -55,7 +56,7 @@ String generateCode(List<CurrencyDef> defs) {
     ..writeln('/// ```dart')
     ..writeln('/// final common = CommonCurrencies();')
     ..writeln('/// final usd = common.usd;')
-    ..writeln('/// final price = Money.fromIntWithCurrency(1000, usd);')
+    ..writeln('/// final price = Money.fromInt(1000, currency: usd);')
     ..writeln(r'/// print(price); // $10.00')
     ..writeln('/// ```')
     ..writeln()
@@ -85,14 +86,18 @@ String generateCode(List<CurrencyDef> defs) {
     if (d.groupSeparator != null &&
         d.groupSeparator!.isNotEmpty &&
         d.groupSeparator != ',') {
-      buf.writeln('    groupSeparator: '
-          '${_stringLiteral(d.groupSeparator!)},');
+      buf.writeln(
+        '    groupSeparator: '
+        '${_stringLiteral(d.groupSeparator!)},',
+      );
     }
     if (d.decimalSeparator != null &&
         d.decimalSeparator!.isNotEmpty &&
         d.decimalSeparator != '.') {
-      buf.writeln('    decimalSeparator: '
-          '${_stringLiteral(d.decimalSeparator!)},');
+      buf.writeln(
+        '    decimalSeparator: '
+        '${_stringLiteral(d.decimalSeparator!)},',
+      );
     }
     if (!d.isIso) {
       buf.writeln('    isIso: false,');
@@ -140,7 +145,7 @@ Each row represents a currency available via the `CommonCurrencies` class:''')
     ..writeln('```dart')
     ..writeln('final common = CommonCurrencies();')
     ..writeln('final usd = common.usd;')
-    ..writeln('final amount = Money.fromIntWithCurrency(2500, usd);')
+    ..writeln('final amount = Money.fromInt(2500, currency: usd);')
     ..writeln(r'print(amount); // $25.00')
     ..writeln('```')
     ..writeln()
@@ -152,23 +157,29 @@ Each row represents a currency available via the `CommonCurrencies` class:''')
     ..writeln('dart tool/update_currencies.dart')
     ..writeln('```')
     ..writeln()
-    ..writeln('| Code | Common | ISO | Name | Country | Unit | Symbol | '
-        'Pattern | Group Sep | Decimal Sep | Decimal Digits |')
-    ..writeln('|------|--------|-----|------|---------|------|--------|'
-        '---------|-----------|-------------|----------------|');
+    ..writeln(
+      '| Code | Common | ISO | Name | Country | Unit | Symbol | '
+      'Pattern | Group Sep | Decimal Sep | Decimal Digits |',
+    )
+    ..writeln(
+      '|------|--------|-----|------|---------|------|--------|'
+      '---------|-----------|-------------|----------------|',
+    );
 
   for (final d in defs) {
-    buf.writeln('| ${d.code} '
-        '| ${d.varName} '
-        '| ${d.isIso ? 'Yes' : 'No'} '
-        '| ${d.name} '
-        '| ${d.country} '
-        '| ${d.unit} '
-        '| ${d.symbol ?? ''} '
-        '| ${d.pattern ?? ''} '
-        '| ${d.groupSeparator ?? ''} '
-        '| ${d.decimalSeparator ?? ''} '
-        '| ${d.decimalDigits} |');
+    buf.writeln(
+      '| ${d.code} '
+      '| ${d.varName} '
+      '| ${d.isIso ? 'Yes' : 'No'} '
+      '| ${d.name} '
+      '| ${d.country} '
+      '| ${d.unit} '
+      '| ${d.symbol ?? ''} '
+      '| ${d.pattern ?? ''} '
+      '| ${d.groupSeparator ?? ''} '
+      '| ${d.decimalSeparator ?? ''} '
+      '| ${d.decimalDigits} |',
+    );
   }
 
   return buf.toString();
@@ -245,15 +256,19 @@ Future<String> generateAliasCode(List<CurrencyDef> defs, CldrData cldr) async {
   final buffer = StringBuffer()
     ..writeln('// GENERATED CODE - DO NOT MODIFY BY HAND.')
     ..writeln(
-        '// CLDR 48 standard currency symbols, current tender territories.')
+      '// CLDR 48 standard currency symbols, current tender territories.',
+    )
     ..writeln('// Existing 7.0.1 aliases are preserved for compatibility.')
-    ..writeln('const currencyAliases = '
-        '<String, (String, List<String>, List<String>)>{');
+    ..writeln(
+      'const currencyAliases = '
+      '<String, (String, List<String>, List<String>)>{',
+    );
   for (final def in sorted) {
     final primary = def.symbol ?? r'$';
     final legacy = _legacyAliases[def.code];
-    final prior =
-        legacy != null && legacy.$1 == primary ? [legacy.$2] : <String>[];
+    final prior = legacy != null && legacy.$1 == primary
+        ? [legacy.$2]
+        : <String>[];
     final generated = <String, Set<String>>{};
     if (def.isIso && !def.isDeprecated) {
       for (final locale in cldr.aliasLocalesForCurrency(def.code)) {

@@ -22,8 +22,10 @@ Future<List<Map<String, dynamic>>> applyCldrFormatting(
     final needsSymbol = _isMissing(entry['symbol']);
     final needsPattern = _isMissing(entry['pattern']);
     // Whitespace is a valid grouping separator.
-    final needsGroup =
-        _isMissing(entry['groupSeparator'], allowWhitespace: true);
+    final needsGroup = _isMissing(
+      entry['groupSeparator'],
+      allowWhitespace: true,
+    );
     final needsDecimal = _isMissing(entry['decimalSeparator']);
 
     if (needsSymbol || needsPattern || needsGroup || needsDecimal) {
@@ -32,7 +34,8 @@ Future<List<Map<String, dynamic>>> applyCldrFormatting(
       final pattern = needsPattern ? format?.pattern : null;
       final groupSeparator = needsGroup ? format?.groupSeparator : null;
       final decimalSeparator = needsDecimal ? format?.decimalSeparator : null;
-      final missingCldr = cldr != null &&
+      final missingCldr =
+          cldr != null &&
           ((needsSymbol && symbol == null) ||
               (needsPattern && pattern == null) ||
               (needsGroup && groupSeparator == null) ||
@@ -122,8 +125,10 @@ void validateSeparators(Map<String, dynamic> entry) {
   final group = entry['groupSeparator'] as String? ?? ',';
   final decimal = entry['decimalSeparator'] as String? ?? '.';
   if (group == decimal) {
-    throw StateError('Currency ${entry['code']} has identical grouping '
-        'and decimal separators.');
+    throw StateError(
+      'Currency ${entry['code']} has identical grouping '
+      'and decimal separators.',
+    );
   }
 }
 

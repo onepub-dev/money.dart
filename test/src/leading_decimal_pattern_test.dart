@@ -12,10 +12,10 @@ void main() {
       ('-S.00', -150, r'-$1.50'),
       ('CCC.00', 5, 'USD0.05'),
     ]) {
-      final amount = Money.fromIntWithCurrency(minorUnits, usd);
-      expect(amount.format(pattern), text, reason: pattern);
+      final amount = Money.fromInt(minorUnits, currency: usd);
+      expect(amount.format(pattern: pattern), text, reason: pattern);
       expect(
-        Money.parseWithCurrency(text, usd, pattern: pattern),
+        Money.parse(text, currency: usd, pattern: pattern),
         amount,
         reason: pattern,
       );

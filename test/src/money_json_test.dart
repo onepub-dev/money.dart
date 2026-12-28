@@ -10,7 +10,7 @@ import 'package:money2/money2.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final money = Money.fromInt(1025, isoCode: 'USD');
+  final money = Money.fromInt(1025, currency: Currency.fromIsoCode('USD'));
   final expectedJson = <String, dynamic>{
     'minorUnits': '1025',
     'decimals': 2,
@@ -57,7 +57,7 @@ void main() {
     final decimalPart = BigInt.from(123456789012);
     final privateNetWealthMoney = Money.fromBigInt(
       privateNetWealth * largeScaleCurrency.decimalDigitsFactor + decimalPart,
-      isoCode: 'test',
+      currency: Currency.fromIsoCode('test'),
     );
     expect(privateNetWealthMoney.amount.integerPart, equals(privateNetWealth));
     expect(privateNetWealthMoney.amount.decimalPart, equals(decimalPart));

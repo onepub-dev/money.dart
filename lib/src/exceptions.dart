@@ -9,9 +9,12 @@ class MismatchedCurrencyException extends MoneyException {
 
   /// Thrown if an exchange is attempted with a [Money] has a [Currency] which
   /// doesn't match the exchange rate.
-  MismatchedCurrencyException(
-      {required String expected, required String actual}) {
-    message = "The exchange rate 'fromCurrency' of $expected is not the "
+  MismatchedCurrencyException({
+    required String expected,
+    required String actual,
+  }) {
+    message =
+        "The exchange rate 'fromCurrency' of $expected is not the "
         "same as the Money's currency $actual";
   }
 }
@@ -39,17 +42,19 @@ class MoneyParseException implements MoneyException {
   MoneyParseException(this.message);
 
   ///
-  factory MoneyParseException.fromValue(
-      {required String compressedPattern,
-      required int patternIndex,
-      required String compressedValue,
-      required int monetaryIndex,
-      required String monetaryValue}) {
+  factory MoneyParseException.fromValue({
+    required String compressedPattern,
+    required int patternIndex,
+    required String compressedValue,
+    required int monetaryIndex,
+    required String monetaryValue,
+  }) {
     final found = monetaryIndex < compressedValue.length
         ? 'contained an unexpected character '
-            "'${compressedValue[monetaryIndex]}'"
+              "'${compressedValue[monetaryIndex]}'"
         : 'ended unexpectedly';
-    final message = '''
+    final message =
+        '''
 $monetaryValue $found at pos $monetaryIndex
         when a match for pattern character ${compressedPattern[patternIndex]} at pos $patternIndex was expected.''';
     return MoneyParseException(message);

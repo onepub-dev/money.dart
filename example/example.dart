@@ -5,6 +5,7 @@
  */
 import 'package:decimal/decimal.dart';
 import 'package:money2/money2.dart';
+
 // The print statements are intended for this example.
 // ignore_for_file: avoid_print
 
@@ -12,11 +13,14 @@ void main() {
   /// Create money from Fixed amount
 
   final fixed = Fixed.fromInt(100);
-  Money.parse('1.23', isoCode: 'AUD');
+  Money.parse('1.23', currency: Currency.fromIsoCode('AUD'));
 
-  Money.fromFixed(fixed, isoCode: 'AUD');
+  Money.fromFixed(fixed, currency: Currency.fromIsoCode('AUD'));
 
-  Money.fromDecimal(Decimal.parse('1.23'), isoCode: 'EUR');
+  Money.fromDecimal(
+    Decimal.parse('1.23'),
+    currency: Currency.fromIsoCode('EUR'),
+  );
 
   ///
   /// Create a money which stores $USD 10.00
@@ -25,7 +29,7 @@ void main() {
   ///   monetary value.
   /// So $10.00 is 1000 cents.
   ///
-  final costPrice = Money.fromInt(1000, isoCode: 'USD');
+  final costPrice = Money.fromInt(1000, currency: Currency.fromIsoCode('USD'));
 
   print(costPrice);
   // > $10.00
@@ -36,15 +40,15 @@ void main() {
   /// The [Currency] of salePrice is USD.
   ///
   final salePrice = CommonCurrencies().usd.parse(r'$10.50');
-  print(salePrice.format('SCC 0.0'));
+  print(salePrice.format(pattern: 'SCC 0.0'));
   // > $US 10.50
 
   ///
   /// Create a [Money] instance from a String
   /// using [Money.parse]
   ///
-  final taxPrice = Money.parse(r'$1.50', isoCode: 'USD');
-  print(taxPrice.format('CC 0.0 S'));
+  final taxPrice = Money.parse(r'$1.50', currency: Currency.fromIsoCode('USD'));
+  print(taxPrice.format(pattern: 'CC 0.0 S'));
   // > US 1.50 $
 
   ///
@@ -58,18 +62,18 @@ void main() {
   final usd = Currency.create('USD', 3);
 
   final cheapIPhone = Currencies().parse(r'$USD1500.0', pattern: 'SCCC0.0');
-  print(cheapIPhone.format('SCC0.0'));
+  print(cheapIPhone.format(pattern: 'SCC0.0'));
   // > $US1500.00
 
   final expensiveIPhone = Currencies().parse(r'$AUD2000.0', pattern: 'SCCC0.0');
-  print(expensiveIPhone.format('SCC0.0'));
+  print(expensiveIPhone.format(pattern: 'SCC0.0'));
   // > $AUD2000.00
 
   /// Register a non-common currency (dogecoin)
   Currencies().register(Currency.create('DODGE', 5, symbol: 'Ð'));
   final dodge = Currencies().find('DODGE');
-  Money.fromNumWithCurrency(0.1123, dodge!);
-  Money.fromNum(0.1123, isoCode: 'DODGE');
+  Money.fromNum(0.1123, currency: dodge!);
+  Money.fromNum(0.1123, currency: Currency.fromIsoCode('DODGE'));
 
   ///
   /// Do some maths
@@ -89,7 +93,7 @@ void main() {
   ///     the currency.
   /// # - a digit if required
   /// 0 - a digit or the zero character as padding.
-  print(taxInclusive.format('SCC #.00'));
+  print(taxInclusive.format(pattern: 'SCC #.00'));
   // > $US 11.00
 
   ///
@@ -105,7 +109,7 @@ void main() {
   ///      0 - force at least a single digit in the output.
   ///
   final jpy = Currency.create('JPY', 0, symbol: '¥', pattern: 'S0');
-  final jpyMoney = Money.fromIntWithCurrency(500, jpy);
+  final jpyMoney = Money.fromInt(500, currency: jpy);
   print(jpyMoney);
   // > ¥500
 
@@ -118,13 +122,16 @@ void main() {
   ///      and '.' for the group separator.
   ///      -> 1.000,00
   ///
-  final euro = Currency.create('EUR', 2,
-      symbol: '€',
-      groupSeparator: '.',
-      decimalSeparator: ',',
-      pattern: '#,##0.00 S');
+  final euro = Currency.create(
+    'EUR',
+    2,
+    symbol: '€',
+    groupSeparator: '.',
+    decimalSeparator: ',',
+    pattern: '#,##0.00 S',
+  );
 
-  final bmwPrice = Money.fromIntWithCurrency(10025090, euro);
+  final bmwPrice = Money.fromInt(10025090, currency: euro);
   print(bmwPrice);
   // > 100.250,90 €
 
@@ -134,26 +141,32 @@ void main() {
   ///
 
   // 100,345.30 usd
-  final teslaPrice = Money.fromInt(10034530, isoCode: 'USD');
+  final teslaPrice = Money.fromInt(
+    10034530,
+    currency: Currency.fromIsoCode('USD'),
+  );
 
-  print(teslaPrice.format('###,###'));
+  print(teslaPrice.format(pattern: '###,###'));
   // > 100,345
 
-  print(teslaPrice.format('S###,###.##'));
+  print(teslaPrice.format(pattern: 'S###,###.##'));
   // > $100,345.3
 
-  print(teslaPrice.format('CC###,###.#0'));
+  print(teslaPrice.format(pattern: 'CC###,###.#0'));
   // > US100,345.30
 
   // 100,345.30 EUR
-  final euroCostPrice = Money.fromInt(10034530, isoCode: 'EUR');
-  print(euroCostPrice.format('###,###'));
+  final euroCostPrice = Money.fromInt(
+    10034530,
+    currency: Currency.fromIsoCode('EUR'),
+  );
+  print(euroCostPrice.format(pattern: '###,###'));
   // > 100345
 
-  print(euroCostPrice.format('###,###.## S'));
+  print(euroCostPrice.format(pattern: '###,###.## S'));
   // > 100.345,3 €
 
-  print(euroCostPrice.format('###,###.#0 CC'));
+  print(euroCostPrice.format(pattern: '###,###.#0 CC'));
   // > 100.345,30 EU
 
   ///
@@ -168,10 +181,10 @@ void main() {
   // the currency isoCode that the currency was created with.
   final usDollar = Currencies().find('USD');
 
-  final invoicePrice = Money.fromIntWithCurrency(1000, usDollar!);
+  final invoicePrice = Money.fromInt(1000, currency: usDollar!);
 
   ///
-  print(invoicePrice.format('SCCC 0.00'));
+  print(invoicePrice.format(pattern: 'SCCC 0.00'));
   // $USD 10.00
 
   // Do some maths
@@ -179,7 +192,7 @@ void main() {
   print(taxInclusivePrice);
   // $11.00
 
-  print(taxInclusivePrice.format('SCC 0.00'));
+  print(taxInclusivePrice.format(pattern: 'SCC 0.00'));
   // $US 11.00
 
   // retrieve all registered currencies

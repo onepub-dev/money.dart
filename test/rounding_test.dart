@@ -14,13 +14,13 @@ void main() {
   final usd = Currency.create('USD', 2);
 
   test('Rounding', () {
-    expect(Money.fromNumWithCurrency(69.99, usd).minorUnits.toInt(), 6999);
-    expect(Money.fromNumWithCurrency(10.00, usd).minorUnits.toInt(), 1000);
+    expect(Money.fromNum(69.99, currency: usd).minorUnits.toInt(), 6999);
+    expect(Money.fromNum(10.00, currency: usd).minorUnits.toInt(), 1000);
 
-    expect(Money.fromNumWithCurrency(10.0000001, usd).minorUnits.toInt(), 1000);
-    expect(Money.fromNumWithCurrency(10.004, usd).minorUnits.toInt(), 1000);
-    expect(Money.fromNumWithCurrency(10.005, usd).minorUnits.toInt(), 1001);
+    expect(Money.fromNum(10.0000001, currency: usd).minorUnits.toInt(), 1000);
+    expect(Money.fromNum(10.004, currency: usd).minorUnits.toInt(), 1000);
+    expect(Money.fromNum(10.005, currency: usd).minorUnits.toInt(), 1001);
 
-    expect(Money.fromNumWithCurrency(29.99, usd).minorUnits.toInt(), 2999);
+    expect(Money.fromNum(29.99, currency: usd).minorUnits.toInt(), 2999);
   });
 }

@@ -1,0 +1,55 @@
+import 'package:money2_v7/money2.dart' as old;
+import 'package:money2_v8/money2.dart' as candidate;
+
+int sink = 0;
+double time(int Function() f, int n) {
+  final watch = Stopwatch()..start();
+  for (var i = 0; i < n; i++) {
+    sink ^= f();
+  }
+  watch.stop();
+  return watch.elapsedMicroseconds * 1000 / n;
+}
+void compare(String name, int Function() a, int Function() b, {int n = 3000}) {
+  time(a, n * 2);
+  time(b, n * 2);
+  final aa = <double>[], bb = <double>[];
+  for (var i = 0; i < 11; i++) {
+    if (i.isEven) {
+      aa.add(time(a, n)); bb.add(time(b, n));
+    } else {
+      bb.add(time(b, n)); aa.add(time(a, n));
+    }
+  }
+  aa.sort(); bb.sort();
+  print('$name: ${aa[5].toStringAsFixed(1)} -> ${bb[5].toStringAsFixed(1)} ns (${((bb[5]/aa[5]-1)*100).toStringAsFixed(1)}%), ranges ${aa[1].toStringAsFixed(0)}-${aa[9].toStringAsFixed(0)} / ${bb[1].toStringAsFixed(0)}-${bb[9].toStringAsFixed(0)}');
+}
+void main() {
+  for(final (code, locale, digits) in [
+    ('USD', candidate.MoneyLocale.enUS, '105050'),
+    ('EUR', candidate.MoneyLocale.deDE, '105050'),
+    ('INR', candidate.MoneyLocale.enIN, '12345678900'),
+    ('SAR', candidate.MoneyLocale.arSA, '105050'),
+    ('USD', candidate.MoneyLocale.enUS, '123456789012345678901234567891'),
+  ]) {
+    final oc = old.Currencies().find(code)!;
+    final nc = candidate.Currency.fromIsoCode(code);
+    final o = old.Money.fromBigIntWithCurrency(BigInt.parse(digits), oc);
+    final c = candidate.Money.fromBigInt(BigInt.parse(digits), currency:nc);
+    final oldText = o.format(), legacyText = c.format(), localeText = c.format(locale:locale);
+    if (oldText != legacyText) throw StateError('Legacy output changed');
+    if (candidate.Money.parse(localeText,currency:nc,locale:locale).minorUnits != c.minorUnits) throw StateError('Locale mismatch');
+    final name = '$code/${locale.tag}/${digits.length}';
+    compare('$name legacy format',()=>o.format().length,()=>c.format().length);
+    compare('$name legacy parse',()=>old.Money.parseWithCurrency(oldText,oc).minorUnits.hashCode,()=>candidate.Money.parse(legacyText,currency:nc).minorUnits.hashCode);
+    if(oldText==localeText){
+      compare('$name explicit locale format same text',()=>o.format().length,()=>c.format(locale:locale).length);
+      compare('$name explicit locale parse same text',()=>old.Money.parseWithCurrency(oldText,oc).minorUnits.hashCode,()=>candidate.Money.parse(localeText,currency:nc,locale:locale).minorUnits.hashCode);
+    }else{
+      print('$name distinct output legacy="$oldText" localized="$localeText"');
+      compare('$name distinct-output format (not regression)',()=>o.format().length,()=>c.format(locale:locale).length);
+      compare('$name distinct-input parse (not regression)',()=>old.Money.parseWithCurrency(oldText,oc).minorUnits.hashCode,()=>candidate.Money.parse(localeText,currency:nc,locale:locale).minorUnits.hashCode);
+    }
+  }
+  print(sink);
+}

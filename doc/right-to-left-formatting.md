@@ -6,11 +6,51 @@ the digits of a number are still written in their usual logical order (for
 example, `123.45`, not `54.321`). Don't reverse the digits or reverse the
 formatted currency string.
 
-## Direction marks in patterns
+## Use a locale for RTL formatting
 
-Unicode CLDR currency patterns can contain invisible bidirectional marks to
-help a text renderer put currency symbols and signs in the intended positions.
-Money2 recognises these three marks in a pattern:
+The locale chooses symbols, digits, separators and any direction marks
+needed by its currency pattern. For Arabic (Kuwait), the default uses
+Arabic-Indic digits; select `latn` for Western digits instead:
+
+```dart
+final kwd = Currency.fromIsoCode('KWD');
+final amount = Money.fromInt(-1051123, currency: kwd);
+
+const native = MoneyLocale.arKW;
+final latin = native.withNumberingSystem(MoneyNumberingSystem.latn);
+
+final arabicText = amount.format(locale: native);
+final westernText = amount.format(locale: latin);
+
+// Use the same locale and digit selection when reading the text back.
+assert(Money.parse(arabicText, currency: kwd, locale: native) == amount);
+assert(Money.parse(westernText, currency: kwd, locale: latin) == amount);
+```
+
+For Hebrew text, choose the Hebrew locale:
+
+```dart
+final ils = Currency.fromIsoCode('ILS');
+final amount = Money.fromInt(-123456, currency: ils);
+final text = amount.format(locale: MoneyLocale.heIL);
+
+assert(Money.parse(text, currency: ils, locale: MoneyLocale.heIL) == amount);
+```
+
+Direction marks are inserted where required by the selected locale. Keep
+them in the string passed to the text renderer. Explicit locale parsing
+expects the selected digits, separators, currency symbol and signs in
+their expected positions; it does not guess another format or strip
+arbitrary extra direction marks or currency aliases.
+
+## 7.x / legacy no-locale API
+
+The following examples omit the locale. This behaviour is still available in 8.x.
+
+### Direction marks in custom patterns
+
+For custom patterns, these invisible bidirectional marks help a text
+renderer place currency symbols and signs correctly:
 
 | Escape in Dart | Unicode name |
 | --- | --- |
@@ -35,7 +75,7 @@ final sar = Currency.create(
   pattern: '\u200F#,##0.00\u00A0S;\u200F\u200E-#,##0.00\u00A0S',
 );
 
-final amount = Money.fromIntWithCurrency(-1050, sar);
+final amount = Money.fromInt(-1050, currency: sar);
 final displayed = amount.toString();
 
 // Logical character order (not necessarily visual order on screen):
@@ -44,9 +84,10 @@ assert(sar.parse(displayed).minorUnits == BigInt.from(-1050));
 assert(sar.parse('-10.50').minorUnits == BigInt.from(-1050));
 ```
 
-## Parsing
+### Parsing without a locale
 
-The LRM before the minus helps render the sign on the left of Latin digits.
+When you omit the locale, the currency's existing pattern parser supports
+compatible copied text. In the example above, the LRM before the minus helps render the sign on the left of Latin digits.
 This matches the logical sign prefix produced by CLDR 48 for Saudi Arabic
 with Western digits. It does not assert that the same sign placement is
 appropriate for native Arabic-Indic digits. Older output without the added
@@ -71,9 +112,9 @@ where the pattern allows a minus sign.
 These inputs illustrate compatibility with copied text:
 
 ```dart
-assert(Money.parse('\u200F1,050.50\u00A0ر.س.\u200F', isoCode: 'SAR')
+assert(Money.parse('\u200F1,050.50\u00A0ر.س.\u200F', currency: Currency.fromIsoCode('SAR'))
         .minorUnits == BigInt.from(105050));
-assert(Money.parse('\u061C-\u200F١٬٠٥٠٫٥٠\u00A0ر.س.\u200F', isoCode: 'SAR')
+assert(Money.parse('\u061C-\u200F١٬٠٥٠٫٥٠\u00A0ر.س.\u200F', currency: Currency.fromIsoCode('SAR'))
         .minorUnits == BigInt.from(-105050));
 ```
 
@@ -83,21 +124,10 @@ LYD, MRU, QAR, SAR, SDG, SYP, TND and YER. A symbol must still match at
 the pattern's symbol position. Unknown symbols and other currency symbols
 are not accepted.
 
-The alias catalogue is generated from pinned CLDR currency-symbol files
-for current tender territories with Arabic-script default locales. Only
-Arabic-letter abbreviations are added; existing aliases remain accepted for
-compatibility. New aliases do not change currency metadata or formatting
-output. Regenerate using
-`dart run tool/update_currencies.dart --aliases-only` (add `--cached-cldr`
-to use downloaded CLDR files without network access).
-
-This is input compatibility, not automatic locale selection. Formatting
-still uses Western digits by default and the currency's existing pattern.
-A localized currency symbol appearing in a different position must be
-handled using an explicit matching pattern (e.g. a Hebrew shekel suffix),
-and Western separator conventions cannot safely be inferred from a single
-ambiguous separator. Localized output, full locale-dependent display and
-parsing rules are separate work (see [issue #98](https://github.com/onepub-dev/money.dart/issues/98)).
+This compatibility behaviour applies only to parsing without a locale.
+For localized output and strict locale-dependent parsing, use the locale
+examples above. Do not assume an alias accepted without a locale will
+also be accepted with a locale.
 
 Some currency display patterns intentionally show fewer fractional digits
 than the currency stores. Use an explicit pattern with the full number of
@@ -105,7 +135,6 @@ fractional placeholders for an exact textual round trip. For lossless
 transport and storage use Money2's serialization or exact minor units instead
 of a display string.
 
-See [Unicode CLDR number and currency patterns](https://cldr.unicode.org/translation/number-currency-formats/number-and-currency-patterns)
-and [UTS #35, Numbers](https://unicode.org/reports/tr35/tr35-numbers.html) for
-the underlying conventions. For a UI, verify how the result looks in both
-left-to-right and right-to-left surrounding text.
+Verify the visual result in both left-to-right and right-to-left text
+with the application's renderer and fonts. Tests check logical character
+order, not visual placement; native-speaker review is recommended.
