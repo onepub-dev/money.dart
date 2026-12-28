@@ -1,4 +1,4 @@
-# Unreleased
+# 8.0.0-rc.2
 
 - Make explicit `S`/`C` currency affixes mandatory when parsing, with optional `s`/`c` counterparts. Both cases format identically. Built-in patterns use optional symbols. Repeated `C`/`c` selects the corresponding code prefix; `C*`/`c*` selects the entire code. Single quotes escape literal text and doubled apostrophes. Review saved custom patterns in the migration guide.
 
