@@ -1,7 +1,7 @@
 name: money2
-version: 8.0.0-dev.1
+version: 8.0.0-rc.1
 homepage: https://money2.onepub.dev
-documentation: https://money2.onepub.dev
+documentation: https://github.com/onepub-dev/money.dart/tree/8.0.0-rc.1/doc
 description: >-
   Exact fixed-decimal monetary arithmetic, multi-currency support, and
   flexible monetary parsing and formatting with currency-specific separators.
