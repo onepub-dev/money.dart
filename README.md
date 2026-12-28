@@ -3,6 +3,11 @@
 Money2 is a high-precision Dart library for storing, parsing, formatting,
 and performing arithmetic on monetary values and currencies.
 
+> **Upgrading from Money2 7 to 8?** Money2 8 introduces breaking API changes
+> to constructors, parsing, formatting, and currency comparisons.
+> Follow the [complete 7.x → 8.x migration guide](doc/locale-formatting.md#breaking-call-migration)
+> before upgrading. Existing serialized monetary values require no migration.
+
 ---
 
 ## Overview
@@ -256,7 +261,7 @@ This is ideal when persisting values in databases or APIs.
 
 ```dart
 final json = {
-  'minorUnits': 1050,
+  'minorUnits': '1050',
   'decimals': 2,
   'isoCode': 'USD'
 };
@@ -343,7 +348,8 @@ Pass a typed currency to monetary constructors and parse methods with the
 Select a presentation locale explicitly when you need locale-specific display
 or input; it does not change currency identity or ledger precision.
 
-See [locale formatting and migration](doc/locale-formatting.md).
+See the [complete Money2 8 migration guide](doc/locale-formatting.md#breaking-call-migration)
+and [locale formatting guide](doc/locale-formatting.md).
 
 ### Upgrading to Money2 7
 
@@ -411,15 +417,18 @@ When storing amounts (e.g., in a database or JSON), store either the `minorUnits
 or use Money2’s built-in JSON serialization.
 
 ```dart
-final json = amount.toJson();
-final amount = Money.fromJson(json);
+final json = taxInclusive.toJson();
+final restored = Money.fromJson(json);
 ```
+
+The minor-unit count is a quoted decimal string in JSON (not a JSON number),
+so amounts of arbitrary precision remain exact on web and native targets.
 
 Example JSON output:
 
 ```json
 {
-  "minorUnits": 1100,
+  "minorUnits": "1100",
   "decimals": 2,
   "isoCode": "USD"
 }
@@ -455,8 +464,9 @@ predictability, and long-term maintainability.
 7. **Exchange rates are data, not services** — `ExchangePlatform` stores
    rates; fetching and refreshing is your responsibility.
 
-8. **Transparent serialization** — JSON and DB persistence support storing
-   either `minorUnits` or formatted strings (prefer integers).
+8. **Transparent serialization** — store exact minor units, precision and
+   currency identity rather than localized display strings. Money JSON uses
+   a decimal string for its arbitrary-precision minor-unit count.
 
 9. **Minimal surprises** — clear, typed exceptions for invalid parses or
    mismatched currencies.
@@ -494,6 +504,24 @@ void main() {
 ---
 
 ## Upgrading
+
+### v8 (from v7)
+- Replace string `isoCode:` arguments and the former `Money.*WithCurrency`
+  constructors with a typed `currency:` argument.
+- Replace positional `Money.format(pattern)` with named `pattern:`; update
+  `copyWith` and both forms of `isInCurrency`.
+- Use `Currency.tryFromIsoCode` at nullable input boundaries, and opt into a
+  presentation locale explicitly.
+- Existing currency patterns in non-localized calls and the Money JSON wire
+  format remain unchanged.
+
+The [complete migration guide](doc/locale-formatting.md#breaking-call-migration)
+has before-and-after examples, nullable lookup behaviour, custom currencies,
+locale fallback and parsing differences.
+
+### v7
+- Fixed 7 numeric formatting and Dart 3.9 minimum SDK. See the
+  [v7 pattern migration notes](#upgrading-to-money2-7).
 
 ### v6
 - `scale` renamed to `decimalDigits`

@@ -54,23 +54,118 @@ including non-ISO codes.
 
 ## Breaking-call migration
 
+Money2 8 is a major source-level API change from 7.x. No serialized Money
+migration is needed. Start by importing the Money2 package as before and
+resolve the currency once, near your external code boundary:
+
+```dart
+final code = 'USD'; // e.g. the ISO code stored in your database
+final usd = Currency.fromIsoCode(code);
+```
+
+### Constructors and parsing
+
+The five numeric constructors consolidate their string-code and separate
+`WithCurrency` forms into a single constructor with a required named
+`Currency`. Given the same amount, currency and `decimalDigits`, their unit
+semantics are unchanged.
+
 | 7.x | 8.x |
 | --- | --- |
-| `Money.fromInt(100, isoCode: code)` | `Money.fromInt(100, currency: Currency.fromIsoCode(code))` |
-| `Money.fromIntWithCurrency(100, usd)` | `Money.fromInt(100, currency: usd)` |
+| `Money.fromNum(value, isoCode: code)` | `Money.fromNum(value, currency: usd)` |
+| `Money.fromNumWithCurrency(value, usd)` | `Money.fromNum(value, currency: usd)` |
+| `Money.fromInt(units, isoCode: code)` | `Money.fromInt(units, currency: usd)` |
+| `Money.fromIntWithCurrency(units, usd)` | `Money.fromInt(units, currency: usd)` |
+| `Money.fromBigInt(bigUnits, isoCode: code)` | `Money.fromBigInt(bigUnits, currency: usd)` |
+| `Money.fromBigIntWithCurrency(bigUnits, usd)` | `Money.fromBigInt(bigUnits, currency: usd)` |
+| `Money.fromFixed(fixed, isoCode: code)` | `Money.fromFixed(fixed, currency: usd)` |
+| `Money.fromFixedWithCurrency(fixed, usd)` | `Money.fromFixed(fixed, currency: usd)` |
+| `Money.fromDecimal(decimal, isoCode: code)` | `Money.fromDecimal(decimal, currency: usd)` |
+| `Money.fromDecimalWithCurrency(decimal, usd)` | `Money.fromDecimal(decimal, currency: usd)` |
+| `Money.parse(text, isoCode: code)` | `Money.parse(text, currency: usd)` |
 | `Money.parseWithCurrency(text, usd)` | `Money.parse(text, currency: usd)` |
-| `Money.tryParse(text, isoCode: code)` | `final c = Currency.tryFromIsoCode(code); final m = c == null ? null : Money.tryParse(text, currency: c);` |
-| `money.format('S0.00')` | `money.format(pattern: 'S0.00')` |
-| `money.copyWith(isoCode: code)` | `money.copyWith(currency: Currency.fromIsoCode(code))` |
-| `money.isInCurrencyWithCurrency(usd)` | `money.isInCurrency(usd)` |
+| `Money.tryParse(text, isoCode: code)` | `Money.tryParse(text, currency: usd)` (known currency; see nullable lookup below) |
+| `usd.parse(text, pattern: pattern)` | Unchanged; optional `locale:`, `decimalDigits:`, `accounting:` added |
 
-All numerical constructors (`fromNum`, `fromInt`, `fromBigInt`,
-`fromFixed`, `fromDecimal`) require a named Currency. `fromNum` takes
-major units; `fromInt` and `fromBigInt` take minor units as before. Explicit
-locale is only for text parse/format. `Currency.fromIsoCode` throws
-UnknownCurrencyException; its try variant returns null. Both preserve
-case-sensitive registry semantics, including explicitly registered non-ISO
-codes. Serialized input still uses the string ISO code and exact minor units.
+`fromNum` uses major units; `fromInt` and `fromBigInt` use minor units.
+`fromFixed` and `fromDecimal` take exact decimal amounts and rescale to the
+selected precision. The optional `decimalDigits:` parameter retains its
+purpose. For exact monetary input, favour text, minor units, Fixed or Decimal
+over floating-point values. `Decimal` is from `package:decimal/decimal.dart`
+(as in 7.x).
+
+If the former string code was untrusted input, retain nullable lookup
+semantics explicitly. `Currency.fromIsoCode(code)` throws
+`UnknownCurrencyException` for an unregistered code; calling it before
+`Money.tryParse` would introduce a new failure at the lookup step. Use the
+nullable form to preserve the old `tryParse` result:
+
+```dart
+Money? parseFromInput(String text, String code) {
+  final currency = Currency.tryFromIsoCode(code);
+  return currency == null ? null : Money.tryParse(text, currency: currency);
+}
+```
+
+### Formatting, cloning and currency predicates
+
+| 7.x | 8.x |
+| --- | --- |
+| `money.format('S0.00')` | `money.format(pattern: 'S0.00')` |
+| `money.format()` or `money.toString()` | Unchanged |
+| `money.copyWith(isoCode: code)` | `money.copyWith(currency: Currency.fromIsoCode(code))` |
+| `money.copyWith(isoCode: null)` | `money.copyWith()` (retains currency) |
+| `money.isInCurrency(code)` | `money.isInCurrency(Currency.fromIsoCode(code))` for a known code; see nullable lookup below |
+| `money.isInCurrencyWithCurrency(usd)` | `money.isInCurrency(usd)` |
+| `money.isInSameCurrencyAs(other)` | Unchanged |
+
+The old string `isInCurrency` returned false for an unknown code. Preserve
+that behaviour without converting a missing registry entry into an exception:
+
+```dart
+bool isInCurrencyCode(Money money, String code) {
+  final currency = Currency.tryFromIsoCode(code);
+  return currency != null && money.isInCurrency(currency);
+}
+```
+
+For a nullable `String? code` in a cloning path, use
+`money.copyWith(currency: code == null ? null : Currency.fromIsoCode(code))`.
+This retains the old behaviour for an omitted code and throws for an unknown
+non-null code. Do not substitute `tryFromIsoCode` here unless silently retaining
+the previous currency on invalid input is intentional. As before, setting a
+different currency through `copyWith` does **not** perform an exchange.
+
+### Custom currencies and APIs that still use code strings
+
+`Currency.create`, the currency registry and case-sensitive string lookup
+remain available. Register a custom code before resolving it by name or
+deserializing Money. A typed Money constructor can also use an unregistered
+currency object directly.
+
+```dart
+final credits = Currency.create(
+  'APP_CREDITS', 2, symbol: 'CR', isIso: false, pattern: 'S0.00',
+);
+final amount = Money.fromInt(125, currency: credits);
+Currencies().register(credits);
+final retrieved = Currency.fromIsoCode('APP_CREDITS');
+final restored = Money.fromJson(amount.toJson());
+```
+
+This migration concerns the Money API, not every currency-bearing API.
+`Currencies().find(code)`, `ExchangeRate.fromNum(..., fromIsoCode: ...,
+toIsoCode: ...)`, the other code-based ExchangeRate constructors and their
+`WithCurrency` variants, and `ExchangePlatform.exchangeTo(money, code)`
+remain available. Keep using the exchange APIs for actual conversion.
+
+### Locale, patterns and fallback
+
+No locale is inferred. Existing no-locale patterns use the same currency
+presentation engine, with separators interpreted as pattern placeholders.
+To migrate existing calls, change their argument names but leave the locale
+omitted. Supply a typed locale only for intentional localized formatting and
+strict text parsing. The locale does not alter currency or ledger precision.
 
 ```dart
 String format({String? pattern, MoneyLocale? locale, bool accounting = false});
@@ -80,8 +175,53 @@ factory Money.parse(String amount, {
 });
 ```
 
-`tryParse` and `Currency.parse/tryParse` use the same named options.
-`accounting: true` requires an explicit locale.
+`Money.tryParse` and `Currency.parse/tryParse` use the same named options;
+the latter use their receiver's currency. `accounting: true` requires a locale.
+Localized patterns retain the familiar Money2 placeholders but do not support
+fractional grouping or multiple numeric runs; omit the locale for those
+legacy patterns. Explicit locale parsing rejects malformed grouping, incorrect
+digit systems and excess default input precision rather than guessing or
+silently discarding digits. Migrate display and input together, and do not infer
+external input's syntax from an OS locale.
+
+For display based on the host locale, choose a fallback explicitly:
+
+```dart
+final locale = MoneyLocale.system(fallback: MoneyLocale.enAU);
+final formatter = MoneyFormatter(locale);
+```
+
+This falls back when the host getter fails or supplies an unsupported locale.
+For live Flutter app locale changes, use the context-based example under
+[Runtime locale changes and Flutter integration](#runtime-locale-changes-and-flutter-integration).
+For external input with a locale tag, `MoneyLocale.lookup(tag)` or
+`tryLookup(tag)` validates the locale instead of applying a display fallback.
+
+### JSON and persisted records: no wire change
+
+Both 7.x and 8.x serialize the exact minor units as a quoted decimal string,
+the scale as an integer and the currency code as a string. For example:
+
+```json
+{
+  "minorUnits": "1050",
+  "decimals": 2,
+  "isoCode": "USD"
+}
+```
+
+```dart
+final amount = Money.fromJson({
+  'minorUnits': '1050',
+  'decimals': 2,
+  'isoCode': 'USD',
+});
+final stored = amount.toJson();
+```
+
+No data rewrite or locale field is needed. The BigInt minor-unit value is
+stored as a string on the wire for precision (not a JSON number). If you have
+custom currencies, register them before deserializing as in 7.x.
 
 ## Locale data and correctness contract
 
