@@ -3560,18 +3560,21 @@ final class MoneyLocale {
 
   /// Reads the current host locale and performs strict [tryLookup].
   ///
-  /// Native Dart uses the process locale; web uses the browser's preferred
-  /// language. A valid POSIX character-encoding suffix is ignored. Missing,
-  /// throwing, malformed or unsupported locale values return null, as do
-  /// the special C and POSIX locales. This does not guess a regional locale
-  /// or cache the result.
+  /// Native Dart uses [Platform.localeName](https://api.dart.dev/dart-io/Platform/localeName.html);
+  /// web uses the browser's preferred language. The native value may not
+  /// reflect live OS changes (Android fixes it for the running process;
+  /// Linux derives it from LANG). A valid POSIX character-encoding suffix
+  /// is ignored. Missing, throwing, malformed or unsupported locale values
+  /// return null, including the special C and POSIX locales. This does not
+  /// guess a regional locale or cache the result.
   static MoneyLocale? trySystem() => tryReadSystemLocale(tryLookup);
 
   /// Reads the current host locale, or returns the caller's explicit
   /// [fallback] if [trySystem] cannot resolve it.
   ///
-  /// This is a snapshot, not a global default. Call again if the platform
-  /// locale may have changed.
+  /// This is a snapshot, not a global default. Calling again reads the host
+  /// getter, but the platform may keep its value unchanged. In Flutter,
+  /// use the current localization context for live application locale changes.
   static MoneyLocale system({required MoneyLocale fallback}) =>
       trySystem() ?? fallback;
 

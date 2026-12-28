@@ -155,8 +155,15 @@ final presentation = MoneyFormatter(system);
 final optional = MoneyLocale.trySystem(); // null if unavailable or unsupported
 ```
 
-The locale is read each call (native OS locale or browser language); a platform
-getter can throw or return empty, malformed, C/POSIX or unsupported values.
+Money2 calls the host locale getter each time, without caching its result.
+On native Dart this uses
+[`Platform.localeName`](https://api.dart.dev/dart-io/Platform/localeName.html);
+on web it uses the browser's preferred language. Whether that value changes
+while an application is running depends on the platform: on Android Dart's
+locale is fixed for the running process, and on Linux it is derived from
+`LANG`. Repeated Money2 calls therefore do not guarantee live OS locale
+updates on every platform. The getter can throw or return empty, malformed,
+C/POSIX or unsupported values.
 Neither accessor requires successful system initialization; `system` returns
 the caller's chosen fallback and `trySystem` returns null. Valid POSIX
 encoding suffixes are normalized before strict lookup. No system locale
@@ -164,8 +171,9 @@ lookup runs implicitly during money construction or formatting. The fallback
 is for deliberate presentation, not automatic reinterpretation of externally
 supplied financial input.
 
-A Flutter application can adapt the selected device locale without importing
-Flutter into Money2:
+For live changes to the selected application's locale, Flutter consumers
+should use their current localization context (which may differ from the
+host locale) without importing Flutter into Money2:
 
 ```dart
 // In Flutter code (outside Money2):
