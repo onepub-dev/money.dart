@@ -208,11 +208,12 @@ display negatives differently. Currency and amount stay unchanged.
 Accounting requires a locale. An explicit custom pattern controls signs and
 parentheses instead of using the locale's default accounting pattern.
 
-### 7.x / legacy no-locale API
+### Formatting without a locale
 
-Omit `locale:` to keep the currency's existing pattern and separators.
-`Money.toString()` also uses that default pattern. This behaviour remains
-available in 8.x; it does not adapt to the user's locale.
+When no locale is specified, Money2 uses the default formatting rules defined by
+`CommonCurrencies`, or the rules provided when creating a custom currency. To
+use locale-specific formatting, pass a `MoneyLocale` explicitly.
+`Money.toString()` also uses the currency's default pattern.
 
 ## Runtime locale changes and Flutter integration
 

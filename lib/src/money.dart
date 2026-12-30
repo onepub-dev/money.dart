@@ -169,7 +169,7 @@ class Money implements Comparable<Money> {
   /// numerical grouping and quoted literals remain strict. Both minus
   /// characters are accepted at sign positions, and expected
   /// direction marks may be omitted at affix boundaries. Without a locale,
-  /// the existing currency pattern parser is used for migrated applications.
+  /// parsing uses the supplied [pattern] or the currency's default rules.
   /// [pattern] overrides presentation; [decimalDigits] selects ledger scale.
   /// `S` and `C` require the matching currency symbol and code prefix;
   /// `s` and `c` make them optional. `C*` and `c*` match the entire code.

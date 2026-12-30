@@ -422,10 +422,9 @@ explicitly only in a custom pattern. Expected marks may be omitted when
 parsing, but invalid internal direction controls are rejected. See the
 [right-to-left guide](doc/right-to-left-formatting.md).
 
-### 7.x / legacy no-locale API
+### Formatting without a locale
 
-Omitting `locale:` in 8.x preserves the currency's existing presentation
-pattern and separators, as in 7.x.
+When no locale is specified, Money2 uses the default formatting rules defined by `CommonCurrencies`, or the rules provided when creating a custom currency. To use locale-specific formatting, pass a `MoneyLocale` explicitly.
 
 ```dart
 final parsed = usd.parse(r'$10.00');
@@ -565,8 +564,8 @@ void main() {
   `copyWith` and use `isInCurrencyWithIsoCode` for string-code comparisons.
 - Use `Money.tryParseFromIsoCode` for nullable parsing from external text
   and currency codes; opt into a presentation locale explicitly.
-- Existing currency patterns in non-localized calls and the Money JSON wire
-  format remain unchanged.
+- Review custom patterns for required and optional currency symbols and codes,
+  and quoted literals. The Money JSON wire format remains unchanged.
 
 The [complete migration guide](doc/locale-formatting.md#breaking-call-migration)
 has before-and-after examples, nullable lookup behaviour, custom currencies,

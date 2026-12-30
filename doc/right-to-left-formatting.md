@@ -48,9 +48,9 @@ grouping space. Spaces around or inside currency symbols may also be
 omitted. Formatting still emits the locale’s exact spaces. Numeric
 grouping, other symbol characters and quoted text remain strict.
 
-## 7.x / legacy no-locale API
+## Formatting without a locale
 
-The following examples omit the locale. This behaviour is still available in 8.x.
+The following examples use the currency's own formatting rules without a locale.
 
 ### Direction marks in custom patterns
 
