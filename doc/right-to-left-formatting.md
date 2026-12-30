@@ -43,9 +43,10 @@ expects the selected digits, separators and signs in their expected positions.
 The default symbol is optional when parsing; an explicit `S` requires it.
 You may omit expected direction marks at those
 boundaries when typing an amount, use either minus character at a sign
-position, or use ordinary spaces where the locale expects a currency or
-grouping space. The parser does not guess another format, accept arbitrary
-extra controls, or change the currency symbol's contents.
+position, or type ordinary spaces where the locale expects a currency or
+grouping space. Spaces around or inside currency symbols may also be
+omitted. Formatting still emits the locale’s exact spaces. Numeric
+grouping, other symbol characters and quoted text remain strict.
 
 ## Formatting without a locale
 

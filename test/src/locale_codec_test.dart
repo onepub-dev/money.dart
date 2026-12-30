@@ -334,7 +334,7 @@ void main() {
       );
     });
 
-    test('variants never alter digit, group, symbol or code content', () {
+    test('variants keep numeric and non-space symbol content strict', () {
       for (final input in [
         '1  234,50 €',
         '1 23,50 €',
@@ -375,16 +375,37 @@ void main() {
           reason: input,
         );
       }
-      // fr-CA's authoritative USD symbol itself includes a NBSP. It is
-      // literal symbol content, unlike the boundary between number/symbol.
+      // Each expected currency space can be independently typed with
+      // a keyboard variant or omitted, but not inserted elsewhere.
+      for (final outer in ['', ' ', '\u00a0', '\u202f']) {
+        for (final inner in ['', ' ', '\u00a0', '\u202f']) {
+          expect(
+            _parse(
+              '1 234,50$outer\$${inner}US',
+              _currencies.usd,
+              MoneyLocale.frCA,
+            ),
+            BigInt.from(123450),
+          );
+        }
+      }
       expect(
-        _parse(r'1 234,50 $ US', _currencies.usd, MoneyLocale.frCA),
-        BigInt.from(123450),
+        formatLocalizedMoney(_money(_currencies.usd, 500), MoneyLocale.frCA),
+        '5,00\u00a0\$\u00a0US',
       );
-      expect(
-        () => _parse(r'1 234,50 $ US', _currencies.usd, MoneyLocale.frCA),
-        throwsA(isA<MoneyParseException>()),
-      );
+      for (final input in [
+        r'5,00 $  US',
+        r'5,00 $ U S',
+        '5,00 \$\tUS',
+        r'5,00 $ CA',
+        r'5,00  $US',
+      ]) {
+        expect(
+          () => _parse(input, _currencies.usd, MoneyLocale.frCA),
+          throwsA(isA<MoneyParseException>()),
+          reason: input,
+        );
+      }
       final custom = Currency.create(
         'XYZ',
         2,
@@ -397,7 +418,6 @@ void main() {
       for (final input in [
         '−A- B\u200f 1.00',
         '-A− B\u200f 1.00',
-        '-A-\u00a0B\u200f 1.00',
         '-A- B 1.00',
       ]) {
         // Only the first changes the actual sign and separator boundary.
@@ -410,6 +430,12 @@ void main() {
             reason: input,
           );
         }
+      }
+      for (final space in ['', ' ', '\u00a0', '\u202f']) {
+        expect(
+          _parse('-A-${space}B\u200f 1.00', custom, MoneyLocale.enUS),
+          amount.minorUnits,
+        );
       }
       // Explicit currency spacing can vary, but arbitrary custom text
       // (including its whitespace) is not a currency boundary.
@@ -486,6 +512,8 @@ void main() {
       );
       for (final text in [
         r'$ USD 1234.50',
+        r'$USD 1234.50',
+        r'$USD1234.50',
         r'$ 1234.50',
         'USD 1234.50',
         '1234.50',
@@ -509,7 +537,6 @@ void main() {
         '€ 1234.50',
         ' USD 1234.50',
         '1234.50 ',
-        r'$USD 1234.50',
         r'$  USD 1234.50',
       ]) {
         expect(
@@ -538,6 +565,18 @@ void main() {
       );
       expect(
         () => _parse('1234.50', usd, locale, pattern: 'Ss0.00'),
+        throwsA(isA<MoneyParseException>()),
+      );
+    });
+
+    test('omitted currency spaces cannot resolve an ambiguous sign', () {
+      expect(
+        () => _parse(
+          r'$1.00',
+          _currencies.usd,
+          MoneyLocale.enUS,
+          pattern: 'S 0.00;S0.00',
+        ),
         throwsA(isA<MoneyParseException>()),
       );
     });

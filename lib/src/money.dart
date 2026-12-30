@@ -164,8 +164,10 @@ class Money implements Comparable<Money> {
   ///
   /// With [locale], parsing uses its numbering system and separators,
   /// never guessing a locale or changing currency identity. Ordinary and
-  /// nonbreaking spaces are accepted at expected spacing positions, both
-  /// minus characters are accepted at sign positions, and expected
+  /// nonbreaking spaces are accepted at expected spacing positions.
+  /// Spaces around or inside currency symbols may also be omitted, but
+  /// numerical grouping and quoted literals remain strict. Both minus
+  /// characters are accepted at sign positions, and expected
   /// direction marks may be omitted at affix boundaries. Without a locale,
   /// parsing uses the supplied [pattern] or the currency's default rules.
   /// [pattern] overrides presentation; [decimalDigits] selects ledger scale.

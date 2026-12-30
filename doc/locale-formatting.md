@@ -143,10 +143,14 @@ final same = Money.parse(de, currency: usd, locale: MoneyLocale.deDE);
   currency affixes. It accepts ungrouped input, but rejects malformed
   grouping and excess fractional precision.
 - Ordinary, nonbreaking and narrow nonbreaking spaces are interchangeable
-  where the selected locale expects currency spacing or a valid group
-  separator. At sign positions, either minus character (`-` or `−`) is
-  accepted. Expected direction marks may be omitted; arbitrary controls
-  and changes inside currency symbols or numeric tokens are rejected.
+  where the selected locale expects a currency space or a valid group
+  separator. Currency spaces, including spaces inside a currency symbol,
+  may also be omitted: for example, French Canadian USD accepts `5,00 $ US`,
+  `5,00 $US` or `5,00$US`. Formatting still uses the locale's exact spaces.
+  Grouping remains validated and quoted literals remain exact. At sign
+  positions, either minus character (`-` or `−`) is accepted. Expected
+  direction marks may be omitted; unexpected controls and other changes
+  inside currency symbols or numeric tokens are rejected.
 - Built-in currency and locale patterns accept a bare amount as well as
   the expected currency symbol. Explicit uppercase `S` requires the symbol;
   lowercase `s` makes it optional. Both display the symbol.

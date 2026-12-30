@@ -345,9 +345,21 @@ class _LocaleCodec {
       implicitSign: plan.negative == null,
       authoritativeSymbol: isCatalogue,
     );
+    // A single explicit section with required currency tokens and a
+    // distinct implicit minus is safe on the canonical path: omitting
+    // currency spaces cannot change the non-space affix characters, the
+    // minus, or start/end a valid numeric group. A separately defined
+    // negative section or an optional token can still produce competing
+    // interpretations, so enumerate those even on an exact match.
+    final exactExplicitSpacing =
+        !isDefault &&
+        isCatalogue &&
+        plan.negative == null &&
+        !plan.positive.hasExplicitSign &&
+        ![...plan.positive.prefix, ...plan.positive.suffix].any(_isOptional);
     requiresOptionalAmbiguityCheck =
         (positive.hasOptional || negative.hasOptional) &&
-        (!isDefault ||
+        ((!isDefault && !exactExplicitSpacing) ||
             !isCatalogue ||
             !_unambiguousCurrencySymbol.hasMatch(symbol));
     if (positive.prefix == negative.prefix &&
@@ -456,7 +468,10 @@ class _LocaleCodec {
     return _Section(
       prefix: prefix,
       suffix: suffix,
-      hasOptional: [...prefixTokens, ...suffixTokens].any(_isOptional),
+      hasOptional:
+          [...prefixTokens, ...suffixTokens].any(_isOptional) ||
+          _hasOptionalCurrencySpacing(prefixTokens, symbol) ||
+          _hasOptionalCurrencySpacing(suffixTokens, symbol),
       buildLenientPrefix: () => _compileAffix(
         prefix,
         prefixTokens,
@@ -503,6 +518,26 @@ class _LocaleCodec {
         (char) => _isCommonSpace(char) || _isDirectionMark(char),
       );
 
+  bool _hasOptionalCurrencySpacing(
+    List<PatternAffixToken> tokens,
+    String symbol,
+  ) {
+    for (var i = 0; i < tokens.length; i++) {
+      final token = tokens[i];
+      if ((token.kind == PatternAffixKind.symbol ||
+              token.kind == PatternAffixKind.cldrCurrency) &&
+          symbol.codeUnits.any(_isCommonSpace)) {
+        return true;
+      }
+      if (_isCurrencyGap(token) &&
+          ((i > 0 && _isCurrency(tokens[i - 1])) ||
+              (i + 1 < tokens.length && _isCurrency(tokens[i + 1])))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   String _renderAffix(
     List<PatternAffixToken> tokens,
     String symbol,
@@ -543,6 +578,7 @@ class _LocaleCodec {
       String text, {
       bool boundaryMarks = false,
       bool boundarySpaces = false,
+      bool optionalSpaces = false,
       bool minus = false,
     }) {
       final chars = text.codeUnits;
@@ -565,6 +601,8 @@ class _LocaleCodec {
                     boundaryMarks &&
                     _isDirectionMark(chars[i])
                 ? _AffixKind.optionalMark
+                : optionalSpaces && _isCommonSpace(chars[i])
+                ? _AffixKind.optionalSpace
                 : (i < start || i >= end) &&
                       boundarySpaces &&
                       _isCommonSpace(chars[i])
@@ -584,7 +622,11 @@ class _LocaleCodec {
       switch (token.kind) {
         case PatternAffixKind.symbol:
         case PatternAffixKind.cldrCurrency:
-          return literal(text, boundaryMarks: authoritativeSymbol);
+          return literal(
+            text,
+            boundaryMarks: authoritativeSymbol,
+            optionalSpaces: true,
+          );
         case PatternAffixKind.code:
           return literal(text);
         case PatternAffixKind.plus:
@@ -595,11 +637,12 @@ class _LocaleCodec {
             text,
             boundaryMarks: !token.quoted,
             boundarySpaces: !token.quoted && (isDefault || currencyGap),
+            optionalSpaces: !token.quoted && currencyGap,
           );
       }
     }
 
-    const space = _AffixUnit(0xa0, _AffixKind.space);
+    const space = _AffixUnit(0xa0, _AffixKind.optionalSpace);
     if (prependSign) {
       atoms.add(
         _AffixAtom(
@@ -792,7 +835,7 @@ bool _isDirectionMark(int char) =>
 bool _isCommonSpace(int char) => char == 0x20 || char == 0xa0 || char == 0x202f;
 final _commonSpacePattern = RegExp('[ \u00a0\u202f]');
 
-enum _AffixKind { literal, space, minus, optionalMark }
+enum _AffixKind { literal, space, optionalSpace, minus, optionalMark }
 
 class _AffixUnit {
   final int char;
@@ -800,7 +843,7 @@ class _AffixUnit {
   const _AffixUnit(this.char, this.kind);
 
   bool matches(int input) => switch (kind) {
-    _AffixKind.space => _isCommonSpace(input),
+    _AffixKind.space || _AffixKind.optionalSpace => _isCommonSpace(input),
     _AffixKind.minus => input == 0x2d || input == 0x2212,
     _ => input == char,
   };
@@ -817,7 +860,11 @@ class _AffixAtom {
 class _AffixMatcher {
   final String canonical;
   final List<_AffixAtom> atoms;
-  late final bool hasOptional = atoms.any((atom) => atom.optional);
+  late final bool hasOptional = atoms.any(
+    (atom) =>
+        atom.optional ||
+        atom.units.any((unit) => unit.kind == _AffixKind.optionalSpace),
+  );
   late final int unitCount = atoms.fold(
     0,
     (sum, atom) => sum + atom.units.length,
@@ -847,7 +894,8 @@ class _AffixMatcher {
               'Optional affix matching is too complex.',
             );
           }
-          if (unit.kind == _AffixKind.optionalMark) {
+          if (unit.kind == _AffixKind.optionalMark ||
+              unit.kind == _AffixKind.optionalSpace) {
             next.add(count);
           }
           if (count < input.length &&
